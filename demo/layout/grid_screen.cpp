@@ -44,14 +44,10 @@ void RenderGridInspector(guikit::Context& ui, DemoContext& ctx) {
 
     if (isEqualCols) {
         if (auto el = guikit::Element(ui, {.label = "Columns"})) {
-            if (guikit::Slider(ui, s_grid.equalColumns, 1u, 6u, {.valueFormat = "%u cols", .step = 1.0}).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Slider(ui, s_grid.equalColumns, 1u, 6u, {.valueFormat = "{} cols", .step = 1.0});
         }
         if (auto el = guikit::Element(ui, {.label = "Item Count"})) {
-            if (guikit::Slider(ui, s_grid.equalItemCount, 3u, 12u, {.valueFormat = "%u items", .step = 1.0}).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Slider(ui, s_grid.equalItemCount, 3u, 12u, {.valueFormat = "{} items", .step = 1.0});
         }
     }
 
@@ -59,36 +55,26 @@ void RenderGridInspector(guikit::Context& ui, DemoContext& ctx) {
         .label = "Min Column Width",
         .description = "Auto-wrap cells when track drops below threshold (0 = fixed tracks)"
     })) {
-        if (guikit::Slider(ui, s_grid.minColWidth, 0.0f, 220.0f, {.valueFormat = "%.0f px", .step = 10.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_grid.minColWidth, 0.0f, 220.0f, {.valueFormat = "{:.0f} px", .step = 10.0f});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Column Gap"})) {
-        if (guikit::Slider(ui, s_grid.gap, 0.0f, 28.0f, {.valueFormat = "%.0f px", .step = 2.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_grid.gap, 0.0f, 28.0f, {.valueFormat = "{:.0f} px", .step = 2.0f});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Row Gap"})) {
-        if (guikit::Slider(ui, s_grid.runGap, 0.0f, 28.0f, {.valueFormat = "%.0f px", .step = 2.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_grid.runGap, 0.0f, 28.0f, {.valueFormat = "{:.0f} px", .step = 2.0f});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Padding"})) {
-        if (guikit::Slider(ui, s_grid.padding, 0.0f, 32.0f, {.valueFormat = "%.0f px", .step = 2.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_grid.padding, 0.0f, 32.0f, {.valueFormat = "{:.0f} px", .step = 2.0f});
     }
 
     if (auto el = guikit::Element(ui, {
         .label = "Row Align",
         .layout = guikit::ElementLayout::Stacked
     })) {
-        if (guikit::Segmented(ui, s_grid.alignIdx, kAlignNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_grid.alignIdx, kAlignNames);
     }
 }
 

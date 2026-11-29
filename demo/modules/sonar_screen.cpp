@@ -452,7 +452,7 @@ void RenderSonarInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .size = guikit::UiSize::Sm
     })) {
         guikit::Slider(ui, s_sonar.gainDb, -15.0f, 25.0f, {
-            .valueFormat = "%+.1f dB",
+            .valueFormat = "{:+.1f} dB",
             .size = guikit::UiSize::Sm
         });
     }
@@ -463,7 +463,7 @@ void RenderSonarInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .size = guikit::UiSize::Sm
     })) {
         guikit::Slider(ui, s_sonar.tvgAmount, 0.0f, 1.0f, {
-            .valueFormat = "%.2f",
+            .valueFormat = "{:.2f}",
             .size = guikit::UiSize::Sm
         });
     }
@@ -474,7 +474,7 @@ void RenderSonarInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .size = guikit::UiSize::Sm
     })) {
         guikit::Slider(ui, s_sonar.clutterThreshold, 0.0f, 0.65f, {
-            .valueFormat = "%.2f",
+            .valueFormat = "{:.2f}",
             .size = guikit::UiSize::Sm
         });
     }
@@ -485,7 +485,7 @@ void RenderSonarInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .size = guikit::UiSize::Sm
     })) {
         guikit::Slider(ui, s_sonar.persistence, 0.10f, 0.96f, {
-            .valueFormat = "%.2f",
+            .valueFormat = "{:.2f}",
             .size = guikit::UiSize::Sm
         });
     }
@@ -497,7 +497,7 @@ void RenderSonarInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
             .size = guikit::UiSize::Sm
         })) {
             guikit::Slider(ui, s_sonar.sectorApertureDeg, 60.0f, 180.0f, {
-                .valueFormat = "%.0f deg",
+                .valueFormat = "{:.0f} deg",
                 .size = guikit::UiSize::Sm
             });
         }

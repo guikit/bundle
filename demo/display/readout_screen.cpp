@@ -61,25 +61,25 @@ constexpr guikit::ReadoutUnit kTempUnits[] = {
 
 void RenderReadoutInspector(guikit::Context& ui, DemoContext&) {
     if (auto el = guikit::Element(ui, {.label = "Live Signal Simulation"})) {
-        if (guikit::Switch(ui, s_state.liveSim).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.liveSim);
     }
     if (auto el = guikit::Element(ui, {.label = "Show '+' Sign"})) {
-        if (guikit::Switch(ui, s_state.showPlusSign).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showPlusSign);
     }
     if (auto el = guikit::Element(ui, {.label = "Elevated Card"})) {
-        if (guikit::Switch(ui, s_state.elevated).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.elevated);
     }
     if (auto el = guikit::Element(ui, {.label = "Lock Zero Action"})) {
-        if (guikit::Switch(ui, s_state.lockZero).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.lockZero);
     }
     if (auto el = guikit::Element(ui, {.label = "Allow Channel Menu"})) {
-        if (guikit::Switch(ui, s_state.allowChannelMenu).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.allowChannelMenu);
     }
     if (auto el = guikit::Element(ui, {.label = "Allow Precision Menu"})) {
-        if (guikit::Switch(ui, s_state.allowPrecisionMenu).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.allowPrecisionMenu);
     }
     if (auto el = guikit::Element(ui, {.label = "Allow Unit Menu"})) {
-        if (guikit::Switch(ui, s_state.allowUnitMenu).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.allowUnitMenu);
     }
     if (auto el = guikit::Element(ui, {.label = "Max Precision"})) {
         static constexpr keel::StaticArray<keel::StringRef, 6> kPrecSteps = {
@@ -88,7 +88,6 @@ void RenderReadoutInspector(guikit::Context& ui, DemoContext&) {
         keel::i32 stepIdx = keel::clamp(s_state.maxPrecision - 1, 0, 5);
         if (guikit::StepSlider(ui, stepIdx, kPrecSteps).changed) {
             s_state.maxPrecision = stepIdx + 1;
-            ui.InvalidateAll();
         }
     }
 
@@ -102,7 +101,6 @@ void RenderReadoutInspector(guikit::Context& ui, DemoContext&) {
         s_state.currentZeroA = 0.0;
         s_state.powerZeroW = 0.0;
         s_state.tempZeroC = 0.0;
-        ui.InvalidateAll();
     }
 }
 
@@ -247,7 +245,6 @@ void RenderReadoutStage(guikit::Context& ui, DemoContext& ctx) {
             .message = channels[keel::as<keel::usize>(ch)].label,
             .variant = guikit::UiVariant::Success
         });
-        ui.InvalidateAll();
     }
 }
 

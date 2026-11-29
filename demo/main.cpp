@@ -11,9 +11,6 @@ void RegisterDemoEmbeddedAssets() noexcept;
 } // namespace guikit::demo
 
 int main(int argc, char* argv[]) {
-#if defined(GUIKIT_DEMO_USE_NATIVE) && GUIKIT_DEMO_USE_NATIVE
-    guikit::native::RegisterNativePlatform();
-#endif
     guikit::demo::RegisterDemoEmbeddedAssets();
 
     bool customHeader = false;

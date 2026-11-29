@@ -25,33 +25,27 @@ void RenderMenuButtonInspector(guikit::Context& ui, DemoContext&) {
         "Default", "Solid", "Soft", "Outline", "Ghost"
     };
     if (auto el = guikit::Element(ui, {.label = "Button Style"})) {
-        if (guikit::Segmented(ui, s_mb.style, kStyleNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_mb.style, kStyleNames);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Button Label"})) {
-        if (guikit::InputField(ui, s_mb.label, {.placeholder = "Actions...", .clearable = true}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::InputField(ui, s_mb.label, {.placeholder = "Actions...", .clearable = true});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Leading Icon"})) {
-        if (guikit::Switch(ui, s_mb.hasIcon).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_mb.hasIcon);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Square Icon-Only"})) {
-        if (guikit::Switch(ui, s_mb.square).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_mb.square);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Include Submenu"})) {
-        if (guikit::Switch(ui, s_mb.showSubmenu).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_mb.showSubmenu);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Menu Min Width"})) {
-        if (guikit::Slider(ui, s_mb.menuMinWidth, 150.0f, 300.0f, {.valueFormat = "%.0f px", .step = 10.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_mb.menuMinWidth, 150.0f, 300.0f, {.valueFormat = "{:.0f} px", .step = 10.0f});
     }
 }
 

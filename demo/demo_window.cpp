@@ -149,89 +149,89 @@ void DemoWindow::RenderCatalogSidebar(guikit::Context& ui) {
                 ? (kBaseCount + m_selectedExtension)
                 : keel::as<keel::i32>(m_selectedCategory);
 
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::StyleThemeStudio),   {.text = "Theme Studio", .icon = guikit::Icon::Eye()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::StyleThemeStudio),   {.text = "Theme Studio", .icon = guikit::Icon::Eye()});
 
             menu.Section("LAYOUT");
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::LayoutRow),          {.text = "Row",          .icon = guikit::Icon::Copy()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::LayoutColumn),       {.text = "Column",       .icon = guikit::Icon::Copy()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::LayoutWrap),         {.text = "Wrap",         .icon = guikit::Icon::Refresh()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::LayoutGrid),         {.text = "Grid",         .icon = guikit::Icon::Copy()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::LayoutScrollArea),   {.text = "ScrollArea",   .icon = guikit::Icon::ChevronDown()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::LayoutSplitView),    {.text = "SplitView",    .icon = guikit::Icon::Copy()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::LayoutElement),      {.text = "Element",      .icon = guikit::Icon::Settings()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::LayoutRow),          {.text = "Row",          .icon = guikit::Icon::Copy()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::LayoutColumn),       {.text = "Column",       .icon = guikit::Icon::Copy()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::LayoutWrap),         {.text = "Wrap",         .icon = guikit::Icon::Refresh()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::LayoutGrid),         {.text = "Grid",         .icon = guikit::Icon::Copy()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::LayoutScrollArea),   {.text = "ScrollArea",   .icon = guikit::Icon::ChevronDown()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::LayoutSplitView),    {.text = "SplitView",    .icon = guikit::Icon::Copy()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::LayoutElement),      {.text = "Element",      .icon = guikit::Icon::Settings()});
 
             menu.Section("SURFACES");
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceBox),         {.text = "Box",          .icon = guikit::Icon::Copy()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceCard),        {.text = "Card",         .icon = guikit::Icon::Copy()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceAccordion),   {.text = "Accordion",    .icon = guikit::Icon::ChevronDown()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceCarousel),    {.text = "Carousel",     .icon = guikit::Icon::ArrowRight()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceMenuBar),     {.text = "MenuBar",      .icon = guikit::Icon::Settings()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceToolbar),     {.text = "Toolbar",      .icon = guikit::Icon::Settings()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceSidebar),     {.text = "Sidebar",      .icon = guikit::Icon::Folder()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceActivityBar), {.text = "ActivityBar",  .icon = guikit::Icon::Folder()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceBottomPanel), {.text = "BottomPanel",  .icon = guikit::Icon::ChevronUp()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceStatusBar),   {.text = "StatusBar",    .icon = guikit::Icon::Info()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceHeaderBar),   {.text = "HeaderBar",    .icon = guikit::Icon::Settings()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceDockArea),    {.text = "DockArea",     .icon = guikit::Icon::Copy()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceBox),         {.text = "Box",          .icon = guikit::Icon::Copy()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceCard),        {.text = "Card",         .icon = guikit::Icon::Copy()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceAccordion),   {.text = "Accordion",    .icon = guikit::Icon::ChevronDown()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceCarousel),    {.text = "Carousel",     .icon = guikit::Icon::ArrowRight()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceMenuBar),     {.text = "MenuBar",      .icon = guikit::Icon::Settings()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceToolbar),     {.text = "Toolbar",      .icon = guikit::Icon::Settings()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceSidebar),     {.text = "Sidebar",      .icon = guikit::Icon::Folder()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceActivityBar), {.text = "ActivityBar",  .icon = guikit::Icon::Folder()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceBottomPanel), {.text = "BottomPanel",  .icon = guikit::Icon::ChevronUp()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceStatusBar),   {.text = "StatusBar",    .icon = guikit::Icon::Info()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceHeaderBar),   {.text = "HeaderBar",    .icon = guikit::Icon::Settings()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceDockArea),    {.text = "DockArea",     .icon = guikit::Icon::Copy()});
 
             menu.Section("OVERLAYS");
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::OverlayModal),          {.text = "Modal",          .icon = guikit::Icon::Copy()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::OverlayPopover),        {.text = "Popover",        .icon = guikit::Icon::Flash()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::OverlayContextMenu),    {.text = "ContextMenu",    .icon = guikit::Icon::Settings()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::OverlayToast),          {.text = "Toast",          .icon = guikit::Icon::Info()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::OverlayCommandPalette), {.text = "CommandPalette", .icon = guikit::Icon::Search()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::OverlayTooltip),        {.text = "Tooltip",        .icon = guikit::Icon::Eye()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::OverlaySystemDialogs),  {.text = "System Dialogs", .icon = guikit::Icon::Folder()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::OverlayModal),          {.text = "Modal",          .icon = guikit::Icon::Copy()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::OverlayPopover),        {.text = "Popover",        .icon = guikit::Icon::Flash()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::OverlayContextMenu),    {.text = "ContextMenu",    .icon = guikit::Icon::Settings()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::OverlayToast),          {.text = "Toast",          .icon = guikit::Icon::Info()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::OverlayCommandPalette), {.text = "CommandPalette", .icon = guikit::Icon::Search()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::OverlayTooltip),        {.text = "Tooltip",        .icon = guikit::Icon::Eye()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::OverlaySystemDialogs),  {.text = "System Dialogs", .icon = guikit::Icon::Folder()});
 
             menu.Section("ACTIONS");
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ActionButton),       {.text = "Button",       .icon = guikit::Icon::Play()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ActionMenuButton),   {.text = "MenuButton",   .icon = guikit::Icon::ChevronDown()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ActionSplitButton),  {.text = "SplitButton",  .icon = guikit::Icon::Play()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ActionSegmented),    {.text = "Segmented",    .icon = guikit::Icon::Settings()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ActionTabBar),       {.text = "TabBar",       .icon = guikit::Icon::Folder()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ActionBreadcrumb),   {.text = "Breadcrumb",   .icon = guikit::Icon::Folder()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ActionPagination),   {.text = "Pagination",   .icon = guikit::Icon::ArrowRight()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ActionButton),       {.text = "Button",       .icon = guikit::Icon::Play()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ActionMenuButton),   {.text = "MenuButton",   .icon = guikit::Icon::ChevronDown()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ActionSplitButton),  {.text = "SplitButton",  .icon = guikit::Icon::Play()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ActionSegmented),    {.text = "Segmented",    .icon = guikit::Icon::Settings()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ActionTabBar),       {.text = "TabBar",       .icon = guikit::Icon::Folder()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ActionBreadcrumb),   {.text = "Breadcrumb",   .icon = guikit::Icon::Folder()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ActionPagination),   {.text = "Pagination",   .icon = guikit::Icon::ArrowRight()});
 
             menu.Section("FIELDS");
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::FieldInputField),    {.text = "InputField",   .icon = guikit::Icon::Edit()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::FieldSelect),        {.text = "Select",       .icon = guikit::Icon::Plus()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::FieldMultiSelect),   {.text = "MultiSelect",  .icon = guikit::Icon::Plus()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::FieldTagInput),      {.text = "TagInput",     .icon = guikit::Icon::Edit()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::FieldSpinBox),       {.text = "SpinBox",      .icon = guikit::Icon::Plus()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::FieldDatePicker),    {.text = "DatePicker",   .icon = guikit::Icon::Edit()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::FieldColorPicker),   {.text = "ColorPicker",  .icon = guikit::Icon::Eye()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::FieldInputField),    {.text = "InputField",   .icon = guikit::Icon::Edit()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::FieldSelect),        {.text = "Select",       .icon = guikit::Icon::Plus()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::FieldMultiSelect),   {.text = "MultiSelect",  .icon = guikit::Icon::Plus()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::FieldTagInput),      {.text = "TagInput",     .icon = guikit::Icon::Edit()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::FieldSpinBox),       {.text = "SpinBox",      .icon = guikit::Icon::Plus()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::FieldDatePicker),    {.text = "DatePicker",   .icon = guikit::Icon::Edit()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::FieldColorPicker),   {.text = "ColorPicker",  .icon = guikit::Icon::Eye()});
 
             menu.Section("CONTROLS");
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ControlCheckbox),    {.text = "Checkbox",     .icon = guikit::Icon::Check()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ControlRadio),       {.text = "Radio",        .icon = guikit::Icon::Check()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ControlSwitch),      {.text = "Switch",       .icon = guikit::Icon::Refresh()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ControlSlider),      {.text = "Slider",       .icon = guikit::Icon::Settings()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ControlStepSlider),  {.text = "StepSlider",   .icon = guikit::Icon::Settings()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ControlRangeSlider), {.text = "RangeSlider",  .icon = guikit::Icon::Settings()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ControlHybridSlider), {.text = "HybridSlider", .icon = guikit::Icon::Settings()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ControlKnob),        {.text = "Knob",         .icon = guikit::Icon::Refresh()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ControlCheckbox),    {.text = "Checkbox",     .icon = guikit::Icon::Check()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ControlRadio),       {.text = "Radio",        .icon = guikit::Icon::Check()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ControlSwitch),      {.text = "Switch",       .icon = guikit::Icon::Refresh()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ControlSlider),      {.text = "Slider",       .icon = guikit::Icon::Settings()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ControlStepSlider),  {.text = "StepSlider",   .icon = guikit::Icon::Settings()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ControlRangeSlider), {.text = "RangeSlider",  .icon = guikit::Icon::Settings()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ControlHybridSlider), {.text = "HybridSlider", .icon = guikit::Icon::Settings()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ControlKnob),        {.text = "Knob",         .icon = guikit::Icon::Refresh()});
 
             menu.Section("DISPLAY");
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::DisplayHeading),     {.text = "Heading",      .icon = guikit::Icon::Edit()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::DisplayTag),         {.text = "Tag",          .icon = guikit::Icon::Check()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::DisplayProgressBar), {.text = "ProgressBar",  .icon = guikit::Icon::Flash()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::DisplayLevelMeter),  {.text = "LevelMeter",   .icon = guikit::Icon::Play()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::DisplayReadout),     {.text = "Readout",      .icon = guikit::Icon::Target()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::DisplayImage),       {.text = "Image",        .icon = guikit::Icon::Eye()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::DisplayHeading),     {.text = "Heading",      .icon = guikit::Icon::Edit()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::DisplayTag),         {.text = "Tag",          .icon = guikit::Icon::Check()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::DisplayProgressBar), {.text = "ProgressBar",  .icon = guikit::Icon::Flash()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::DisplayLevelMeter),  {.text = "LevelMeter",   .icon = guikit::Icon::Play()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::DisplayReadout),     {.text = "Readout",      .icon = guikit::Icon::Target()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::DisplayImage),       {.text = "Image",        .icon = guikit::Icon::Eye()});
 
             menu.Section("VIEWS");
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ViewTable),          {.text = "Table",        .icon = guikit::Icon::Copy()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ViewTreeView),       {.text = "TreeView",     .icon = guikit::Icon::Folder()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ViewMarkdown),       {.text = "Markdown",     .icon = guikit::Icon::Edit()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ViewCodeEditor),     {.text = "Code Editor",  .icon = guikit::Icon::Edit()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ViewImageView),      {.text = "Image View",   .icon = guikit::Icon::Eye()});
-            menu.Item(activeIdx, keel::as<keel::i32>(NavCategory::ViewSchematic2D),    {.text = "Schematic 2D", .icon = guikit::Icon::Search()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ViewTable),          {.text = "Table",        .icon = guikit::Icon::Copy()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ViewTreeView),       {.text = "TreeView",     .icon = guikit::Icon::Folder()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ViewMarkdown),       {.text = "Markdown",     .icon = guikit::Icon::Edit()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ViewCodeEditor),     {.text = "Code Editor",  .icon = guikit::Icon::Edit()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ViewImageView),      {.text = "Image View",   .icon = guikit::Icon::Eye()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ViewSchematic2D),    {.text = "Schematic 2D", .icon = guikit::Icon::Search()});
 
             if (!m_extensions.empty()) {
                 menu.Section("MODULES");
                 for (keel::usize ei = 0; ei < m_extensions.size(); ++ei) {
                     const auto& ext = m_extensions[ei];
-                    menu.Item(activeIdx, kBaseCount + keel::as<keel::i32>(ei), {
+                    menu.Option(activeIdx, kBaseCount + keel::as<keel::i32>(ei), {
                         .text = ext.navLabel,
                         .icon = ext.icon
                     });

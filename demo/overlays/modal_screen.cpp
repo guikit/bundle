@@ -24,29 +24,25 @@ ModalDemoState s_modal;
 
 void RenderModalInspector(guikit::Context& ui, DemoContext&) {
     if (auto el = guikit::Element(ui, {.label = "Dialog Width"})) {
-        if (guikit::Slider(ui, s_modal.modalWidth, 320.0f, 640.0f, {.valueFormat = "%.0f px", .step = 10.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_modal.modalWidth, 320.0f, 640.0f, {.valueFormat = "{:.0f} px", .step = 10.0f});
     }
     if (auto el = guikit::Element(ui, {.label = "Backdrop Dimming"})) {
-        if (guikit::Slider(ui, s_modal.backdropOpacity, 0.0f, 0.90f, {.valueFormat = "%.2f", .step = 0.05f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_modal.backdropOpacity, 0.0f, 0.90f, {.valueFormat = "{:.2f}", .step = 0.05f});
     }
     if (auto el = guikit::Element(ui, {.label = "Close on Backdrop Click"})) {
-        if (guikit::Switch(ui, s_modal.closeOnBackdrop).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_modal.closeOnBackdrop);
     }
     if (auto el = guikit::Element(ui, {.label = "Close on Escape Key"})) {
-        if (guikit::Switch(ui, s_modal.closeOnEscape).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_modal.closeOnEscape);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Header [X] Button"})) {
-        if (guikit::Switch(ui, s_modal.showCloseButton).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_modal.showCloseButton);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Header Divider"})) {
-        if (guikit::Switch(ui, s_modal.showHeaderDivider).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_modal.showHeaderDivider);
     }
     if (auto el = guikit::Element(ui, {.label = "Confine Modal to Stage"})) {
-        if (guikit::Switch(ui, s_modal.confineToStage).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_modal.confineToStage);
     }
 }
 
@@ -119,7 +115,7 @@ void RenderModalStage(guikit::Context& ui, DemoContext&) {
                     .text = "Save",
                     .icon = guikit::Icon::Check(),
                     .variant = guikit::UiVariant::Primary
-                }).clicked) {
+                })) {
                     s_modal.lastStatus = keel::format_fixed<128>("Saved '{}'", s_modal.workspaceName.as_ref());
                     modal.Close();
                 }

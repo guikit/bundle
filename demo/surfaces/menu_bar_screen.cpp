@@ -40,7 +40,6 @@ keel::StringRef StyleName(guikit::MenuBarStyle st) noexcept {
 void RecordAction(guikit::Context& ui, keel::StringRef action, guikit::UiVariant var = guikit::UiVariant::Info) {
     s_mb.lastAction.assign(action);
     guikit::ShowToast(ui, {.title = "Menu Command", .message = action, .variant = var, .duration = 2.6f});
-    ui.InvalidateAll();
 }
 
 } // namespace
@@ -50,7 +49,6 @@ void RenderMenuBarInspector(guikit::Context& ui, DemoContext&) {
     if (auto el = guikit::Element(ui, {.label = "MenuBar Style"})) {
         if (guikit::Segmented(ui, styleIdx, kStyleLabels).changed) {
             s_mb.style = keel::from_underlying<guikit::MenuBarStyle>(styleIdx);
-            ui.InvalidateAll();
         }
     }
 
@@ -58,16 +56,14 @@ void RenderMenuBarInspector(guikit::Context& ui, DemoContext&) {
         .label = "Max Dropdown Height",
         .description = "Long menus (e.g. Tools) scroll smoothly when taller than this limit"
     })) {
-        if (guikit::Slider(ui, s_mb.maxMenuHeight, 140.0f, 420.0f, {
-            .valueFormat = "%.0f dp",
+        guikit::Slider(ui, s_mb.maxMenuHeight, 140.0f, 420.0f, {
+            .valueFormat = "{:.0f} dp",
             .step = 10.0f
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
 
     if (auto el = guikit::Element(ui, {.label = "Disabled"})) {
-        if (guikit::Switch(ui, s_mb.disabled).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_mb.disabled);
     }
 }
 
@@ -194,7 +190,6 @@ void RenderMenuBarStage(guikit::Context& ui, DemoContext& ctx) {
             if (bodyRes.rightClicked) {
                 s_mb.ctxMenuPos = ui.GetMousePos();
                 s_mb.ctxMenuOpen = true;
-                ui.InvalidateAll();
             }
 
             if (auto center = guikit::Column(ui, {

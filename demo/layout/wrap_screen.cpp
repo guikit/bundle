@@ -62,57 +62,43 @@ void RenderWrapInspector(guikit::Context& ui, DemoContext&) {
         .label = "Horizontal Gap",
         .description = "Spacing between items on the same wrapped line"
     })) {
-        if (guikit::Slider(ui, s_wrap.gap, 0.0f, 28.0f, {.valueFormat = "%.0f px", .step = 2.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_wrap.gap, 0.0f, 28.0f, {.valueFormat = "{:.0f} px", .step = 2.0f});
     }
 
     if (auto el = guikit::Element(ui, {
         .label = "Run Gap (Vertical)",
         .description = "Spacing between consecutive wrapped rows"
     })) {
-        if (guikit::Slider(ui, s_wrap.runGap, 0.0f, 28.0f, {.valueFormat = "%.0f px", .step = 2.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_wrap.runGap, 0.0f, 28.0f, {.valueFormat = "{:.0f} px", .step = 2.0f});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Padding"})) {
-        if (guikit::Slider(ui, s_wrap.padding, 0.0f, 32.0f, {.valueFormat = "%.0f px", .step = 2.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_wrap.padding, 0.0f, 32.0f, {.valueFormat = "{:.0f} px", .step = 2.0f});
     }
 
     if (auto el = guikit::Element(ui, {
         .label = "Row Align",
         .layout = guikit::ElementLayout::Stacked
     })) {
-        if (guikit::Segmented(ui, s_wrap.alignIdx, kAlignNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_wrap.alignIdx, kAlignNames);
     }
 
     if (auto el = guikit::Element(ui, {
         .label = "Line Justify",
         .layout = guikit::ElementLayout::Stacked
     })) {
-        if (guikit::Segmented(ui, s_wrap.justifyIdx, kJustifyLabels).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_wrap.justifyIdx, kJustifyLabels);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Item Count"})) {
-        if (guikit::Slider(ui, s_wrap.itemCount, 4u, 18u, {.valueFormat = "%u items", .step = 1.0}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_wrap.itemCount, 4u, 18u, {.valueFormat = "{} items", .step = 1.0});
     }
 
     if (auto el = guikit::Element(ui, {
         .label = "Vary Item Heights",
         .description = "Demonstrates Row Align within each wrapped line"
     })) {
-        if (guikit::Switch(ui, s_wrap.varyHeights).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_wrap.varyHeights);
     }
 }
 

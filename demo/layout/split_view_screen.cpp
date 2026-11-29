@@ -45,63 +45,45 @@ void RenderSplitViewInspector(guikit::Context& ui, DemoContext& ctx) {
     const bool isNested = (ctx.GetDemoVariant(NavCategory::LayoutSplitView) == 0u);
 
     if (auto el = guikit::Element(ui, {.label = "Orientation", .layout = guikit::ElementLayout::Stacked})) {
-        if (guikit::Segmented(ui, s_split.orientationIdx, kOrientations).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_split.orientationIdx, kOrientations);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Primary Ratio"})) {
-        if (guikit::Slider(ui, s_split.primaryRatio, 0.0f, 1.0f, {.valueFormat = "%.2f", .step = 0.01f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_split.primaryRatio, 0.0f, 1.0f, {.valueFormat = "{:.2f}", .step = 0.01f});
     }
 
     if (isNested) {
         if (auto el = guikit::Element(ui, {.label = "Secondary Ratio"})) {
-            if (guikit::Slider(ui, s_split.secondaryRatio, 0.0f, 1.0f, {.valueFormat = "%.2f", .step = 0.01f}).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Slider(ui, s_split.secondaryRatio, 0.0f, 1.0f, {.valueFormat = "{:.2f}", .step = 0.01f});
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Ratio Bounds"})) {
-        if (guikit::RangeSlider(ui, s_split.minRatio, s_split.maxRatio, 0.05f, 0.95f, {
-            .valueFormat = "%.2f",
+        guikit::RangeSlider(ui, s_split.minRatio, s_split.maxRatio, 0.05f, 0.95f, {
+            .valueFormat = "{:.2f}",
             .step = 0.05f,
             .minSpan = 0.05
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
 
     if (auto el = guikit::Element(ui, {.label = "Min Pane Size"})) {
-        if (guikit::Slider(ui, s_split.minPaneSize, 24.0f, 140.0f, {.valueFormat = "%.0f dp", .step = 4.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_split.minPaneSize, 24.0f, 140.0f, {.valueFormat = "{:.0f} dp", .step = 4.0f});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Sash Thickness"})) {
-        if (guikit::Slider(ui, s_split.sashSize, 4.0f, 14.0f, {.valueFormat = "%.0f dp", .step = 1.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_split.sashSize, 4.0f, 14.0f, {.valueFormat = "{:.0f} dp", .step = 1.0f});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Sash Grip Pill"})) {
-        if (guikit::Switch(ui, s_split.showGrip).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_split.showGrip);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Collapsible Edge Snap"})) {
-        if (guikit::Switch(ui, s_split.collapsible).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_split.collapsible);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Outer Border Width"})) {
-        if (guikit::Slider(ui, s_split.outerBorderWidth, 0.0f, 4.0f, {.valueFormat = "%.1f px", .step = 0.5f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_split.outerBorderWidth, 0.0f, 4.0f, {.valueFormat = "{:.1f} px", .step = 0.5f});
     }
 
     if (guikit::Button(ui, {
@@ -112,7 +94,6 @@ void RenderSplitViewInspector(guikit::Context& ui, DemoContext& ctx) {
     }).clicked) {
         s_split.primaryRatio = 0.35f;
         s_split.secondaryRatio = 0.55f;
-        ui.InvalidateAll();
     }
     (void)ctx;
 }

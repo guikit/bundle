@@ -14,19 +14,19 @@ SwitchState s_state;
 
 void RenderSwitchInspector(guikit::Context& ui, DemoContext&) {
     if (auto el = guikit::Element(ui, {.label = "Text Left (Off)"})) {
-        if (guikit::InputField(ui, s_state.textLeft, {
+        guikit::InputField(ui, s_state.textLeft, {
             .placeholder = "e.g. Off",
             .clearable = true
-        }).changed) ui.InvalidateAll();
+        });
     }
     if (auto el = guikit::Element(ui, {.label = "Text Right (On)"})) {
-        if (guikit::InputField(ui, s_state.textRight, {
+        guikit::InputField(ui, s_state.textRight, {
             .placeholder = "e.g. On",
             .clearable = true
-        }).changed) ui.InvalidateAll();
+        });
     }
     if (auto el = guikit::Element(ui, {.label = "Symmetric (Neutral Track)"})) {
-        if (guikit::Switch(ui, s_state.symmetric).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.symmetric);
     }
 }
 

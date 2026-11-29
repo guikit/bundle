@@ -111,12 +111,10 @@ void RenderSystemDialogsInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .label = "Async Mode",
         .description = "Uses ShowFileDialogAsync (non-blocking on SDL3)"
     })) {
-        if (guikit::Switch(ui, s_dlg.useAsyncDialogs).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_dlg.useAsyncDialogs);
     }
     if (auto el = guikit::Element(ui, {.label = "Extension Filters", .layout = guikit::ElementLayout::Stacked})) {
-        if (guikit::Segmented(ui, s_dlg.filterPresetIdx, {"C++ / Img", "C++ Only", "None"}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_dlg.filterPresetIdx, {"C++ / Img", "C++ Only", "None"});
     }
     if (auto el = guikit::Element(ui, {.label = "Default Save Name", .layout = guikit::ElementLayout::Stacked})) {
         guikit::InputField(ui, s_dlg.defaultSaveName, {.placeholder = "untitled.cpp", .size = guikit::UiSize::Sm});
@@ -128,14 +126,10 @@ void RenderSystemDialogsInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .separator = guikit::HeadingSeparator::Bottom
     });
     if (auto el = guikit::Element(ui, {.label = "Buttons", .layout = guikit::ElementLayout::Stacked})) {
-        if (guikit::Segmented(ui, s_dlg.msgButtonsIdx, {"Ok", "Ok/Can", "Yes/No", "Y/N/C"}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_dlg.msgButtonsIdx, {"Ok", "Ok/Can", "Yes/No", "Y/N/C"});
     }
     if (auto el = guikit::Element(ui, {.label = "Icon", .layout = guikit::ElementLayout::Stacked})) {
-        if (guikit::Segmented(ui, s_dlg.msgIconIdx, {"Info", "Warn", "Error", "Ask"}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_dlg.msgIconIdx, {"Info", "Warn", "Error", "Ask"});
     }
 }
 
@@ -166,7 +160,7 @@ void RenderSystemDialogsStage(guikit::Context& ui, DemoContext& /*ctx*/) {
                     .text = "Open File...",
                     .icon = guikit::Icon::Folder(),
                     .variant = guikit::UiVariant::Primary
-                }).clicked) {
+                })) {
                     TriggerFileDialog(ui, "OpenFile", {
                         .kind = guikit::FileDialogKind::OpenFile,
                         .title = "Open File",
@@ -177,7 +171,7 @@ void RenderSystemDialogsStage(guikit::Context& ui, DemoContext& /*ctx*/) {
                     .text = "Open Multiple Files...",
                     .icon = guikit::Icon::Copy(),
                     .variant = guikit::UiVariant::Secondary
-                }).clicked) {
+                })) {
                     TriggerFileDialog(ui, "OpenFiles", {
                         .kind = guikit::FileDialogKind::OpenFiles,
                         .title = "Select Multiple Files",
@@ -188,7 +182,7 @@ void RenderSystemDialogsStage(guikit::Context& ui, DemoContext& /*ctx*/) {
                     .text = "Save File As...",
                     .icon = guikit::Icon::Save(),
                     .variant = guikit::UiVariant::Secondary
-                }).clicked) {
+                })) {
                     TriggerFileDialog(ui, "SaveFile", {
                         .kind = guikit::FileDialogKind::SaveFile,
                         .title = "Save Document As",
@@ -200,7 +194,7 @@ void RenderSystemDialogsStage(guikit::Context& ui, DemoContext& /*ctx*/) {
                     .text = "Select Folder...",
                     .icon = guikit::Icon::Folder(),
                     .variant = guikit::UiVariant::Secondary
-                }).clicked) {
+                })) {
                     TriggerFileDialog(ui, "SelectFolder", {
                         .kind = guikit::FileDialogKind::SelectFolder,
                         .title = "Select Workspace Directory"
@@ -241,7 +235,7 @@ void RenderSystemDialogsStage(guikit::Context& ui, DemoContext& /*ctx*/) {
                     .text = "Show Configured MessageBox",
                     .icon = guikit::Icon::Info(),
                     .variant = guikit::UiVariant::Primary
-                }).clicked) {
+                })) {
                     const auto c = guikit::ShowMessageBox(ui, {
                         .title = "GuiKit System Dialog",
                         .message = "Native OS message box configured from the Inspector panel.",
@@ -254,7 +248,7 @@ void RenderSystemDialogsStage(guikit::Context& ui, DemoContext& /*ctx*/) {
                     .text = "Info (Ok)",
                     .icon = guikit::Icon::Info(),
                     .variant = guikit::UiVariant::Info
-                }).clicked) {
+                })) {
                     const auto c = guikit::ShowMessageBox(ui, {
                         .title = "Export Complete",
                         .message = "All project artifacts were exported successfully.",
@@ -267,7 +261,7 @@ void RenderSystemDialogsStage(guikit::Context& ui, DemoContext& /*ctx*/) {
                     .text = "Warning (Yes/No)",
                     .icon = guikit::Icon::Warning(),
                     .variant = guikit::UiVariant::Warning
-                }).clicked) {
+                })) {
                     const auto c = guikit::ShowMessageBox(ui, {
                         .title = "Unsaved Changes",
                         .message = "Save changes before closing the workspace?",
@@ -280,7 +274,7 @@ void RenderSystemDialogsStage(guikit::Context& ui, DemoContext& /*ctx*/) {
                     .text = "Error (Ok/Cancel)",
                     .icon = guikit::Icon::Error(),
                     .variant = guikit::UiVariant::Danger
-                }).clicked) {
+                })) {
                     const auto c = guikit::ShowMessageBox(ui, {
                         .title = "Build Failed",
                         .message = "Retry compilation with a clean build cache?",

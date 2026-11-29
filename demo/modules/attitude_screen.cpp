@@ -287,7 +287,7 @@ void RenderAttitudeInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .size = guikit::UiSize::Sm
     })) {
         if (guikit::Slider(ui, s_att.rollDeg, -180.0f, 180.0f, {
-            .valueFormat = "%+.1f deg",
+            .valueFormat = "{:+.1f} deg",
             .size = guikit::UiSize::Sm
         }).changed) {
             s_att.controlModeIndex = 3;
@@ -300,7 +300,7 @@ void RenderAttitudeInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .size = guikit::UiSize::Sm
     })) {
         if (guikit::Slider(ui, s_att.pitchDeg, -85.0f, 85.0f, {
-            .valueFormat = "%+.1f deg",
+            .valueFormat = "{:+.1f} deg",
             .size = guikit::UiSize::Sm
         }).changed) {
             s_att.controlModeIndex = 3;
@@ -313,7 +313,7 @@ void RenderAttitudeInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .size = guikit::UiSize::Sm
     })) {
         guikit::Slider(ui, s_att.headingDeg, 0.0f, 359.0f, {
-            .valueFormat = "%03.0f deg",
+            .valueFormat = "{:03.0f} deg",
             .size = guikit::UiSize::Sm
         });
     }
@@ -324,7 +324,7 @@ void RenderAttitudeInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .size = guikit::UiSize::Sm
     })) {
         guikit::Slider(ui, s_att.airspeedKnots, 80.0f, 380.0f, {
-            .valueFormat = "%.0f kt",
+            .valueFormat = "{:.0f} kt",
             .size = guikit::UiSize::Sm
         });
     }
@@ -335,7 +335,7 @@ void RenderAttitudeInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .size = guikit::UiSize::Sm
     })) {
         guikit::Slider(ui, s_att.altitudeFeet, 0.0f, 42000.0f, {
-            .valueFormat = "%.0f ft",
+            .valueFormat = "{:.0f} ft",
             .size = guikit::UiSize::Sm
         });
     }
@@ -346,7 +346,7 @@ void RenderAttitudeInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .size = guikit::UiSize::Sm
     })) {
         guikit::Slider(ui, s_att.fovPitchDeg, 30.0f, 80.0f, {
-            .valueFormat = "%.0f deg",
+            .valueFormat = "{:.0f} deg",
             .size = guikit::UiSize::Sm
         });
     }

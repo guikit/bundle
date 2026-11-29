@@ -18,7 +18,7 @@ void RenderColorPickerInspector(guikit::Context& ui, DemoContext&) {
         .label = "Inline Picker Panel",
         .description = "Embed full SV + Hue/Alpha panel inline vs Popover button"
     })) {
-        if (guikit::Switch(ui, s_state.inlinePanel).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.inlinePanel);
     }
 
     if (auto el = guikit::Element(ui, {
@@ -26,21 +26,21 @@ void RenderColorPickerInspector(guikit::Context& ui, DemoContext&) {
         .description = "Show formatted hex code inside closed swatch button",
         .disabled = s_state.inlinePanel
     })) {
-        if (guikit::Switch(ui, s_state.showHex, {.disabled = s_state.inlinePanel}).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showHex, {.disabled = s_state.inlinePanel});
     }
 
     if (auto el = guikit::Element(ui, {
         .label = "Enable Alpha Channel",
         .description = "Include opacity slider and #RRGGBBAA format"
     })) {
-        if (guikit::Switch(ui, s_state.showAlpha).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showAlpha);
     }
 
     if (auto el = guikit::Element(ui, {
         .label = "Show Preset Swatches",
         .description = "Display quick-pick color palette row"
     })) {
-        if (guikit::Switch(ui, s_state.showSwatches).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showSwatches);
     }
 }
 

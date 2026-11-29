@@ -46,7 +46,6 @@ void RenderToolbarInspector(guikit::Context& ui, DemoContext& ctx) {
             s_tb.style = (styleIdx == 1)
                 ? guikit::ToolbarStyle::Header
                 : (styleIdx == 2 ? guikit::ToolbarStyle::Floating : guikit::ToolbarStyle::Surface);
-            ui.InvalidateAll();
         }
     }
 
@@ -63,7 +62,6 @@ void RenderToolbarInspector(guikit::Context& ui, DemoContext& ctx) {
                 case 3:  s_tb.buttonStyle = guikit::ButtonStyle::Outline; break;
                 default: s_tb.buttonStyle = guikit::ButtonStyle::Ghost;   break;
             }
-            ui.InvalidateAll();
         }
     }
 
@@ -74,7 +72,6 @@ void RenderToolbarInspector(guikit::Context& ui, DemoContext& ctx) {
             s_tb.orientation = (orientIdx == 1)
                 ? guikit::Orientation::Vertical
                 : guikit::Orientation::Horizontal;
-            ui.InvalidateAll();
         }
     }
 
@@ -84,23 +81,20 @@ void RenderToolbarInspector(guikit::Context& ui, DemoContext& ctx) {
         if (auto el = guikit::Element(ui, {.label = "Overflow Policy", .layout = guikit::ElementLayout::Stacked})) {
             if (guikit::Segmented(ui, overflowIdx, kOverflowLabels).changed) {
                 s_tb.overflow = keel::from_underlying<guikit::ToolbarOverflow>(overflowIdx);
-                ui.InvalidateAll();
             }
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Toolbar Size"})) {
-        if (guikit::StepSlider(ui, ctx.controlsSize, {.showTicks = true, .showLabels = true, .includeNone = true}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::StepSlider(ui, ctx.controlsSize, {.showTicks = true, .showLabels = true, .includeNone = true});
     }
     ctx.RenderVariantPicker(ui);
 
     if (auto el = guikit::Element(ui, {.label = "Icon-Only Square Tools"})) {
-        if (guikit::Switch(ui, s_tb.squareIcons).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_tb.squareIcons);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Action Badges"})) {
-        if (guikit::Switch(ui, s_tb.showBadges).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_tb.showBadges);
     }
 }
 
@@ -122,21 +116,21 @@ void RenderToolbarStage(guikit::Context& ui, DemoContext& ctx) {
             .buttonStyle = s_tb.buttonStyle,
             .size = ctx.controlsSize
         })) {
-            tb.Item(s_tb.activeTool, 0, {
+            tb.Option(s_tb.activeTool, 0, {
                 .text = "Select",
                 .tooltip = "Select Tool (V)",
                 .icon = guikit::Icon::Check(),
                 .variant = toolVar,
                 .square = isSq
             });
-            tb.Item(s_tb.activeTool, 1, {
+            tb.Option(s_tb.activeTool, 1, {
                 .text = "Pan",
                 .tooltip = "Pan Viewport (H)",
                 .icon = guikit::Icon::Folder(),
                 .variant = toolVar,
                 .square = isSq
             });
-            tb.Item(s_tb.activeTool, 2, {
+            tb.Option(s_tb.activeTool, 2, {
                 .text = "Measure",
                 .tooltip = "Measure Cursor (M)",
                 .icon = guikit::Icon::Search(),
@@ -191,7 +185,7 @@ void RenderToolbarStage(guikit::Context& ui, DemoContext& ctx) {
             } else {
                 tb.Spacer();
             }
-            if (tb.ToolButton({
+            if (tb.Action({
                 .text = "Reset",
                 .tooltip = "Reset Toolbar State",
                 .icon = guikit::Icon::Refresh(),
@@ -202,7 +196,6 @@ void RenderToolbarStage(guikit::Context& ui, DemoContext& ctx) {
                 s_tb.livePreview = false;
                 s_tb.syncEnabled = true;
                 s_tb.syncMode = 0;
-                ui.InvalidateAll();
             }
         }
     };
@@ -350,9 +343,9 @@ keel::String GenerateToolbarCode(const DemoContext& ctx) {
         "{}    .overflow = guikit::ToolbarOverflow::{},\n"
         "{}    .buttonStyle = guikit::ButtonStyle::{}{}\n"
         "{}}})) {{\n"
-        "{}    tb.Item(activeTool, 0, {{.text = \"Select\",  .icon = guikit::Icon::Check(),  .variant = guikit::UiVariant::{}, .square = {}}});\n"
-        "{}    tb.Item(activeTool, 1, {{.text = \"Pan\",     .icon = guikit::Icon::Folder(), .variant = guikit::UiVariant::{}, .square = {}}});\n"
-        "{}    tb.Item(activeTool, 2, {{.text = \"Measure\", .icon = guikit::Icon::Search(), .variant = guikit::UiVariant::{}, .square = {}}});\n"
+        "{}    tb.Option(activeTool, 0, {{.text = \"Select\",  .icon = guikit::Icon::Check(),  .variant = guikit::UiVariant::{}, .square = {}}});\n"
+        "{}    tb.Option(activeTool, 1, {{.text = \"Pan\",     .icon = guikit::Icon::Folder(), .variant = guikit::UiVariant::{}, .square = {}}});\n"
+        "{}    tb.Option(activeTool, 2, {{.text = \"Measure\", .icon = guikit::Icon::Search(), .variant = guikit::UiVariant::{}, .square = {}}});\n"
         "{}    tb.Separator();\n"
         "{}    tb.Toggle(snapToGrid,  {{.text = \"Snap\",    .icon = guikit::Icon::Settings(), .variant = guikit::UiVariant::Info,    .square = {}}});\n"
         "{}    tb.Toggle(livePreview, {{.text = \"Preview\", .icon = guikit::Icon::Play(),     .variant = guikit::UiVariant::Success, .square = {}}});\n"
@@ -365,7 +358,7 @@ keel::String GenerateToolbarCode(const DemoContext& ctx) {
         "{}        {{.label = \"Copy Summary\",         .shortcut = \"Ctrl+C\", .icon = guikit::Icon::Check()}}\n"
         "{}    }});\n"
         "{}    {}\n"
-        "{}    if (tb.ToolButton({{.text = \"Reset\", .icon = guikit::Icon::Refresh(), .square = {}}}).clicked) {{ /* ... */ }}\n"
+        "{}    if (tb.Action({{.text = \"Reset\", .icon = guikit::Icon::Refresh(), .square = {}}}).clicked) {{ /* ... */ }}\n"
         "{}}}"
         "{}",
         shellHeader,

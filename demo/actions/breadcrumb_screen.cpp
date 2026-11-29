@@ -30,15 +30,11 @@ constexpr keel::StringRef SeparatorEnumName(guikit::BreadcrumbSeparator s) noexc
 
 void RenderBreadcrumbInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto el = guikit::Element(ui, {.label = "Control Size"})) {
-        if (guikit::StepSlider(ui, ctx.controlsSize, {.showTicks = true, .showLabels = true, .includeNone = true}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::StepSlider(ui, ctx.controlsSize, {.showTicks = true, .showLabels = true, .includeNone = true});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Semantic Variant"})) {
-        if (guikit::Select(ui, ctx.btnVariant, kUiVariantNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Select(ui, ctx.btnVariant, kUiVariantNames);
     }
 
     guikit::Heading(ui, {
@@ -53,7 +49,6 @@ void RenderBreadcrumbInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto el = guikit::Element(ui, {.label = "Separator Style"})) {
         if (guikit::Segmented(ui, s_bc.separatorIdx, kSepNames).changed) {
             s_bc.separator = keel::from_underlying<guikit::BreadcrumbSeparator>(s_bc.separatorIdx);
-            ui.InvalidateAll();
         }
     }
 
@@ -61,24 +56,22 @@ void RenderBreadcrumbInspector(guikit::Context& ui, DemoContext& ctx) {
         .label = "Max Visible Items",
         .description = "0 = show all; >= 2 collapses middle items into '...'"
     })) {
-        if (guikit::Slider(ui, s_bc.maxVisibleItems, 0, 5, {
-            .valueFormat = (s_bc.maxVisibleItems < 2) ? "All" : "%d items"
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_bc.maxVisibleItems, 0, 5, {
+            .valueFormat = (s_bc.maxVisibleItems < 2) ? "All" : "{} items"
+        });
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Item Icons"})) {
-        if (guikit::Switch(ui, s_bc.showCrumbIcons).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_bc.showCrumbIcons);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Item Badges"})) {
-        if (guikit::Switch(ui, s_bc.showCrumbBadges).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_bc.showCrumbBadges);
     }
     if (auto el = guikit::Element(ui, {.label = "Surface Well Frame"})) {
-        if (guikit::Switch(ui, s_bc.showSurfaceBox).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_bc.showSurfaceBox);
     }
     if (auto el = guikit::Element(ui, {.label = "Disabled State"})) {
-        if (guikit::Switch(ui, ctx.elemDisabled).changed) ui.InvalidateAll();
+        guikit::Switch(ui, ctx.elemDisabled);
     }
 }
 

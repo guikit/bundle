@@ -31,9 +31,7 @@ void RenderLevelMeterInspector(guikit::Context& ui, DemoContext& ctx) {
 
     static constexpr keel::StaticArray<keel::StringRef, 2> orientNames = {"Horizontal", "Vertical"};
     if (auto el = guikit::Element(ui, {.label = "Orientation"})) {
-        if (guikit::Segmented(ui, s_state.orientationIdx, orientNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_state.orientationIdx, orientNames);
     }
 
     if (s_state.orientationIdx == 1) {
@@ -41,9 +39,7 @@ void RenderLevelMeterInspector(guikit::Context& ui, DemoContext& ctx) {
             .label = "Compact Vertical Height (Fit)",
             .description = "Pass .height = SizeMode::Fit instead of stretching"
         })) {
-            if (guikit::Switch(ui, s_state.compactVertical).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Switch(ui, s_state.compactVertical);
         }
     }
 
@@ -51,22 +47,18 @@ void RenderLevelMeterInspector(guikit::Context& ui, DemoContext& ctx) {
         .label = "Signal Level (dBFS)",
         .description = "Drive to 0.0 dB to trigger Clip LED (click meter to clear)"
     })) {
-        if (guikit::Slider(ui, s_state.levelDb, -60.0f, 0.0f, {
-            .valueFormat = "%.1f dB",
+        guikit::Slider(ui, s_state.levelDb, -60.0f, 0.0f, {
+            .valueFormat = "{:.1f} dB",
             .step = 0.5f
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
 
     if (stereo) {
         if (auto el = guikit::Element(ui, {.label = "Stereo L/R Offset"})) {
-            if (guikit::Slider(ui, s_state.stereoSpreadDb, -12.0f, 12.0f, {
-                .valueFormat = "%+.1f dB",
+            guikit::Slider(ui, s_state.stereoSpreadDb, -12.0f, 12.0f, {
+                .valueFormat = "{:+.1f} dB",
                 .step = 0.5f
-            }).changed) {
-                ui.InvalidateAll();
-            }
+            });
         }
     }
 
@@ -74,58 +66,50 @@ void RenderLevelMeterInspector(guikit::Context& ui, DemoContext& ctx) {
         .label = "Simulate Live Signal",
         .description = "Animate dynamic RF / Audio telemetry modulation"
     })) {
-        if (guikit::Switch(ui, s_state.simulateLive).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_state.simulateLive);
     }
 
     if (auto el = guikit::Element(ui, {
         .label = "Discrete LED Segments",
         .description = "Segmented LED bar vs smooth continuous ribbon"
     })) {
-        if (guikit::Switch(ui, s_state.segmented).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_state.segmented);
     }
 
     if (s_state.segmented) {
         if (auto el = guikit::Element(ui, {.label = "LED Segment Count"})) {
-            if (guikit::Slider(ui, s_state.segments, 8u, 40u, {
-                .valueFormat = "%u LEDs",
+            guikit::Slider(ui, s_state.segments, 8u, 40u, {
+                .valueFormat = "{} LEDs",
                 .step = 2.0
-            }).changed) {
-                ui.InvalidateAll();
-            }
+            });
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Bar Thickness"})) {
-        if (guikit::Slider(ui, s_state.barThickness, 6.0f, 24.0f, {
-            .valueFormat = "%.0f dp",
+        guikit::Slider(ui, s_state.barThickness, 6.0f, 24.0f, {
+            .valueFormat = "{:.0f} dp",
             .step = 1.0f
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
 
     if (auto el = guikit::Element(ui, {.label = "3-Zone Colors (Green / Warn / Danger)"})) {
-        if (guikit::Switch(ui, s_state.multiZoneColor).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.multiZoneColor);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Auto Peak-Hold & Decay"})) {
-        if (guikit::Switch(ui, s_state.autoPeakHold).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.autoPeakHold);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Overload / Clip LED"})) {
-        if (guikit::Switch(ui, s_state.showClipLed).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showClipLed);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Calibrated dB Scale"})) {
-        if (guikit::Switch(ui, s_state.showScale).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showScale);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Numeric Readout"})) {
-        if (guikit::Switch(ui, s_state.showValue).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showValue);
     }
 }
 
@@ -167,7 +151,7 @@ void RenderLevelMeterStage(guikit::Context& ui, DemoContext& ctx) {
     opts.showClipLed = s_state.showClipLed;
     opts.showScale = s_state.showScale;
     opts.showValue = s_state.showValue;
-    opts.valueFormat = "%.1f dB";
+    opts.valueFormat = "{:.1f} dB";
     opts.channelLabels = stereo
         ? keel::ArrayRef<keel::StringRef>(kStereoLabels)
         : keel::ArrayRef<keel::StringRef>(kMonoLabels);
@@ -213,7 +197,7 @@ keel::String GenerateLevelMeterCode(const DemoContext& ctx) {
             "    .showClipLed = {},\n"
             "    .showScale = {},\n"
             "    .showValue = {},\n"
-            "    .valueFormat = \"%.1f dB\",\n"
+            "    .valueFormat = \"{{:.1f}} dB\",\n"
             "    .channelLabels = kChannels,\n"
             "    .barThickness = {:.1f}f,\n"
             "    .disabled = {},\n"
@@ -255,7 +239,7 @@ keel::String GenerateLevelMeterCode(const DemoContext& ctx) {
         "    .showClipLed = {},\n"
         "    .showScale = {},\n"
         "    .showValue = {},\n"
-        "    .valueFormat = \"%.1f dB\",\n"
+        "    .valueFormat = \"{{:.1f}} dB\",\n"
         "    .barThickness = {:.1f}f,\n"
         "    .disabled = {},\n"
         "{}"

@@ -22,20 +22,18 @@ void RenderSegmentedInspector(guikit::Context& ui, DemoContext&) {
         .label = "Multi-Toggle Mask Mode",
         .description = "Toggle multiple segments independently (guikit::SegmentedMask)"
     })) {
-        if (guikit::Switch(ui, s_state.multiSelect).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.multiSelect);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Segment Icons"})) {
         if (guikit::Switch(ui, s_state.showIcons).changed) {
             if (!s_state.showIcons && !s_state.showText) s_state.showText = true;
-            ui.InvalidateAll();
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Segment Labels"})) {
         if (guikit::Switch(ui, s_state.showText).changed) {
             if (!s_state.showText && !s_state.showIcons) s_state.showIcons = true;
-            ui.InvalidateAll();
         }
     }
 
@@ -50,7 +48,6 @@ void RenderSegmentedInspector(guikit::Context& ui, DemoContext&) {
             .disabled = !(s_state.showIcons && s_state.showText)
         }).changed) {
             s_state.iconPlacement = keel::from_underlying<guikit::Placement>(placeIdx);
-            ui.InvalidateAll();
         }
     }
 
@@ -58,15 +55,15 @@ void RenderSegmentedInspector(guikit::Context& ui, DemoContext&) {
         .label = "Equal Segment Widths",
         .description = "Uniform segment width vs natural content width"
     })) {
-        if (guikit::Switch(ui, s_state.equalWidth).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.equalWidth);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Track Dividers"})) {
-        if (guikit::Switch(ui, s_state.showDividers).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showDividers);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Disable Last Segment"})) {
-        if (guikit::Switch(ui, s_state.disableLastSegment).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.disableLastSegment);
     }
 }
 

@@ -45,26 +45,25 @@ keel::StaticArray<guikit::SelectItem, 8> BuildRichSelectItems() {
 
 void RenderSharedSelectInspector(guikit::Context& ui) {
     if (auto el = guikit::Element(ui, {.label = "Placeholder"})) {
-        if (guikit::InputField(ui, s_state.placeholder, {
+        guikit::InputField(ui, s_state.placeholder, {
             .placeholder = "Select...",
             .clearable = true
-        }).changed) ui.InvalidateAll();
+        });
     }
     keel::f32 maxItemsFloat = keel::as<keel::f32>(s_state.maxItems);
     if (auto el = guikit::Element(ui, {.label = "Max Visible Menu Items"})) {
-        if (guikit::Slider(ui, maxItemsFloat, 2.0f, 8.0f, {.valueFormat = "%.0f items", .step = 1.0f}).changed) {
+        if (guikit::Slider(ui, maxItemsFloat, 2.0f, 8.0f, {.valueFormat = "{:.0f} items", .step = 1.0f}).changed) {
             s_state.maxItems = keel::as<keel::u32>(maxItemsFloat);
-            ui.InvalidateAll();
         }
     }
     if (auto el = guikit::Element(ui, {.label = "Clearable (X Button)"})) {
-        if (guikit::Switch(ui, s_state.clearable).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.clearable);
     }
     if (auto el = guikit::Element(ui, {.label = "Rich Items (Icons & Hints)"})) {
-        if (guikit::Switch(ui, s_state.richItems).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.richItems);
     }
     if (auto el = guikit::Element(ui, {.label = "Default Prefix Icon"})) {
-        if (guikit::Switch(ui, s_state.hasPrefix).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.hasPrefix);
     }
 }
 
@@ -97,9 +96,7 @@ void RenderSelectInspector(guikit::Context& ui, DemoContext&) {
         "Select", "ComboBox", "Autocomplete"
     };
     if (auto el = guikit::Element(ui, {.label = "Mode"})) {
-        if (guikit::Segmented(ui, s_state.modeIdx, kModeNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_state.modeIdx, kModeNames);
     }
     RenderSharedSelectInspector(ui);
 }
@@ -185,7 +182,7 @@ keel::String GenerateSelectCode(const DemoContext& ctx) {
 
 void RenderMultiSelectInspector(guikit::Context& ui, DemoContext&) {
     if (auto el = guikit::Element(ui, {.label = "Searchable Filter"})) {
-        if (guikit::Switch(ui, s_state.multiSearchable).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.multiSearchable);
     }
     RenderSharedSelectInspector(ui);
 }

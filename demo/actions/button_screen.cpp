@@ -20,9 +20,7 @@ void RenderButtonInspector(guikit::Context& ui, DemoContext&) {
         "Default", "Solid", "Soft", "Outline", "Ghost"
     };
     if (auto el = guikit::Element(ui, {.label = "Button Style"})) {
-        if (guikit::Segmented(ui, s_state.style, kStyleNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_state.style, kStyleNames);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Capsule Text"})) {
@@ -31,12 +29,11 @@ void RenderButtonInspector(guikit::Context& ui, DemoContext&) {
             .clearable = true
         }).changed) {
             s_state.clicks = 0;
-            ui.InvalidateAll();
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Capsule Icon"})) {
-        if (guikit::Switch(ui, s_state.hasIcon).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.hasIcon);
     }
 
     static constexpr keel::StaticArray<keel::StringRef, 4> placeNames = {"Leading", "Trailing", "Top", "Bottom"};
@@ -55,16 +52,15 @@ void RenderButtonInspector(guikit::Context& ui, DemoContext&) {
                 : ((placeIdx == 2)
                     ? guikit::Placement::Top
                     : ((placeIdx == 3) ? guikit::Placement::Bottom : guikit::Placement::Leading));
-            ui.InvalidateAll();
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Loading Spinner"})) {
-        if (guikit::Switch(ui, s_state.loading).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.loading);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Square ToolButton"})) {
-        if (guikit::Switch(ui, s_state.square).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.square);
     }
 }
 
@@ -94,7 +90,6 @@ void RenderButtonStage(guikit::Context& ui, DemoContext& ctx) {
 
     if (guikit::Button(ui, opts)) {
         ++s_state.clicks;
-        ui.InvalidateAll();
     }
 }
 

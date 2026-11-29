@@ -754,7 +754,6 @@ struct DemoContext {
         })) {
             if (guikit::Select(ui, demoVariantIdx[ci], variants).changed) {
                 changed = true;
-                ui.InvalidateAll();
             }
         }
         guikit::Separator(ui);
@@ -772,7 +771,6 @@ struct DemoContext {
         })) {
             if (guikit::Select(ui, elemPreset, kElementWrapperPresetNames).changed) {
                 changed = true;
-                ui.InvalidateAll();
             }
         }
         guikit::Separator(ui);
@@ -1077,9 +1075,7 @@ struct DemoContext {
 
     void RenderVariantPicker(guikit::Context& ui) {
         if (auto el = guikit::Element(ui, {.label = "Semantic Variant"})) {
-            if (guikit::Select(ui, btnVariant, kUiVariantNames).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Select(ui, btnVariant, kUiVariantNames);
         }
     }
 
@@ -1103,7 +1099,6 @@ struct DemoContext {
                 .disabled = !enabled
             }).changed) {
                 descVar = descVars[descVarIdx];
-                ui.InvalidateAll();
             }
         }
     }
@@ -1115,54 +1110,42 @@ struct DemoContext {
 
         if (cat == NavCategory::ControlKnob) {
             if (auto el = guikit::Element(ui, {.label = "Custom Diameter"})) {
-                if (guikit::Switch(ui, knobCustomDiameter).changed) {
-                    ui.InvalidateAll();
-                }
+                guikit::Switch(ui, knobCustomDiameter);
             }
             if (auto el = guikit::Element(ui, {.label = "Diameter (dp)", .disabled = !knobCustomDiameter})) {
-                if (guikit::Slider(ui, knobDiameterDp, 28.0f, 140.0f, {
-                    .valueFormat = "%.0f dp",
+                guikit::Slider(ui, knobDiameterDp, 28.0f, 140.0f, {
+                    .valueFormat = "{:.0f} dp",
                     .step = 2.0f,
                     .disabled = !knobCustomDiameter
-                }).changed) {
-                    ui.InvalidateAll();
-                }
+                });
             }
             return;
         }
 
         if (auto el = guikit::Element(ui, {.label = "Width"})) {
-            if (guikit::Segmented(ui, ctrlWidthModeIdx, kAxisModeNames).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Segmented(ui, ctrlWidthModeIdx, kAxisModeNames);
         }
 
         const bool ctrlFixedWidth = (ctrlWidthModeIdx == 3);
         if (auto el = guikit::Element(ui, {.label = "Width (dp)", .disabled = !ctrlFixedWidth})) {
-            if (guikit::Slider(ui, ctrlWidthDp, 80.0f, 480.0f, {
-                .valueFormat = "%.0f dp",
+            guikit::Slider(ui, ctrlWidthDp, 80.0f, 480.0f, {
+                .valueFormat = "{:.0f} dp",
                 .step = 10.0f,
                 .disabled = !ctrlFixedWidth
-            }).changed) {
-                ui.InvalidateAll();
-            }
+            });
         }
 
         if (auto el = guikit::Element(ui, {.label = "Height"})) {
-            if (guikit::Segmented(ui, ctrlHeightModeIdx, kAxisModeNames).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Segmented(ui, ctrlHeightModeIdx, kAxisModeNames);
         }
 
         const bool ctrlFixedHeight = (ctrlHeightModeIdx == 3);
         if (auto el = guikit::Element(ui, {.label = "Height (dp)", .disabled = !ctrlFixedHeight})) {
-            if (guikit::Slider(ui, ctrlHeightDp, 24.0f, 320.0f, {
-                .valueFormat = "%.0f dp",
+            guikit::Slider(ui, ctrlHeightDp, 24.0f, 320.0f, {
+                .valueFormat = "{:.0f} dp",
                 .step = 4.0f,
                 .disabled = !ctrlFixedHeight
-            }).changed) {
-                ui.InvalidateAll();
-            }
+            });
         }
 
         if (cat == NavCategory::ActionButton ||
@@ -1181,7 +1164,6 @@ struct DemoContext {
                     targetAlign = (alignIdx == 0)
                         ? guikit::Align::Start
                         : ((alignIdx == 2) ? guikit::Align::End : guikit::Align::Center);
-                    ui.InvalidateAll();
                 }
             }
         }
@@ -1189,9 +1171,7 @@ struct DemoContext {
 
     void RenderFieldStyleControls(guikit::Context& ui) {
         if (auto el = guikit::Element(ui, {.label = "Field Style"})) {
-            if (guikit::Segmented(ui, ctrlFieldStyle, kFieldStyleNames).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Segmented(ui, ctrlFieldStyle, kFieldStyleNames);
         }
         keel::usize statusIdx = 0u;
         for (keel::usize i = 0u; i < kFieldStatusValues.size(); ++i) {
@@ -1203,22 +1183,17 @@ struct DemoContext {
         if (auto el = guikit::Element(ui, {.label = "Field Status"})) {
             if (guikit::Select(ui, statusIdx, kFieldStatusNames).changed) {
                 ctrlFieldStatus = kFieldStatusValues[statusIdx];
-                ui.InvalidateAll();
             }
         }
     }
 
     void RenderControlStyleSection(guikit::Context& ui, NavCategory cat) {
         if (auto el = guikit::Element(ui, {.label = "Size"})) {
-            if (guikit::StepSlider(ui, controlsSize, {.showTicks = true, .showLabels = true}).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::StepSlider(ui, controlsSize, {.showTicks = true, .showLabels = true});
         }
 
         if (auto el = guikit::Element(ui, {.label = "Disabled"})) {
-            if (guikit::Switch(ui, elemDisabled).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Switch(ui, elemDisabled);
         }
 
         if (IsFieldCategory(cat)) {
@@ -1241,51 +1216,41 @@ struct DemoContext {
         );
         if (hasControlVariant) {
             if (auto el = guikit::Element(ui, {.label = "Color"})) {
-                if (guikit::Select(ui, btnVariant, kUiVariantNames).changed) {
-                    ui.InvalidateAll();
-                }
+                guikit::Select(ui, btnVariant, kUiVariantNames);
             }
         }
 
         if (IsCtrlBoxedCategory(cat)) {
             keel::usize& ctrlBgIdx = ctrlBgIdxByCat[keel::as<keel::usize>(cat)];
             if (auto el = guikit::Element(ui, {.label = "Background"})) {
-                if (guikit::Select(ui, ctrlBgIdx, kBgPresetNames).changed) {
-                    ui.InvalidateAll();
-                }
+                guikit::Select(ui, ctrlBgIdx, kBgPresetNames);
             }
             const bool hasCtrlBgTint = (ctrlBgIdx >= 3 && ctrlBgIdx <= 8);
             if (auto el = guikit::Element(ui, {.label = "Background Tint", .disabled = !hasCtrlBgTint})) {
-                if (guikit::Slider(ui, ctrlBgTint, 0.0f, 1.0f, {
-                    .valueFormat = "%.2f",
+                guikit::Slider(ui, ctrlBgTint, 0.0f, 1.0f, {
+                    .valueFormat = "{:.2f}",
                     .step = 0.05f,
                     .disabled = !hasCtrlBgTint
-                }).changed) {
-                    ui.InvalidateAll();
-                }
+                });
             }
             const bool hasCtrlBgAlpha = (ctrlBgIdx >= 2);
             if (auto el = guikit::Element(ui, {.label = "Background Opacity", .disabled = !hasCtrlBgAlpha})) {
-                if (guikit::Slider(ui, ctrlBgAlpha, 0.0f, 1.0f, {
-                    .valueFormat = "%.2f",
+                guikit::Slider(ui, ctrlBgAlpha, 0.0f, 1.0f, {
+                    .valueFormat = "{:.2f}",
                     .step = 0.05f,
                     .disabled = !hasCtrlBgAlpha
-                }).changed) {
-                    ui.InvalidateAll();
-                }
+                });
             }
 
             const bool hasIntrinsicBorder = (cat != NavCategory::DisplayImage && cat != NavCategory::FieldTagInput);
             if (auto el = guikit::Element(ui, {.label = "Border Width"})) {
                 static constexpr keel::StaticArray<keel::StringRef, 2> kBorderVariants = {{"Default", "%.1f dp"}};
-                if (guikit::Slider(ui, ctrlBorderWidth, 0.0f, 4.0f, {
+                guikit::Slider(ui, ctrlBorderWidth, 0.0f, 4.0f, {
                     .valueFormat = (hasIntrinsicBorder && ctrlBorderWidth <= 0.0f)
                         ? guikit::UiText{"Default", kBorderVariants}
                         : guikit::UiText{"%.1f dp", kBorderVariants},
                     .step = 0.5f
-                }).changed) {
-                    ui.InvalidateAll();
-                }
+                });
             }
 
             const bool hasVisibleCtrlBorder =
@@ -1301,23 +1266,19 @@ struct DemoContext {
                 (cat == NavCategory::ActionButton &&
                     (btnVariant == guikit::UiVariant::Default || btnVariant == guikit::UiVariant::Secondary));
             if (auto el = guikit::Element(ui, {.label = "Border Color", .disabled = !hasVisibleCtrlBorder})) {
-                if (guikit::Select(ui, ctrlBorderVariant, kUiVariantNames, {
+                guikit::Select(ui, ctrlBorderVariant, kUiVariantNames, {
                     .disabled = !hasVisibleCtrlBorder
-                }).changed) {
-                    ui.InvalidateAll();
-                }
+                });
             }
 
             if (auto el = guikit::Element(ui, {.label = "Corner Radius"})) {
                 static constexpr keel::StaticArray<keel::StringRef, 2> kRadiusVariants = {{"Auto", "%.0f dp"}};
-                if (guikit::Slider(ui, ctrlBorderRadius, -1.0f, 24.0f, {
+                guikit::Slider(ui, ctrlBorderRadius, -1.0f, 24.0f, {
                     .valueFormat = (ctrlBorderRadius < 0.0f)
                         ? guikit::UiText{"Auto", kRadiusVariants}
                         : guikit::UiText{"%.0f dp", kRadiusVariants},
                     .step = 1.0f
-                }).changed) {
-                    ui.InvalidateAll();
-                }
+                });
             }
         }
     }
@@ -1336,34 +1297,31 @@ struct DemoContext {
                 previewTheme.variants = defTheme.variants;
                 previewTheme.syntax = defTheme.syntax;
                 previewTheme.mode = previewDarkMode ? guikit::ThemeMode::Dark : guikit::ThemeMode::Light;
-                ui.InvalidateAll();
             }
         }
 
         if (auto el = guikit::Element(ui, {.label = "Layout Density"})) {
-            if (guikit::Slider(ui, previewDensity, 0.5f, 2.0f, {
-                .valueFormat = "%.2fx",
+            guikit::Slider(ui, previewDensity, 0.5f, 2.0f, {
+                .valueFormat = "{:.2f}x",
                 .step = 0.05
-            }).changed) {
-                ui.InvalidateAll();
-            }
+            });
         }
 
         if (auto el = guikit::Element(ui, {.label = "Horizontal Gap (Columns)"})) {
-            if (guikit::Slider(ui, gridColGap, 0.0f, 32.0f, {.valueFormat = "%.0f dp"}).changed) ui.InvalidateAll();
+            guikit::Slider(ui, gridColGap, 0.0f, 32.0f, {.valueFormat = "{:.0f} dp"});
         }
         if (auto el = guikit::Element(ui, {.label = "Vertical Gap (Rows)"})) {
-            if (guikit::Slider(ui, gridRowGap, 0.0f, 32.0f, {.valueFormat = "%.0f dp"}).changed) ui.InvalidateAll();
+            guikit::Slider(ui, gridRowGap, 0.0f, 32.0f, {.valueFormat = "{:.0f} dp"});
         }
 
         if (auto el = guikit::Element(ui, {.label = "Card Corner Radius"})) {
-            if (guikit::Slider(ui, cardRadius, 0.0f, 24.0f, {.valueFormat = "%.0f dp"}).changed) ui.InvalidateAll();
+            guikit::Slider(ui, cardRadius, 0.0f, 24.0f, {.valueFormat = "{:.0f} dp"});
         }
         if (auto el = guikit::Element(ui, {.label = "Card Padding"})) {
-            if (guikit::Slider(ui, cardPadding, 4.0f, 32.0f, {.valueFormat = "%.0f dp"}).changed) ui.InvalidateAll();
+            guikit::Slider(ui, cardPadding, 4.0f, 32.0f, {.valueFormat = "{:.0f} dp"});
         }
         if (auto el = guikit::Element(ui, {.label = "Card Border Width"})) {
-            if (guikit::Slider(ui, cardBorderWidth, 0.0f, 4.0f, {.valueFormat = "%.1f dp"}).changed) ui.InvalidateAll();
+            guikit::Slider(ui, cardBorderWidth, 0.0f, 4.0f, {.valueFormat = "{:.1f} dp"});
         }
     }
 };

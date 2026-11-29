@@ -163,39 +163,35 @@ void RenderTableInspector(guikit::Context& ui, DemoContext& ctx) {
     const keel::usize datasetMode = ctx.GetDemoVariant(NavCategory::ViewTable);
 
     if (auto el = guikit::Element(ui, {.label = "Row & Header Size"})) {
-        if (guikit::StepSlider(ui, g_tableDemo.tableSize, {
+        guikit::StepSlider(ui, g_tableDemo.tableSize, {
             .showTicks = true,
             .showLabels = true
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
     if (auto el = guikit::Element(ui, {.label = "Cell Widget Size"})) {
-        if (guikit::StepSlider(ui, g_tableDemo.cellWidgetSize, {
+        guikit::StepSlider(ui, g_tableDemo.cellWidgetSize, {
             .showTicks = true,
             .showLabels = true
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
 
     if (auto el = guikit::Element(ui, {.label = "Zebra Striped Rows"})) {
-        if (guikit::Switch(ui, g_tableDemo.striped).changed) ui.InvalidateAll();
+        guikit::Switch(ui, g_tableDemo.striped);
     }
     if (auto el = guikit::Element(ui, {.label = "Cell Grid Lines"})) {
-        if (guikit::Switch(ui, g_tableDemo.gridLines).changed) ui.InvalidateAll();
+        guikit::Switch(ui, g_tableDemo.gridLines);
     }
     if (auto el = guikit::Element(ui, {.label = "Sticky Header"})) {
-        if (guikit::Switch(ui, g_tableDemo.stickyHeader).changed) ui.InvalidateAll();
+        guikit::Switch(ui, g_tableDemo.stickyHeader);
     }
     if (auto el = guikit::Element(ui, {.label = "Resizable Columns"})) {
-        if (guikit::Switch(ui, g_tableDemo.resizableColumns).changed) ui.InvalidateAll();
+        guikit::Switch(ui, g_tableDemo.resizableColumns);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Row Numbers (#)"})) {
-        if (guikit::Switch(ui, g_tableDemo.showRowNumbers).changed) ui.InvalidateAll();
+        guikit::Switch(ui, g_tableDemo.showRowNumbers);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Summary Footer"})) {
-        if (guikit::Switch(ui, g_tableDemo.showFooter).changed) ui.InvalidateAll();
+        guikit::Switch(ui, g_tableDemo.showFooter);
     }
     if (auto el = guikit::Element(ui, {
         .label = "Multi-Row Selection",
@@ -206,7 +202,6 @@ void RenderTableInspector(guikit::Context& ui, DemoContext& ctx) {
             if (g_tableDemo.selectedRow >= 0) {
                 g_tableDemo.selectedRows.push_back(keel::as<keel::usize>(g_tableDemo.selectedRow));
             }
-            ui.InvalidateAll();
         }
     }
 
@@ -215,12 +210,11 @@ void RenderTableInspector(guikit::Context& ui, DemoContext& ctx) {
     keel::f32 frozenVal = keel::as<keel::f32>(activeFrozen);
     if (auto el = guikit::Element(ui, {.label = "Frozen Columns"})) {
         if (guikit::Slider(ui, frozenVal, 0.0f, maxFrozen, {
-            .valueFormat = "%.0f",
+            .valueFormat = "{:.0f}",
             .step = 1.0f,
             .size = UiSize::Sm
         }).changed) {
             activeFrozen = keel::as<keel::i32>(keel::round(frozenVal));
-            ui.InvalidateAll();
         }
     }
 
@@ -317,11 +311,11 @@ void RenderTableStage(guikit::Context& ui, DemoContext& ctx) {
 
         if (auto table = guikit::Table(ui, kTaskCols, {
             .totalRows = filteredIndices.size(),
-            .selectedRow = &g_tableDemo.selectedRow,
+            .selectedRow = g_tableDemo.selectedRow,
             .multiSelect = g_tableDemo.multiSelect,
-            .selectedRows = g_tableDemo.multiSelect ? IndexListSink(&g_tableDemo.selectedRows) : IndexListSink{},
-            .sortColumn = &g_tableDemo.sortCol,
-            .sortDirection = &g_tableDemo.sortDir,
+            .selectedRows = g_tableDemo.multiSelect ? IndexListSink(g_tableDemo.selectedRows) : IndexListSink{},
+            .sortColumn = g_tableDemo.sortCol,
+            .sortDirection = g_tableDemo.sortDir,
             .stickyHeader = g_tableDemo.stickyHeader,
             .frozenColumns = keel::as<keel::u32>(keel::max(0, g_tableDemo.frozenColumns)),
             .striped = g_tableDemo.striped,
@@ -390,7 +384,7 @@ void RenderTableStage(guikit::Context& ui, DemoContext& ctx) {
                         ? StateColor::Success()
                         : ((item.status == 3) ? StateColor::Danger() : StateColor::Primary());
                     guikit::ProgressBar(ui, item.progress, 0.0f, 100.0f, {
-                        .valueFormat = "%.0f%%",
+                        .valueFormat = "{:.0f}%",
                         .size = g_tableDemo.cellWidgetSize,
                         .color = barCol
                     });
@@ -418,7 +412,7 @@ void RenderTableStage(guikit::Context& ui, DemoContext& ctx) {
                             .disabled = item.archived || item.progress >= 100.0f,
                             .size = g_tableDemo.cellWidgetSize,
                             .style = ButtonStyle::Ghost
-                        }).clicked) {
+                        })) {
                             item.progress = keel::min(100.0f, item.progress + 25.0f);
                             item.completed = (item.progress >= 100.0f);
                             item.status = item.completed ? 0 : ((item.progress >= 75.0f) ? 2 : 1);
@@ -465,10 +459,10 @@ void RenderTableStage(guikit::Context& ui, DemoContext& ctx) {
 
         if (auto table = guikit::Table(ui, kVirtualCols, {
             .totalRows = kTotalVirtualRows,
-            .selectedRow = &g_tableDemo.virtualSelectedRow,
+            .selectedRow = g_tableDemo.virtualSelectedRow,
             .multiSelect = g_tableDemo.multiSelect,
-            .sortColumn = &g_tableDemo.virtualSortCol,
-            .sortDirection = &g_tableDemo.virtualSortDir,
+            .sortColumn = g_tableDemo.virtualSortCol,
+            .sortDirection = g_tableDemo.virtualSortDir,
             .stickyHeader = g_tableDemo.stickyHeader,
             .frozenColumns = keel::as<keel::u32>(keel::max(0, g_tableDemo.frozenColumns)),
             .striped = g_tableDemo.striped,
@@ -574,10 +568,10 @@ void RenderTableStage(guikit::Context& ui, DemoContext& ctx) {
 
         if (auto table = guikit::Table(ui, kWideCols, {
             .totalRows = kWideRows,
-            .selectedRow = &g_tableDemo.wideSelectedRow,
+            .selectedRow = g_tableDemo.wideSelectedRow,
             .multiSelect = g_tableDemo.multiSelect,
-            .sortColumn = &g_tableDemo.wideSortCol,
-            .sortDirection = &g_tableDemo.wideSortDir,
+            .sortColumn = g_tableDemo.wideSortCol,
+            .sortDirection = g_tableDemo.wideSortDir,
             .stickyHeader = g_tableDemo.stickyHeader,
             .frozenColumns = keel::as<keel::u32>(keel::max(0, g_tableDemo.wideFrozenColumns)),
             .striped = g_tableDemo.striped,
@@ -679,7 +673,7 @@ keel::String GenerateTableCode(const DemoContext& ctx) {
             "// Unlimited columns + frozen left columns + O(1) CellAt() 2D virtualization\n"
             "if (auto table = guikit::Table(ui, wideColumns, {{\n"
             "    .totalRows = 200,\n"
-            "    .selectedRow = &selectedRow,\n"
+            "    .selectedRow = selectedRow,\n"
             "    .multiSelect = {},\n"
             "    .stickyHeader = {},\n"
             "    .frozenColumns = {},\n"
@@ -726,10 +720,10 @@ keel::String GenerateTableCode(const DemoContext& ctx) {
         "}}}};\n\n"
         "if (auto table = guikit::Table(ui, cols, {{\n"
         "    .totalRows = rows.size(),\n"
-        "    .selectedRow = &selectedRow,\n"
+        "    .selectedRow = selectedRow,\n"
         "    .multiSelect = {},\n"
-        "    .sortColumn = &sortCol,\n"
-        "    .sortDirection = &sortDir,\n"
+        "    .sortColumn = sortCol,\n"
+        "    .sortDirection = sortDir,\n"
         "    .stickyHeader = {},\n"
         "    .frozenColumns = {},\n"
         "    .striped = {},\n"
@@ -745,7 +739,7 @@ keel::String GenerateTableCode(const DemoContext& ctx) {
         "            guikit::Text(ui, ui.Format(\"TSK-{{}}\", rows[r].id));\n"
         "            guikit::Text(ui, rows[r].title);\n"
         "            guikit::Select(ui, rows[r].categoryIdx, categories, {{.searchable = true, .size = guikit::UiSize::{}, .width = guikit::SizeMode::Stretch}});\n"
-        "            guikit::ProgressBar(ui, rows[r].progress, 0.0f, 100.0f, {{.valueFormat = \"%.0f%%\", .size = guikit::UiSize::{}}});\n"
+        "            guikit::ProgressBar(ui, rows[r].progress, 0.0f, 100.0f, {{.valueFormat = \"{{:.0f}}%\", .size = guikit::UiSize::{}}});\n"
         "            guikit::Tag(ui, rows[r].statusLabel, {{.variant = guikit::UiVariant::Success, .size = guikit::UiSize::{}}});\n"
         "            if (auto cell = table.Cell()) {{\n"
         "                guikit::Button(ui, {{.icon = guikit::Icon::Plus(), .square = true, .size = guikit::UiSize::{}}});\n"

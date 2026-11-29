@@ -38,7 +38,6 @@ void RenderActivityBarInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto el = guikit::Element(ui, {.label = "Active Style"})) {
         if (guikit::Segmented(ui, styleIdx, kStyleNames).changed) {
             s_actBar.style = (styleIdx == 1u) ? guikit::ActivityBarStyle::Pill : guikit::ActivityBarStyle::Indicator;
-            ui.InvalidateAll();
         }
     }
 
@@ -55,7 +54,6 @@ void RenderActivityBarInspector(guikit::Context& ui, DemoContext& ctx) {
                 case 3u: s_actBar.buttonStyle = guikit::ButtonStyle::Outline; break;
                 default: s_actBar.buttonStyle = guikit::ButtonStyle::Ghost;   break;
             }
-            ui.InvalidateAll();
         }
     }
 
@@ -64,14 +62,11 @@ void RenderActivityBarInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto el = guikit::Element(ui, {.label = "Dock Side"})) {
         if (guikit::Segmented(ui, sideIdx, kSideNames).changed) {
             s_actBar.side = (sideIdx == 1u) ? guikit::SidebarSide::Right : guikit::SidebarSide::Left;
-            ui.InvalidateAll();
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Rail Size"})) {
-        if (guikit::StepSlider(ui, s_actBar.size, {.showTicks = true, .showLabels = true}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::StepSlider(ui, s_actBar.size, {.showTicks = true, .showLabels = true});
     }
 
     ctx.RenderVariantPicker(ui);
@@ -84,14 +79,11 @@ void RenderActivityBarInspector(guikit::Context& ui, DemoContext& ctx) {
             if (s_actBar.linkSidebar && s_actBar.linkedMode == guikit::SidebarMode::Collapsed) {
                 s_actBar.linkedMode = guikit::SidebarMode::Expanded;
             }
-            ui.InvalidateAll();
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Corner Badges"})) {
-        if (guikit::Switch(ui, s_actBar.showBadges).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_actBar.showBadges);
     }
 }
 
@@ -105,29 +97,29 @@ void RenderActivityBarStage(guikit::Context& ui, DemoContext& ctx) {
                 .style = s_actBar.style,
                 .buttonStyle = s_actBar.buttonStyle,
                 .color = ctx.ResolveControlColor(),
-                .linkedSidebarMode = s_actBar.linkSidebar ? &s_actBar.linkedMode : nullptr,
+                .linkedSidebarMode = s_actBar.linkSidebar ? guikit::ValueSink<guikit::SidebarMode>(s_actBar.linkedMode) : guikit::ValueSink<guikit::SidebarMode>{},
                 .size = s_actBar.size
             };
 
             if (auto bar = guikit::ActivityBar(ui, barOpts)) {
-                bar.Item(s_actBar.activeIdx, 0, {
+                bar.Option(s_actBar.activeIdx, 0, {
                     .icon = guikit::Icon::Folder(),
                     .label = "Explorer",
                     .tooltip = "Explorer (click active to toggle sidebar)"
                 });
-                bar.Item(s_actBar.activeIdx, 1, {
+                bar.Option(s_actBar.activeIdx, 1, {
                     .icon = guikit::Icon::Search(),
                     .label = "Search",
                     .tooltip = "Search Workspace",
                     .badge = s_actBar.showBadges ? "2" : ""
                 });
-                bar.Item(s_actBar.activeIdx, 2, {
+                bar.Option(s_actBar.activeIdx, 2, {
                     .icon = guikit::Icon::Refresh(),
                     .label = "Source Control",
                     .tooltip = "Source Control (3 pending changes)",
                     .badge = s_actBar.showBadges ? "3" : ""
                 });
-                bar.Item(s_actBar.activeIdx, 3, {
+                bar.Option(s_actBar.activeIdx, 3, {
                     .icon = guikit::Icon::Plus(),
                     .label = "Extensions",
                     .tooltip = "Extensions Marketplace",
@@ -236,9 +228,9 @@ keel::String GenerateActivityBarCode(const DemoContext& ctx) {
         "    .style = guikit::ActivityBarStyle::{},\n"
         "    .buttonStyle = guikit::ButtonStyle::{}{}{}\n"
         "}})) {{\n"
-        "    bar.Item(activeIdx, 0, {{.icon = guikit::Icon::Folder(), .label = \"Explorer\"}});\n"
-        "    bar.Item(activeIdx, 1, {{.icon = guikit::Icon::Search(), .label = \"Search\"{}}});\n"
-        "    bar.Item(activeIdx, 2, {{.icon = guikit::Icon::Refresh(), .label = \"Source Control\"{}}});\n"
+        "    bar.Option(activeIdx, 0, {{.icon = guikit::Icon::Folder(), .label = \"Explorer\"}});\n"
+        "    bar.Option(activeIdx, 1, {{.icon = guikit::Icon::Search(), .label = \"Search\"{}}});\n"
+        "    bar.Option(activeIdx, 2, {{.icon = guikit::Icon::Refresh(), .label = \"Source Control\"{}}});\n"
         "    bar.Spacer();\n"
         "    bar.Separator();\n"
         "    if (bar.Action({{.icon = guikit::Icon::Settings(), .label = \"Manage\"}}).clicked) {{\n"

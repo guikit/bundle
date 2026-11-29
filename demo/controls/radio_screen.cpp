@@ -14,9 +14,7 @@ RadioState s_state;
 void RenderRadioInspector(guikit::Context& ui, DemoContext&) {
     static constexpr keel::StaticArray<keel::StringRef, 2> kModeNames = {"3-Option Group", "Single Radio"};
     if (auto el = guikit::Element(ui, {.label = "Mode"})) {
-        if (guikit::Segmented(ui, s_state.modeIdx, kModeNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_state.modeIdx, kModeNames);
     }
     const bool groupDemo = (s_state.modeIdx == 0u);
     if (groupDemo) {
@@ -25,14 +23,11 @@ void RenderRadioInspector(guikit::Context& ui, DemoContext&) {
         if (auto el = guikit::Element(ui, {.label = "Active Selection"})) {
             if (guikit::Segmented(ui, idx, optNames).changed) {
                 s_state.selectedIdx = keel::as<keel::i32>(idx);
-                ui.InvalidateAll();
             }
         }
     } else {
         if (auto el = guikit::Element(ui, {.label = "Selected State"})) {
-            if (guikit::Switch(ui, s_state.singleChecked).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Switch(ui, s_state.singleChecked);
         }
     }
 }

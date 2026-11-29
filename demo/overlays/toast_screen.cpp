@@ -26,42 +26,34 @@ constexpr keel::StaticArray<keel::StringRef, 6> kToastPlacementNames = {
 
 void RenderToastInspector(guikit::Context& ui, DemoContext&) {
     if (auto el = guikit::Element(ui, {.label = "Stack Placement"})) {
-        if (guikit::Select(ui, s_toast.placementIdx, kToastPlacementNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Select(ui, s_toast.placementIdx, kToastPlacementNames);
     }
     if (auto el = guikit::Element(ui, {.label = "Auto-Dismiss Timer"})) {
         static constexpr keel::StaticArray<keel::StringRef, 2> kTimerVariants = {{"Sticky", "%.1f s"}};
-        if (guikit::Slider(ui, s_toast.duration, 0.0f, 10.0f, {
+        guikit::Slider(ui, s_toast.duration, 0.0f, 10.0f, {
             .valueFormat = (s_toast.duration <= 0.0f)
                 ? guikit::UiText{"Sticky", kTimerVariants}
                 : guikit::UiText{"%.1f s", kTimerVariants},
             .step = 0.5f
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
     if (auto el = guikit::Element(ui, {.label = "Toast Width"})) {
-        if (guikit::Slider(ui, s_toast.width, 240.0f, 420.0f, {.valueFormat = "%.0f px", .step = 10.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_toast.width, 240.0f, 420.0f, {.valueFormat = "{:.0f} px", .step = 10.0f});
     }
     if (auto el = guikit::Element(ui, {.label = "Max Visible Stack"})) {
-        if (guikit::SpinBox(ui, s_toast.maxVisible, {.min = 1.0, .max = 8.0, .step = 1.0}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::SpinBox(ui, s_toast.maxVisible, {.min = 1.0, .max = 8.0, .step = 1.0});
     }
     if (auto el = guikit::Element(ui, {.label = "Pause Timer on Hover"})) {
-        if (guikit::Switch(ui, s_toast.pauseOnHover).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_toast.pauseOnHover);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Countdown Bar"})) {
-        if (guikit::Switch(ui, s_toast.showProgress).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_toast.showProgress);
     }
     if (auto el = guikit::Element(ui, {.label = "Closable [X] Button"})) {
-        if (guikit::Switch(ui, s_toast.closable).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_toast.closable);
     }
     if (auto el = guikit::Element(ui, {.label = "Confine Toasts to Stage"})) {
-        if (guikit::Switch(ui, s_toast.confineToStage).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_toast.confineToStage);
     }
 }
 
@@ -145,7 +137,7 @@ void RenderToastStage(guikit::Context& ui, DemoContext&) {
                 .icon = guikit::Icon::Trash(),
                 .disabled = (guikit::GetActiveToastCount(ui) == 0),
                 .variant = guikit::UiVariant::Secondary
-            }).clicked) {
+            })) {
                 guikit::ClearToasts(ui);
             }
         }

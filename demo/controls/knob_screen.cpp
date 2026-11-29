@@ -22,31 +22,31 @@ void RenderKnobInspector(guikit::Context& ui, DemoContext&) {
         .label = "Bipolar Center-Zero Sweep",
         .description = "Fill arc from 12 o'clock center (-50..+50)"
     })) {
-        if (guikit::Switch(ui, s_state.bipolar).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.bipolar);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show 270° Active Arc"})) {
-        if (guikit::Switch(ui, s_state.showArc).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showArc);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Radial Ticks"})) {
-        if (guikit::Switch(ui, s_state.showTicks).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showTicks);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Radial Tick Count", .disabled = !s_state.showTicks})) {
-        if (guikit::Slider(ui, s_state.tickCount, 5u, 21u, {
-            .valueFormat = "%u ticks",
+        guikit::Slider(ui, s_state.tickCount, 5u, 21u, {
+            .valueFormat = "{} ticks",
             .step = 2.0,
             .disabled = !s_state.showTicks
-        }).changed) ui.InvalidateAll();
+        });
     }
 
     if (auto el = guikit::Element(ui, {.label = "Quantize Step (5.0)"})) {
-        if (guikit::Switch(ui, s_state.quantizeStep).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.quantizeStep);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Value Readout"})) {
-        if (guikit::Switch(ui, s_state.showValue).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showValue);
     }
 
     static constexpr keel::StaticArray<keel::StringRef, 5> valPlaceNames = {
@@ -58,7 +58,6 @@ void RenderKnobInspector(guikit::Context& ui, DemoContext&) {
             .disabled = !s_state.showValue
         }).changed) {
             s_state.valuePlacement = keel::from_underlying<guikit::Placement>(valPlaceIdx);
-            ui.InvalidateAll();
         }
     }
 }
@@ -81,11 +80,11 @@ void RenderKnobStage(guikit::Context& ui, DemoContext& ctx) {
         opts.color = ctx.GetControlColor();
 
         if (s_state.bipolar) {
-            opts.valueFormat = "%+.1f %%";
+            opts.valueFormat = "{:+.1f} %";
             opts.defaultValue = 0.0;
             guikit::Knob(ui, s_state.bipolarVal, -50.0f, 50.0f, opts);
         } else {
-            opts.valueFormat = "%.1f %%";
+            opts.valueFormat = "{:.1f} %";
             opts.defaultValue = 50.0;
             guikit::Knob(ui, s_state.val, 0.0f, 100.0f, opts);
         }
@@ -115,7 +114,7 @@ keel::String GenerateKnobCode(const DemoContext& ctx) {
         "}});",
         s_state.bipolar ? "-50.0f" : "0.0f",
         s_state.bipolar ? "50.0f" : "100.0f",
-        s_state.bipolar ? "%+.1f %%" : "%.1f %%",
+        s_state.bipolar ? "{:+.1f} %" : "{:.1f} %",
         s_state.quantizeStep ? "5.0" : "keel::kNullOpt",
         s_state.bipolar ? "0.0" : "50.0",
         s_state.tickCount,

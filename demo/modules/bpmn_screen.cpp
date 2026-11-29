@@ -487,7 +487,7 @@ void RenderBpmnInspector(guikit::Context& ui, DemoContext&) {
         if (guikit::Switch(ui, s_bpmn.autoSpawnTokens).changed) ui.InvalidateAll();
     }
     if (auto el = guikit::Element(ui, {.label = "Simulation Speed"})) {
-        if (guikit::Slider(ui, s_bpmn.simulationSpeed, 0.25f, 3.0f, {.valueFormat = "%.2fx", .step = 0.25f}).changed) ui.InvalidateAll();
+        if (guikit::Slider(ui, s_bpmn.simulationSpeed, 0.25f, 3.0f, {.valueFormat = "{:.2f}x", .step = 0.25f}).changed) ui.InvalidateAll();
     }
     if (auto el = guikit::Element(ui, {.label = "SLA Duration Heatmap Overlay"})) {
         if (guikit::Switch(ui, s_bpmn.showSlaHeatmap).changed) ui.InvalidateAll();
@@ -504,7 +504,7 @@ void RenderBpmnInspector(guikit::Context& ui, DemoContext&) {
                 if (guikit::InputField(ui, selNode->documentation).changed) ui.InvalidateAll();
             }
             if (auto el = guikit::Element(ui, {.label = "Nominal SLA Duration"})) {
-                if (guikit::Slider(ui, selNode->slaDurationMs, 100.0f, 1500.0f, {.valueFormat = "%.0f ms", .step = 20.0f}).changed) ui.InvalidateAll();
+                if (guikit::Slider(ui, selNode->slaDurationMs, 100.0f, 1500.0f, {.valueFormat = "{:.0f} ms", .step = 20.0f}).changed) ui.InvalidateAll();
             }
             if (selNode->type == guikit::BpmnNodeType::SubProcess) {
                 if (auto el = guikit::Element(ui, {.label = "Expanded Sub-Process Container"})) {

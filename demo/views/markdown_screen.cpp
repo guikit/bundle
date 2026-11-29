@@ -148,95 +148,95 @@ end
 void RenderMarkdownInspector(guikit::Context& ui, DemoContext&) {
     guikit::Text(ui, "Zoom, Selection & Search", {.role = guikit::TextRole::LabelMedium, .variant = guikit::UiVariant::Primary});
     if (auto el = guikit::Element(ui, {.label = "Document Zoom (Ctrl+Wheel)"})) {
-        if (guikit::Slider(ui, s_state.zoom, 0.5f, 2.5f, {.valueFormat = "%.2fx"}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.zoom, 0.5f, 2.5f, {.valueFormat = "{:.2f}x"});
     }
     if (auto el = guikit::Element(ui, {.label = "Highlight Search Query (Ctrl+F)"})) {
-        if (guikit::InputField(ui, s_state.searchQuery, {.placeholder = "Type to highlight matches..."}).changed) ui.InvalidateAll();
+        guikit::InputField(ui, s_state.searchQuery, {.placeholder = "Type to highlight matches..."});
     }
     if (auto el = guikit::Element(ui, {.label = "Text Selection & Cursor (Ctrl+C)"})) {
-        if (guikit::Switch(ui, s_state.enableSelection).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.enableSelection);
     }
     if (auto el = guikit::Element(ui, {.label = "Interactive Task Checkboxes"})) {
-        if (guikit::Switch(ui, s_state.interactiveTasks).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.interactiveTasks);
     }
 
     guikit::Text(ui, "Typography & Font Sizing", {.role = guikit::TextRole::LabelMedium, .variant = guikit::UiVariant::Primary});
     if (auto el = guikit::Element(ui, {.label = "Body Font Size"})) {
-        if (guikit::Slider(ui, s_state.bodyFontSize, 10.0f, 22.0f, {.valueFormat = "%.1f pt"}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.bodyFontSize, 10.0f, 22.0f, {.valueFormat = "{:.1f} pt"});
     }
     if (auto el = guikit::Element(ui, {.label = "Heading Scale (H1..H6)"})) {
-        if (guikit::Slider(ui, s_state.headingScale, 0.7f, 1.6f, {.valueFormat = "%.2fx"}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.headingScale, 0.7f, 1.6f, {.valueFormat = "{:.2f}x"});
     }
     if (auto el = guikit::Element(ui, {.label = "Inline Code Font Size (`code`)"})) {
-        if (guikit::Slider(ui, s_state.inlineCodeFontSize, 9.0f, 20.0f, {.valueFormat = "%.1f pt"}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.inlineCodeFontSize, 9.0f, 20.0f, {.valueFormat = "{:.1f} pt"});
     }
     if (auto el = guikit::Element(ui, {.label = "Display Code Font Size (```)"})) {
-        if (guikit::Slider(ui, s_state.codeFontSize, 9.0f, 20.0f, {.valueFormat = "%.1f pt"}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.codeFontSize, 9.0f, 20.0f, {.valueFormat = "{:.1f} pt"});
     }
     if (auto el = guikit::Element(ui, {.label = "Line Height Multiplier"})) {
-        if (guikit::Slider(ui, s_state.lineHeightScale, 0.9f, 1.8f, {.valueFormat = "%.2fx"}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.lineHeightScale, 0.9f, 1.8f, {.valueFormat = "{:.2f}x"});
     }
 
     guikit::Text(ui, "Page Layout, Indents & Spacing", {.role = guikit::TextRole::LabelMedium, .variant = guikit::UiVariant::Primary});
     if (auto el = guikit::Element(ui, {.label = "Document Padding"})) {
-        if (guikit::Slider(ui, s_state.documentPadding, 0.0f, 40.0f, {.valueFormat = "%.0f px"}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.documentPadding, 0.0f, 40.0f, {.valueFormat = "{:.0f} px"});
     }
     if (auto el = guikit::Element(ui, {.label = "Constrain Reading Column Width"})) {
-        if (guikit::Switch(ui, s_state.constrainContentWidth).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.constrainContentWidth);
     }
     if (s_state.constrainContentWidth) {
         if (auto el = guikit::Element(ui, {.label = "Max Content Width"})) {
-            if (guikit::Slider(ui, s_state.maxContentWidth, 420.0f, 960.0f, {.valueFormat = "%.0f px"}).changed) ui.InvalidateAll();
+            guikit::Slider(ui, s_state.maxContentWidth, 420.0f, 960.0f, {.valueFormat = "{:.0f} px"});
         }
     }
     if (auto el = guikit::Element(ui, {.label = "Block Vertical Gap"})) {
-        if (guikit::Slider(ui, s_state.blockGap, 4.0f, 28.0f, {.valueFormat = "%.0f px"}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.blockGap, 4.0f, 28.0f, {.valueFormat = "{:.0f} px"});
     }
     if (auto el = guikit::Element(ui, {.label = "Paragraph First-Line Indent"})) {
-        if (guikit::Slider(ui, s_state.paragraphIndent, 0.0f, 36.0f, {.valueFormat = "%.0f px"}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.paragraphIndent, 0.0f, 36.0f, {.valueFormat = "{:.0f} px"});
     }
     if (auto el = guikit::Element(ui, {.label = "List Level Indent"})) {
-        if (guikit::Slider(ui, s_state.listIndent, 10.0f, 36.0f, {.valueFormat = "%.0f px"}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.listIndent, 10.0f, 36.0f, {.valueFormat = "{:.0f} px"});
     }
     if (auto el = guikit::Element(ui, {.label = "Callout / Code Inner Padding"})) {
-        if (guikit::Slider(ui, s_state.blockPadding, 6.0f, 24.0f, {.valueFormat = "%.0f px"}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.blockPadding, 6.0f, 24.0f, {.valueFormat = "{:.0f} px"});
     }
     if (auto el = guikit::Element(ui, {.label = "Block Corner Radius"})) {
-        if (guikit::Slider(ui, s_state.blockRadius, 0.0f, 16.0f, {.valueFormat = "%.0f px"}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.blockRadius, 0.0f, 16.0f, {.valueFormat = "{:.0f} px"});
     }
     if (auto el = guikit::Element(ui, {.label = "H1 / H2 Divider Lines"})) {
-        if (guikit::Switch(ui, s_state.headingDividers).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.headingDividers);
     }
 
     guikit::Text(ui, "Code Blocks (Shared CodeEditor Engine)", {.role = guikit::TextRole::LabelMedium, .variant = guikit::UiVariant::Primary});
     if (auto el = guikit::Element(ui, {.label = "Code Color Scheme"})) {
-        if (guikit::Select(ui, s_state.codeSchemeIdx, MarkdownDemoState::codeSchemeLabels).changed) ui.InvalidateAll();
+        guikit::Select(ui, s_state.codeSchemeIdx, MarkdownDemoState::codeSchemeLabels);
     }
     if (auto el = guikit::Element(ui, {.label = "Multi-Language Syntax Highlight"})) {
-        if (guikit::Switch(ui, s_state.syntaxHighlight).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.syntaxHighlight);
     }
     if (auto el = guikit::Element(ui, {.label = "Line Numbers Gutter"})) {
-        if (guikit::Switch(ui, s_state.codeLineNumbers).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.codeLineNumbers);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Hidden Whitespace (Space/Tab)"})) {
-        if (guikit::Switch(ui, s_state.codeShowWhitespace).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.codeShowWhitespace);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Indentation Guides"})) {
-        if (guikit::Switch(ui, s_state.codeIndentGuides).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.codeIndentGuides);
     }
     if (auto el = guikit::Element(ui, {.label = "Interactive Copy Button"})) {
-        if (guikit::Switch(ui, s_state.showCopyButton).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showCopyButton);
     }
 
     guikit::Text(ui, "Embedded Images", {.role = guikit::TextRole::LabelMedium, .variant = guikit::UiVariant::Primary});
     if (auto el = guikit::Element(ui, {.label = "Embedded Image Checkerboard"})) {
-        if (guikit::Switch(ui, s_state.imageCheckerboard).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.imageCheckerboard);
     }
     if (auto el = guikit::Element(ui, {.label = "Image Max Height"})) {
-        if (guikit::Slider(ui, s_state.imageMaxHeight, 100.0f, 320.0f, {.valueFormat = "%.0f px"}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.imageMaxHeight, 100.0f, 320.0f, {.valueFormat = "{:.0f} px"});
     }
     if (auto el = guikit::Element(ui, {.label = "Image Corner Radius"})) {
-        if (guikit::Slider(ui, s_state.imageRadius, 0.0f, 20.0f, {.valueFormat = "%.0f px"}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.imageRadius, 0.0f, 20.0f, {.valueFormat = "{:.0f} px"});
     }
 
     if (!s_state.lastClickedLink.empty()) {
@@ -254,7 +254,7 @@ void RenderMarkdownStage(guikit::Context& ui, DemoContext& ctx) {
     if (auto mdScroll = guikit::ScrollArea(ui)) {
         const auto mdRes = guikit::Markdown(ui, kDemoMarkdownDoc, {
             .allowZoom = true,
-            .zoom = &s_state.zoom,
+            .zoom = s_state.zoom,
             .bodyFontSize = s_state.bodyFontSize,
             .headingScale = s_state.headingScale,
             .inlineCodeFontSize = s_state.inlineCodeFontSize,
@@ -304,7 +304,7 @@ keel::String GenerateMarkdownCode(const DemoContext& ctx) {
         "if (auto scroll = guikit::ScrollArea(ui)) {{\n"
         "    auto res = guikit::Markdown(ui, markdownSource, {{\n"
         "        .allowZoom = true,\n"
-        "        .zoom = &zoomFactor, // {:.2f}x\n"
+        "        .zoom = zoomFactor, // {:.2f}x\n"
         "        .bodyFontSize = {:.1f}f,\n"
         "        .headingScale = {:.2f}f,\n"
         "        .inlineCodeFontSize = {:.1f}f,\n"

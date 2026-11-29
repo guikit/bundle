@@ -386,9 +386,7 @@ void RenderTypographyTab(guikit::Context& ui, const guikit::UiTheme& built) {
     }
 }
 
-void RenderGlassStageBackdrop(const guikit::Node* node, guikit::ICanvas& canvas, const guikit::UiTheme& theme) {
-    if (!node) return;
-    const guikit::Rect r = node->computedRect;
+void RenderGlassStageBackdrop(guikit::ICanvas& canvas, const guikit::Rect& r, const guikit::UiTheme& theme, keel::f32 cornerRadius) {
     if (r.w <= 1.0f || r.h <= 1.0f) return;
 
     const auto& pal = theme.palette;
@@ -396,7 +394,7 @@ void RenderGlassStageBackdrop(const guikit::Node* node, guikit::ICanvas& canvas,
     const guikit::Color baseBg = isDark
         ? guikit::Color::Lerp(pal.background, pal.accent, 0.14f).WithAlpha(255u)
         : guikit::Color::Lerp(pal.background, pal.accent, 0.10f).WithAlpha(255u);
-    canvas.DrawRoundRect(r, node->cornerRadius, baseBg, {}, 0.0f);
+    canvas.DrawRoundRect(r, cornerRadius, baseBg, {}, 0.0f);
 
     const guikit::Color cAccent  = pal.accent;
     const guikit::Color cInfo    = theme.GetSemanticAccent(guikit::UiVariant::Info);
@@ -470,15 +468,16 @@ void RenderSurfacesTab(guikit::Context& ui, const guikit::UiTheme& built, ThemeS
                 .size = guikit::UiSize::Xs
             });
         }
+        const keel::f32 stageRadius = built.GetRadius(guikit::UiSize::Md);
         if (auto stage = guikit::Box(ui, {
             .width = guikit::SizeMode::Stretch,
             .padding = guikit::Padding::All(16.0f),
-            .border = {.width = 1.0f, .radius = built.GetRadius(guikit::UiSize::Md), .color = guikit::StateColor{built.palette.border}},
+            .border = {.width = 1.0f, .radius = stageRadius, .color = guikit::StateColor{built.palette.border}},
             .clipChildren = true
         })) {
-            if (guikit::Node* stageNode = ui.GetCurrentContainer()) {
-                stageNode->renderFn = &RenderGlassStageBackdrop;
-            }
+            guikit::CanvasUnderlay(ui, [stageRadius](guikit::ICanvas& c, guikit::Rect r, const guikit::UiTheme& th) {
+                RenderGlassStageBackdrop(c, r, th, stageRadius);
+            });
             if (auto overlayRow = guikit::Row(ui, {.gap = 14.0f, .equalWidths = true})) {
                 if (auto c1 = guikit::Card(ui, {
                     .gap = 8.0f,
@@ -588,10 +587,10 @@ void RenderSurfacesTab(guikit::Context& ui, const guikit::UiTheme& built, ThemeS
             },
             .size = guikit::UiSize::Sm
         })) {
-            tb.ToolButton({.text = "Build", .icon = guikit::Icon::Flash()});
-            tb.ToolButton({.text = "Deploy", .icon = guikit::Icon::Check(), .style = guikit::ButtonStyle::Solid, .background = guikit::StateColor::Primary().AsGradient(135.0f)});
+            tb.Action({.text = "Build", .icon = guikit::Icon::Flash()});
+            tb.Action({.text = "Deploy", .icon = guikit::Icon::Check(), .style = guikit::ButtonStyle::Solid, .background = guikit::StateColor::Primary().AsGradient(135.0f)});
             tb.Spacer();
-            tb.ToolButton({.text = "Settings", .icon = guikit::Icon::Settings()});
+            tb.Action({.text = "Settings", .icon = guikit::Icon::Settings()});
         }
         if (auto gRow = guikit::Row(ui, {.gap = 12.0f, .equalWidths = true})) {
             if (auto c1 = guikit::Card(ui, {
@@ -856,18 +855,18 @@ void RenderControlsTab(guikit::Context& ui, ThemeStudioState& st) {
         if (auto c = guikit::Card(ui, {.gap = 12.0f, .padding = guikit::Padding::All(14.0f)})) {
             guikit::Heading(ui, {.label = "Sliders", .level = guikit::HeadingLevel::H6});
             if (auto el = guikit::Element(ui, {.label = "Slider"})) {
-                guikit::Slider(ui, st.sampleSlider, 0.0f, 100.0f, {.valueFormat = "%.0f %%"});
+                guikit::Slider(ui, st.sampleSlider, 0.0f, 100.0f, {.valueFormat = "{:.0f} %"});
             }
             static constexpr keel::StaticArray<keel::StringRef, 4> kStepLabels = {"Low", "Med", "High", "Ultra"};
             if (auto el = guikit::Element(ui, {.label = "StepSlider"})) {
                 guikit::StepSlider(ui, st.sampleStepIdx, kStepLabels, {.showTicks = true, .showLabels = true});
             }
             if (auto el = guikit::Element(ui, {.label = "RangeSlider"})) {
-                guikit::RangeSlider(ui, st.sampleRangeLow, st.sampleRangeHigh, 0.0f, 100.0f, {.valueFormat = "%.0f"});
+                guikit::RangeSlider(ui, st.sampleRangeLow, st.sampleRangeHigh, 0.0f, 100.0f, {.valueFormat = "{:.0f}"});
             }
             static constexpr keel::StaticArray<keel::StringRef, 2> kHybridStops = {"Off", "Auto"};
             if (auto el = guikit::Element(ui, {.label = "HybridSlider"})) {
-                guikit::HybridSlider(ui, st.sampleHybridMode, st.sampleHybridVal, 1.0f, 100.0f, kHybridStops, {.valueFormat = "%.0f %%"});
+                guikit::HybridSlider(ui, st.sampleHybridMode, st.sampleHybridVal, 1.0f, 100.0f, kHybridStops, {.valueFormat = "{:.0f} %"});
             }
         }
 
@@ -875,16 +874,16 @@ void RenderControlsTab(guikit::Context& ui, ThemeStudioState& st) {
             guikit::Heading(ui, {.label = "Knobs", .level = guikit::HeadingLevel::H6});
             if (auto kRow = guikit::Row(ui, {.gap = 18.0f, .align = guikit::Align::Center, .justify = guikit::Justify::Center})) {
                 if (auto k1 = guikit::Column(ui, {.gap = 4.0f, .align = guikit::Align::Center})) {
-                    guikit::Knob(ui, st.sampleKnob, 0.0f, 100.0f, {.valueFormat = "%.0f%%", .color = guikit::StateColor::Primary()});
+                    guikit::Knob(ui, st.sampleKnob, 0.0f, 100.0f, {.valueFormat = "{:.0f}%", .color = guikit::StateColor::Primary()});
                     guikit::Text(ui, "Primary", {.role = guikit::TextRole::LabelSmall, .variant = guikit::UiVariant::Muted});
                 }
                 if (auto k2 = guikit::Column(ui, {.gap = 4.0f, .align = guikit::Align::Center})) {
-                    guikit::Knob(ui, st.sampleKnobAux, 0.0f, 100.0f, {.valueFormat = "%.0f%%", .color = guikit::StateColor::Info()});
+                    guikit::Knob(ui, st.sampleKnobAux, 0.0f, 100.0f, {.valueFormat = "{:.0f}%", .color = guikit::StateColor::Info()});
                     guikit::Text(ui, "Info", {.role = guikit::TextRole::LabelSmall, .variant = guikit::UiVariant::Muted});
                 }
                 if (auto k3 = guikit::Column(ui, {.gap = 4.0f, .align = guikit::Align::Center})) {
                     keel::f32 disK = 50.0f;
-                    guikit::Knob(ui, disK, 0.0f, 100.0f, {.valueFormat = "%.0f%%", .disabled = true});
+                    guikit::Knob(ui, disK, 0.0f, 100.0f, {.valueFormat = "{:.0f}%", .disabled = true});
                     guikit::Text(ui, "Disabled", {.role = guikit::TextRole::LabelSmall, .variant = guikit::UiVariant::Muted});
                 }
             }
@@ -1061,7 +1060,6 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
             .variant = guikit::UiVariant::Primary
         }).clicked) {
             ctx.pendingShellTheme = ctx.previewTheme;
-            ui.InvalidateAll();
         }
         if (guikit::Button(ui, {
             .icon = guikit::Icon::Flash(),
@@ -1069,7 +1067,7 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
             .tooltip = "Generate a harmonic WCAG-compliant theme",
             .size = guikit::UiSize::Sm,
             .variant = guikit::UiVariant::Info
-        }).clicked) {
+        })) {
             st.RandomizeHarmonic();
             dirty = true;
         }
@@ -1079,7 +1077,7 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
             .tooltip = "Reset all tokens to default",
             .size = guikit::UiSize::Sm,
             .variant = guikit::UiVariant::Secondary
-        }).clicked) {
+        })) {
             st.ResetToDefaults();
             dirty = true;
         }
@@ -1115,34 +1113,34 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
                 dirty = true;
             };
             if (auto w = guikit::Wrap(ui, {.gap = 4.0f, .runGap = 4.0f})) {
-                if (guikit::Button(ui, {.text = "Dracula x 3D", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Primary}).clicked) {
+                if (guikit::Button(ui, {.text = "Dracula x 3D", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Primary})) {
                     applyCombo(guikit::ThemePreset::Dracula, guikit::ChromeStyle::Classic3D, guikit::FillStyle::Soft);
                 }
-                if (guikit::Button(ui, {.text = "Dark x Fluent", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Info}).clicked) {
+                if (guikit::Button(ui, {.text = "Dark x Fluent", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Info})) {
                     applyCombo(guikit::ThemePreset::Dark, guikit::ChromeStyle::Fluent, guikit::FillStyle::Solid);
                 }
-                if (guikit::Button(ui, {.text = "Win98 x Modern", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Success}).clicked) {
+                if (guikit::Button(ui, {.text = "Win98 x Modern", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Success})) {
                     applyCombo(guikit::ThemePreset::Windows98, guikit::ChromeStyle::Modern, guikit::FillStyle::Solid);
                 }
-                if (guikit::Button(ui, {.text = "Industrial x Brutal", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Warning}).clicked) {
+                if (guikit::Button(ui, {.text = "Industrial x Brutal", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Warning})) {
                     applyCombo(guikit::ThemePreset::Industrial, guikit::ChromeStyle::Brutalist, guikit::FillStyle::Solid);
                 }
-                if (guikit::Button(ui, {.text = "Pulse x Glass", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Primary}).clicked) {
+                if (guikit::Button(ui, {.text = "Pulse x Glass", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Primary})) {
                     applyCombo(guikit::ThemePreset::Pulse, guikit::ChromeStyle::Glass, guikit::FillStyle::Gradient);
                 }
-                if (guikit::Button(ui, {.text = "Pulse Light", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Success}).clicked) {
+                if (guikit::Button(ui, {.text = "Pulse Light", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Success})) {
                     applyCombo(guikit::ThemePreset::PulseLight, guikit::ChromeStyle::Luminous, guikit::FillStyle::Gradient);
                 }
-                if (guikit::Button(ui, {.text = "Nord x Glass", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Primary}).clicked) {
+                if (guikit::Button(ui, {.text = "Nord x Glass", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Primary})) {
                     applyCombo(guikit::ThemePreset::Nord, guikit::ChromeStyle::Glass, guikit::FillStyle::Gradient);
                 }
-                if (guikit::Button(ui, {.text = "Light x Glass", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Info}).clicked) {
+                if (guikit::Button(ui, {.text = "Light x Glass", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Info})) {
                     applyCombo(guikit::ThemePreset::Light, guikit::ChromeStyle::Glass, guikit::FillStyle::Gradient);
                 }
-                if (guikit::Button(ui, {.text = "Dark x Luminous", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Success}).clicked) {
+                if (guikit::Button(ui, {.text = "Dark x Luminous", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Success})) {
                     applyCombo(guikit::ThemePreset::Dark, guikit::ChromeStyle::Luminous, guikit::FillStyle::Gradient);
                 }
-                if (guikit::Button(ui, {.text = "Dracula x Luminous", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Danger}).clicked) {
+                if (guikit::Button(ui, {.text = "Dracula x Luminous", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Danger})) {
                     applyCombo(guikit::ThemePreset::Dracula, guikit::ChromeStyle::Luminous, guikit::FillStyle::Gradient);
                 }
             }
@@ -1169,7 +1167,7 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
         }
 
         if (auto el = guikit::Element(ui, {.label = "Layer Contrast", .description = "Separation between bg, cards & borders"})) {
-            if (guikit::Slider(ui, st.surfaceContrast, 0.50f, 1.80f, {.valueFormat = "%.2fx", .step = 0.05f, .size = guikit::UiSize::Sm}).changed) {
+            if (guikit::Slider(ui, st.surfaceContrast, 0.50f, 1.80f, {.valueFormat = "{:.2f}x", .step = 0.05f, .size = guikit::UiSize::Sm}).changed) {
                 dirty = true;
             }
         }
@@ -1217,7 +1215,7 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
             const bool wasOverridden = st.overrideScrollbarWidth;
             if (guikit::HybridSlider(ui, st.overrideScrollbarWidth, st.scrollbarWidth, 4.0f, 24.0f, {
                 .stops = kAutoStop,
-                .valueFormat = "%.0f dp",
+                .valueFormat = "{:.0f} dp",
                 .step = 1.0f,
                 .size = guikit::UiSize::Sm
             }).changed) {
@@ -1250,7 +1248,7 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
             }
         }
         if (auto el = guikit::Element(ui, {.label = "Thumb Inset"})) {
-            if (guikit::Slider(ui, sbTok.thumbInset, 0.0f, 4.0f, {.valueFormat = "%.1f dp", .step = 0.5f, .size = guikit::UiSize::Sm}).changed) {
+            if (guikit::Slider(ui, sbTok.thumbInset, 0.0f, 4.0f, {.valueFormat = "{:.1f} dp", .step = 0.5f, .size = guikit::UiSize::Sm}).changed) {
                 tokEdited = true;
             }
         }
@@ -1318,7 +1316,7 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
         if (auto el = guikit::Element(ui, {.label = "Track Thickness"})) {
             if (guikit::HybridSlider(ui, st.overrideSliderTrackHeight, st.sliderTrackHeight, 2.0f, 12.0f, {
                 .stops = kAutoStop,
-                .valueFormat = "%.1f dp",
+                .valueFormat = "{:.1f} dp",
                 .step = 0.5f,
                 .size = guikit::UiSize::Sm
             }).changed) {
@@ -1328,7 +1326,7 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
         if (auto el = guikit::Element(ui, {.label = "Thumb Size"})) {
             if (guikit::HybridSlider(ui, st.overrideSliderThumbSize, st.sliderThumbSize, 10.0f, 24.0f, {
                 .stops = kAutoStop,
-                .valueFormat = "%.0f dp",
+                .valueFormat = "{:.0f} dp",
                 .step = 1.0f,
                 .size = guikit::UiSize::Sm
             }).changed) {
@@ -1353,7 +1351,7 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
     // 4. GEOMETRY & ELEVATION
     if (auto acc = guikit::Accordion(ui, {.label = "GEOMETRY & ELEVATION", .defaultOpen = false, .size = guikit::UiSize::Sm})) {
         if (auto el = guikit::Element(ui, {.label = "Radius Scale"})) {
-            if (guikit::Slider(ui, st.radiusScale, 0.0f, 2.0f, {.valueFormat = "%.2fx", .step = 0.05f, .size = guikit::UiSize::Sm}).changed) {
+            if (guikit::Slider(ui, st.radiusScale, 0.0f, 2.0f, {.valueFormat = "{:.2f}x", .step = 0.05f, .size = guikit::UiSize::Sm}).changed) {
                 dirty = true;
             }
         }
@@ -1373,27 +1371,27 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
             }
         }
         if (auto el = guikit::Element(ui, {.label = "Spacing Scale"})) {
-            if (guikit::Slider(ui, st.spacingScale, 0.70f, 1.40f, {.valueFormat = "%.2fx", .step = 0.05f, .size = guikit::UiSize::Sm}).changed) {
+            if (guikit::Slider(ui, st.spacingScale, 0.70f, 1.40f, {.valueFormat = "{:.2f}x", .step = 0.05f, .size = guikit::UiSize::Sm}).changed) {
                 dirty = true;
             }
         }
         if (auto el = guikit::Element(ui, {.label = "Font Scale"})) {
-            if (guikit::Slider(ui, st.fontScale, 0.85f, 1.35f, {.valueFormat = "%.2fx", .step = 0.05f, .size = guikit::UiSize::Sm}).changed) {
+            if (guikit::Slider(ui, st.fontScale, 0.85f, 1.35f, {.valueFormat = "{:.2f}x", .step = 0.05f, .size = guikit::UiSize::Sm}).changed) {
                 dirty = true;
             }
         }
         if (auto el = guikit::Element(ui, {.label = "Line Height"})) {
-            if (guikit::Slider(ui, st.lineHeightMultiplier, 1.10f, 1.75f, {.valueFormat = "%.2f", .step = 0.05f, .size = guikit::UiSize::Sm}).changed) {
+            if (guikit::Slider(ui, st.lineHeightMultiplier, 1.10f, 1.75f, {.valueFormat = "{:.2f}", .step = 0.05f, .size = guikit::UiSize::Sm}).changed) {
                 dirty = true;
             }
         }
         if (auto el = guikit::Element(ui, {.label = "Border Width Scale"})) {
-            if (guikit::Slider(ui, st.borderScale, 0.0f, 2.5f, {.valueFormat = "%.1fx", .step = 0.1f, .size = guikit::UiSize::Sm}).changed) {
+            if (guikit::Slider(ui, st.borderScale, 0.0f, 2.5f, {.valueFormat = "{:.1f}x", .step = 0.1f, .size = guikit::UiSize::Sm}).changed) {
                 dirty = true;
             }
         }
         if (auto el = guikit::Element(ui, {.label = "Shadow Intensity", .description = "0.00x = Flat / No shadows"})) {
-            if (guikit::Slider(ui, st.shadowIntensity, 0.0f, 1.6f, {.valueFormat = "%.2fx", .step = 0.05f, .size = guikit::UiSize::Sm}).changed) {
+            if (guikit::Slider(ui, st.shadowIntensity, 0.0f, 1.6f, {.valueFormat = "{:.2f}x", .step = 0.05f, .size = guikit::UiSize::Sm}).changed) {
                 dirty = true;
             }
         }
@@ -1410,17 +1408,17 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
     // 5. ACCESSIBILITY & MOTION
     if (auto acc = guikit::Accordion(ui, {.label = "ACCESSIBILITY & MOTION", .defaultOpen = false, .size = guikit::UiSize::Sm})) {
         if (auto el = guikit::Element(ui, {.label = "Focus Ring Width", .description = "Keyboard focus stroke in dp"})) {
-            if (guikit::Slider(ui, st.focusRingWidth, 1.0f, 4.5f, {.valueFormat = "%.1f dp", .step = 0.5f, .size = guikit::UiSize::Sm}).changed) {
+            if (guikit::Slider(ui, st.focusRingWidth, 1.0f, 4.5f, {.valueFormat = "{:.1f} dp", .step = 0.5f, .size = guikit::UiSize::Sm}).changed) {
                 dirty = true;
             }
         }
         if (auto el = guikit::Element(ui, {.label = "Disabled Opacity"})) {
-            if (guikit::Slider(ui, st.disabledOpacity, 0.20f, 0.80f, {.valueFormat = "%.2f", .step = 0.05f, .size = guikit::UiSize::Sm}).changed) {
+            if (guikit::Slider(ui, st.disabledOpacity, 0.20f, 0.80f, {.valueFormat = "{:.2f}", .step = 0.05f, .size = guikit::UiSize::Sm}).changed) {
                 dirty = true;
             }
         }
         if (auto el = guikit::Element(ui, {.label = "Animation Scale", .description = "0.00x enables Reduced Motion"})) {
-            if (guikit::Slider(ui, st.animationScale, 0.0f, 2.0f, {.valueFormat = "%.2fx", .step = 0.1f, .size = guikit::UiSize::Sm}).changed) {
+            if (guikit::Slider(ui, st.animationScale, 0.0f, 2.0f, {.valueFormat = "{:.2f}x", .step = 0.1f, .size = guikit::UiSize::Sm}).changed) {
                 dirty = true;
             }
         }
@@ -1441,7 +1439,7 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
         })) {
             keel::f32 blendPct = st.lerpT * 100.0f;
             if (guikit::HybridSlider(ui, st.enableLerp, blendPct, 2.0f, 100.0f, {
-                .valueFormat = "%.0f%%",
+                .valueFormat = "{:.0f}%",
                 .step = 2.0f,
                 .size = guikit::UiSize::Sm
             }).changed) {
@@ -1455,20 +1453,17 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto acc = guikit::Accordion(ui, {.label = "JSON IMPORT & CODE", .defaultOpen = false, .size = guikit::UiSize::Sm})) {
         static constexpr keel::StaticArray<keel::StringRef, 2> kCodeFormats = {"C++20", "JSON"};
         if (auto el = guikit::Element(ui, {.label = "Bottom Code Panel"})) {
-            if (guikit::Segmented(ui, st.codeFormatIdx, kCodeFormats, {.size = guikit::UiSize::Sm}).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Segmented(ui, st.codeFormatIdx, kCodeFormats, {.size = guikit::UiSize::Sm});
         }
         if (st.jsonDraft.empty()) {
             st.jsonDraft = st.BuildSpec().ToJson();
         }
         if (auto btnRow = guikit::Row(ui, {.gap = 6.0f, .equalWidths = true})) {
-            if (guikit::Button(ui, {.text = "Snapshot", .size = guikit::UiSize::Xs, .variant = guikit::UiVariant::Secondary}).clicked) {
+            if (guikit::Button(ui, {.text = "Snapshot", .size = guikit::UiSize::Xs, .variant = guikit::UiVariant::Secondary})) {
                 st.jsonDraft = st.BuildSpec().ToJson();
                 st.jsonImportStatus = 0;
-                ui.InvalidateAll();
             }
-            if (guikit::Button(ui, {.text = "Load JSON", .size = guikit::UiSize::Xs, .variant = guikit::UiVariant::Primary}).clicked) {
+            if (guikit::Button(ui, {.text = "Load JSON", .size = guikit::UiSize::Xs, .variant = guikit::UiVariant::Primary})) {
                 const auto parsed = guikit::ThemeSpec::FromJson(st.jsonDraft);
                 if (parsed.has_value()) {
                     st.ApplySpec(*parsed);
@@ -1476,7 +1471,6 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
                     dirty = true;
                 } else {
                     st.jsonImportStatus = -1;
-                    ui.InvalidateAll();
                 }
             }
         }
@@ -1495,7 +1489,6 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
 
     if (dirty) {
         ctx.RebuildPreviewTheme();
-        ui.InvalidateAll();
     }
 }
 
@@ -1517,7 +1510,6 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
                     if (file.Item("Snapshot JSON", {.icon = guikit::Icon::Save()})) {
                         st.jsonDraft = st.BuildSpec().ToJson();
                         st.jsonImportStatus = 0;
-                        ui.InvalidateAll();
                     }
                     if (file.Item("Copy Theme JSON", {.icon = guikit::Icon::Copy()})) {
                         const keel::String json = st.BuildSpec().ToJson();
@@ -1531,7 +1523,6 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
                     if (file.Item("Reset to Defaults", {.icon = guikit::Icon::Refresh(), .variant = guikit::UiVariant::Danger})) {
                         st.ResetToDefaults();
                         ctx.RebuildPreviewTheme();
-                        ui.InvalidateAll();
                     }
                 }
 
@@ -1542,7 +1533,6 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
                             const auto p = keel::from_underlying<guikit::ThemePreset>(pi);
                             if (presetsSub.Radio(guikit::ThemePresetName(p), presetIdx, keel::as<keel::i32>(pi))) {
                                 ctx.SelectPreviewPreset(p);
-                                ui.InvalidateAll();
                             }
                         }
                     }
@@ -1550,11 +1540,9 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
                     if (themeMenu.Item("Harmonic Randomize", {.icon = guikit::Icon::Flash()})) {
                         st.RandomizeHarmonic();
                         ctx.RebuildPreviewTheme();
-                        ui.InvalidateAll();
                     }
                     if (themeMenu.Checkbox("Color Morph (LerpColors)", st.enableLerp, {.keepOpen = true})) {
                         ctx.RebuildPreviewTheme();
-                        ui.InvalidateAll();
                     }
                 }
 
@@ -1565,7 +1553,6 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
                         const auto cs = keel::from_underlying<guikit::ChromeStyle>(ci);
                         if (surfMenu.Radio(guikit::ChromeStyleName(cs), chrIdx, ci)) {
                             ctx.SelectPreviewChrome(cs);
-                            ui.InvalidateAll();
                         }
                     }
                     surfMenu.Separator();
@@ -1575,7 +1562,6 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
                         const auto fs = keel::from_underlying<guikit::FillStyle>(fi);
                         if (surfMenu.Radio(guikit::FillStyleName(fs), fIdx, fi)) {
                             ctx.SelectPreviewFillStyle(fs);
-                            ui.InvalidateAll();
                         }
                     }
                     surfMenu.Separator();
@@ -1584,12 +1570,10 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
                     if (surfMenu.Radio("Docked", shellIdx, 0)) {
                         st.shellStyle = guikit::ShellStyle::Docked;
                         ctx.RebuildPreviewTheme();
-                        ui.InvalidateAll();
                     }
                     if (surfMenu.Radio("Floating", shellIdx, 1)) {
                         st.shellStyle = guikit::ShellStyle::Floating;
                         ctx.RebuildPreviewTheme();
-                        ui.InvalidateAll();
                     }
                 }
 
@@ -1616,7 +1600,6 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
                 }).clicked) {
                     st.RandomizeHarmonic();
                     ctx.RebuildPreviewTheme();
-                    ui.InvalidateAll();
                 }
                 if (tb.Action({
                     .text = "Reset",
@@ -1627,7 +1610,6 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
                 }).clicked) {
                     st.ResetToDefaults();
                     ctx.RebuildPreviewTheme();
-                    ui.InvalidateAll();
                 }
 
                 tb.Separator();
@@ -1640,7 +1622,6 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
                 }).changed) {
                     st.shellStyle = isFloating ? guikit::ShellStyle::Floating : guikit::ShellStyle::Docked;
                     ctx.RebuildPreviewTheme();
-                    ui.InvalidateAll();
                 }
                 if (tb.Toggle(st.enableLerp, {
                     .text = "Morph",
@@ -1649,7 +1630,6 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
                     .variant = guikit::UiVariant::Warning
                 }).changed) {
                     ctx.RebuildPreviewTheme();
-                    ui.InvalidateAll();
                 }
             }
 
@@ -1711,20 +1691,20 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
                         guikit::ThemePresetName(st.lerpTarget),
                         st.lerpT * 100.0f)
                     : guikit::ThemePresetName(built.preset);
-                sb.Item({
+                sb.Segment({
                     .text = presetLabel,
                     .dotColor = built.palette.accent,
                     .color = guikit::StateColor::Primary()
                 });
                 sb.Separator();
-                sb.Item({.text = guikit::ChromeStyleName(built.chromeStyle)});
+                sb.Segment({.text = guikit::ChromeStyleName(built.chromeStyle)});
                 sb.Separator();
-                sb.Item({.text = guikit::FillStyleName(built.fillStyle)});
+                sb.Segment({.text = guikit::FillStyleName(built.fillStyle)});
                 sb.Separator();
-                sb.Item({.text = (built.shellStyle == guikit::ShellStyle::Floating) ? "Floating Shell" : "Docked Shell"});
+                sb.Segment({.text = (built.shellStyle == guikit::ShellStyle::Floating) ? "Floating Shell" : "Docked Shell"});
                 sb.Spacer();
                 const keel::f32 txtBgRatio = guikit::Color::ContrastRatio(built.palette.textPrimary, built.palette.background);
-                sb.Item({
+                sb.Segment({
                     .text = ui.Format("Contrast {:.1f}:1", txtBgRatio),
                     .color = (txtBgRatio >= 7.0f) ? guikit::StateColor::Success() : guikit::StateColor::Warning()
                 });

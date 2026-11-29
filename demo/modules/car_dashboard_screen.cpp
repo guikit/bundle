@@ -345,37 +345,37 @@ void RenderCarDashboardInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
     guikit::Heading(ui, {.label = "VEHICLE TELEMETRY", .level = guikit::HeadingLevel::H6, .separator = guikit::HeadingSeparator::Bottom});
 
     if (auto el = guikit::Element(ui, {.label = "Ground Speed"})) {
-        if (guikit::Slider(ui, s_car.speedKmh, 0.0f, s_car.maxSpeedKmh, {.valueFormat = "%.0f km/h"}).changed) {
+        if (guikit::Slider(ui, s_car.speedKmh, 0.0f, s_car.maxSpeedKmh, {.valueFormat = "{:.0f} km/h"}).changed) {
             s_car.controlModeIndex = 3;
         }
     }
     if (s_car.powertrainIndex == 0) {
         if (auto el = guikit::Element(ui, {.label = "Engine RPM"})) {
-            if (guikit::Slider(ui, s_car.rpm, 0.0f, s_car.maxRpm, {.valueFormat = "%.0f RPM"}).changed) {
+            if (guikit::Slider(ui, s_car.rpm, 0.0f, s_car.maxRpm, {.valueFormat = "{:.0f} RPM"}).changed) {
                 s_car.controlModeIndex = 3;
             }
         }
     } else {
         if (auto el = guikit::Element(ui, {.label = "EV Motor Power / Regen"})) {
-            if (guikit::Slider(ui, s_car.evPowerKw, -150.0f, 450.0f, {.valueFormat = "%+.0f kW"}).changed) {
+            if (guikit::Slider(ui, s_car.evPowerKw, -150.0f, 450.0f, {.valueFormat = "{:+.0f} kW"}).changed) {
                 s_car.controlModeIndex = 3;
             }
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "ACC Cruise Target"})) {
-        guikit::Slider(ui, s_car.cruiseTargetKmh, 30.0f, 250.0f, {.valueFormat = "%.0f km/h"});
+        guikit::Slider(ui, s_car.cruiseTargetKmh, 30.0f, 250.0f, {.valueFormat = "{:.0f} km/h"});
     }
     if (auto el = guikit::Element(ui, {.label = "Steering Wheel Angle"})) {
-        if (guikit::Slider(ui, s_car.steeringAngleDeg, -45.0f, 45.0f, {.valueFormat = "%+.1f deg"}).changed) {
+        if (guikit::Slider(ui, s_car.steeringAngleDeg, -45.0f, 45.0f, {.valueFormat = "{:+.1f} deg"}).changed) {
             s_car.controlModeIndex = 3;
         }
     }
     if (auto el = guikit::Element(ui, {.label = "Fuel / Battery SoC"})) {
-        guikit::Slider(ui, s_car.fuelOrSocPct, 0.0f, 100.0f, {.valueFormat = "%.0f %%"});
+        guikit::Slider(ui, s_car.fuelOrSocPct, 0.0f, 100.0f, {.valueFormat = "{:.0f} %"});
     }
     if (auto el = guikit::Element(ui, {.label = "Radar Lead Car Distance"})) {
-        guikit::Slider(ui, s_car.adasLeadDistanceM, 8.0f, 100.0f, {.valueFormat = "%.0f m"});
+        guikit::Slider(ui, s_car.adasLeadDistanceM, 8.0f, 100.0f, {.valueFormat = "{:.0f} m"});
     }
 
     guikit::Heading(ui, {.label = "TELLTALES & OVERLAYS", .level = guikit::HeadingLevel::H6, .separator = guikit::HeadingSeparator::Bottom});

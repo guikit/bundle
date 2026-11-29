@@ -21,20 +21,14 @@ ContextMenuDemoState s_cm;
 
 void RenderContextMenuInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto el = guikit::Element(ui, {.label = "Control Size"})) {
-        if (guikit::StepSlider(ui, ctx.controlsSize, {.showTicks = true, .showLabels = true, .includeNone = true}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::StepSlider(ui, ctx.controlsSize, {.showTicks = true, .showLabels = true, .includeNone = true});
     }
     static constexpr keel::StaticArray<keel::StringRef, 2> kTriggerLabels = {"RightClick", "Click"};
     if (auto el = guikit::Element(ui, {.label = "Trigger Mode", .layout = guikit::ElementLayout::Stacked})) {
-        if (guikit::Segmented(ui, s_cm.triggerModeIdx, kTriggerLabels).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_cm.triggerModeIdx, kTriggerLabels);
     }
     if (auto el = guikit::Element(ui, {.label = "Menu Min Width"})) {
-        if (guikit::Slider(ui, s_cm.minWidth, 150.0f, 280.0f, {.valueFormat = "%.0f px", .step = 10.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_cm.minWidth, 150.0f, 280.0f, {.valueFormat = "{:.0f} px", .step = 10.0f});
     }
 }
 

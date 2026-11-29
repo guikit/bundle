@@ -70,65 +70,44 @@ void RenderCardInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto el = guikit::Element(ui, {.label = "Surface Role"})) {
         if (guikit::Segmented(ui, roleIdx, kSurfaceRoleNames).changed) {
             s_card.surface = SurfaceRoleFromIdx(roleIdx);
-            ui.InvalidateAll();
         }
     }
     if (auto el = guikit::Element(ui, {.label = "Corner Radius"})) {
         static constexpr keel::StaticArray<keel::StringRef, 2> kRadiusVariants = {{"Auto", "%.0f px"}};
-        if (guikit::Slider(ui, ctx.cardRadius, -1.0f, 24.0f, {
+        guikit::Slider(ui, ctx.cardRadius, -1.0f, 24.0f, {
             .valueFormat = (ctx.cardRadius < 0.0f)
                 ? guikit::UiText{"Auto", kRadiusVariants}
                 : guikit::UiText{"%.0f px", kRadiusVariants},
             .step = 1.0f
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
     if (auto el = guikit::Element(ui, {.label = "Internal Padding"})) {
-        if (guikit::Slider(ui, ctx.cardPadding, 0.0f, 32.0f, {.valueFormat = "%.0f px"}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, ctx.cardPadding, 0.0f, 32.0f, {.valueFormat = "{:.0f} px"});
     }
     if (auto el = guikit::Element(ui, {.label = "Content Spacing (Gap)"})) {
-        if (guikit::Slider(ui, ctx.cardGap, 0.0f, 24.0f, {.valueFormat = "%.0f px"}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, ctx.cardGap, 0.0f, 24.0f, {.valueFormat = "{:.0f} px"});
     }
     if (auto el = guikit::Element(ui, {.label = "Background"})) {
-        if (guikit::Select(ui, s_card.bgIdx, kBgPresetNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Select(ui, s_card.bgIdx, kBgPresetNames);
     }
     if (auto el = guikit::Element(ui, {.label = "Border Width"})) {
-        if (guikit::Slider(ui, ctx.cardBorderWidth, 0.0f, 4.0f, {.valueFormat = "%.1f px", .step = 0.5f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, ctx.cardBorderWidth, 0.0f, 4.0f, {.valueFormat = "{:.1f} px", .step = 0.5f});
     }
     const bool hasBorder = (ctx.cardBorderWidth > 0.0f);
     if (auto el = guikit::Element(ui, {.label = "Border Color", .disabled = !hasBorder})) {
-        if (guikit::Select(ui, s_card.borderIdx, kUiVariantNames, {.disabled = !hasBorder}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Select(ui, s_card.borderIdx, kUiVariantNames, {.disabled = !hasBorder});
     }
     if (auto el = guikit::Element(ui, {.label = "Stretch Full Width"})) {
-        if (guikit::Switch(ui, s_card.fullWidth).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_card.fullWidth);
     }
     if (auto el = guikit::Element(ui, {.label = "Minimum Width", .disabled = s_card.fullWidth})) {
-        if (guikit::Slider(ui, s_card.minWidth, 200.0f, 560.0f, {.valueFormat = "%.0f px", .step = 10.0f, .disabled = s_card.fullWidth}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_card.minWidth, 200.0f, 560.0f, {.valueFormat = "{:.0f} px", .step = 10.0f, .disabled = s_card.fullWidth});
     }
     if (auto el = guikit::Element(ui, {.label = "Show Header"})) {
-        if (guikit::Switch(ui, s_card.showHeader).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_card.showHeader);
     }
     if (auto el = guikit::Element(ui, {.label = "Header Divider", .disabled = !s_card.showHeader})) {
-        if (guikit::Switch(ui, s_card.showDivider, {.disabled = !s_card.showHeader}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_card.showDivider, {.disabled = !s_card.showHeader});
     }
 }
 

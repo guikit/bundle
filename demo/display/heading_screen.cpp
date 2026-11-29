@@ -65,73 +65,56 @@ void RenderHeadingInspector(guikit::Context& ui, DemoContext&) {
         "H1", "H2", "H3", "H4", "H5", "H6"
     };
     if (auto el = guikit::Element(ui, {.label = "Level"})) {
-        if (guikit::StepSlider(ui, s_state.level, kLevelNames, {
+        guikit::StepSlider(ui, s_state.level, kLevelNames, {
             .showTicks = true,
             .showLabels = true
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
 
     static constexpr keel::StaticArray<keel::StringRef, 3> kHeadingLayouts = {
         "Stacked", "Overline", "Inline"
     };
     if (auto el = guikit::Element(ui, {.label = "Layout"})) {
-        if (guikit::Segmented(ui, s_state.layout, kHeadingLayouts).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_state.layout, kHeadingLayouts);
     }
 
     static constexpr keel::StaticArray<keel::StringRef, 3> kSepStyles = {
         "None", "Bottom", "Trailing"
     };
     if (auto el = guikit::Element(ui, {.label = "Separator"})) {
-        if (guikit::Segmented(ui, s_state.separator, kSepStyles).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_state.separator, kSepStyles);
     }
 
     keel::usize alignIdx = keel::as<keel::usize>(s_state.align);
     if (auto el = guikit::Element(ui, {.label = "Alignment"})) {
         if (guikit::Segmented(ui, alignIdx, kLabelAlignNames).changed) {
             s_state.align = keel::from_underlying<guikit::Align>(alignIdx);
-            ui.InvalidateAll();
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Width"})) {
-        if (guikit::Segmented(ui, s_state.widthModeIdx, kAxisModeNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_state.widthModeIdx, kAxisModeNames);
     }
 
     const bool fixedWidth = (s_state.widthModeIdx == 3);
     if (auto el = guikit::Element(ui, {.label = "Width (dp)", .disabled = !fixedWidth})) {
-        if (guikit::Slider(ui, s_state.widthDp, 140.0f, 560.0f, {
-            .valueFormat = "%.0f dp",
+        guikit::Slider(ui, s_state.widthDp, 140.0f, 560.0f, {
+            .valueFormat = "{:.0f} dp",
             .step = 10.0f,
             .disabled = !fixedWidth
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Subtitle"})) {
-        if (guikit::Switch(ui, s_state.showSubtitle).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_state.showSubtitle);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Icon & Badge"})) {
-        if (guikit::Switch(ui, s_state.showIconAndBadge).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_state.showIconAndBadge);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Disabled"})) {
-        if (guikit::Switch(ui, s_state.disabled).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_state.disabled);
     }
 }
 

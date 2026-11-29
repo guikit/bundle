@@ -59,9 +59,7 @@ constexpr keel::StringRef GuidesEnumName(guikit::TreeGuides g) noexcept {
 
 void RenderTreeViewInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto el = guikit::Element(ui, {.label = "Tree Size"})) {
-        if (guikit::StepSlider(ui, ctx.controlsSize, {.showTicks = true, .showLabels = true, .includeNone = true}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::StepSlider(ui, ctx.controlsSize, {.showTicks = true, .showLabels = true, .includeNone = true});
     }
     ctx.RenderVariantPicker(ui);
 
@@ -72,7 +70,6 @@ void RenderTreeViewInspector(guikit::Context& ui, DemoContext& ctx) {
             s_tree.selectionStyle = (selStyleIdx == 1)
                 ? guikit::TreeSelectionStyle::Indicator
                 : guikit::TreeSelectionStyle::Pill;
-            ui.InvalidateAll();
         }
     }
 
@@ -81,48 +78,45 @@ void RenderTreeViewInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto el = guikit::Element(ui, {.label = "Hierarchy Guides"})) {
         if (guikit::Segmented(ui, guideIdx, kGuideNames).changed) {
             s_tree.guides = keel::from_underlying<guikit::TreeGuides>(guideIdx);
-            ui.InvalidateAll();
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Indent Step"})) {
-        if (guikit::Slider(ui, s_tree.indent, 12.0f, 32.0f, {.valueFormat = "%.0f px", .step = 2.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_tree.indent, 12.0f, 32.0f, {.valueFormat = "{:.0f} px", .step = 2.0f});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Multi-Column Mode (TreeTable)"})) {
-        if (guikit::Switch(ui, s_tree.showColumns).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_tree.showColumns);
     }
     if (s_tree.showColumns) {
         if (auto el = guikit::Element(ui, {.label = "Column Grid Lines"})) {
-            if (guikit::Switch(ui, s_tree.gridLines).changed) ui.InvalidateAll();
+            guikit::Switch(ui, s_tree.gridLines);
         }
     }
     if (auto el = guikit::Element(ui, {.label = "Search Filter Bar"})) {
-        if (guikit::Switch(ui, s_tree.searchable).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_tree.searchable);
     }
     if (auto el = guikit::Element(ui, {.label = "Expand/Collapse Toolbar"})) {
-        if (guikit::Switch(ui, s_tree.showToolbar).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_tree.showToolbar);
     }
     if (auto el = guikit::Element(ui, {.label = "Striped Rows"})) {
-        if (guikit::Switch(ui, s_tree.striped).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_tree.striped);
     }
     if (auto el = guikit::Element(ui, {.label = "Expand Branch on Select"})) {
-        if (guikit::Switch(ui, s_tree.expandOnSelect).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_tree.expandOnSelect);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Tri-State Checkboxes"})) {
-        if (guikit::Switch(ui, s_tree.showCheckboxes).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_tree.showCheckboxes);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Embedded Controls"})) {
-        if (guikit::Switch(ui, s_tree.showEmbeddedControls).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_tree.showEmbeddedControls);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Row Descriptions"})) {
-        if (guikit::Switch(ui, s_tree.showDescriptions).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_tree.showDescriptions);
     }
     if (!s_tree.showColumns) {
         if (auto el = guikit::Element(ui, {.label = "Show Details & Badges"})) {
-            if (guikit::Switch(ui, s_tree.showBadgesAndDetails).changed) ui.InvalidateAll();
+            guikit::Switch(ui, s_tree.showBadgesAndDetails);
         }
     }
 }
@@ -170,87 +164,95 @@ void RenderTreeViewStage(guikit::Context& ui, DemoContext& ctx) {
         .striped = s_tree.striped,
         .expandOnSelect = s_tree.expandOnSelect,
         .searchable = s_tree.searchable,
-        .filterText = &s_tree.filterQuery,
+        .filterText = s_tree.filterQuery,
         .showToolbar = s_tree.showToolbar,
-        .selectedIndex = &s_tree.selectedIndex,
-        .selectedId = &s_tree.selectedId,
+        .selectedIndex = s_tree.selectedIndex,
+        .selectedId = s_tree.selectedId,
         .size = ctx.controlsSize
     })) {
+        auto optChk = [](bool& v) noexcept -> guikit::ValueSink<bool> {
+            return s_tree.showCheckboxes ? guikit::ValueSink<bool>(v) : guikit::ValueSink<bool>{};
+        };
+
         // 1. Root Branch: Scene Hierarchy
-        if (auto sceneItem = guikit::TreeItem(ui, {
+        auto sceneItem = tree.Item({
             .label = "Scene Hierarchy",
             .description = s_tree.showDescriptions ? "Active viewport nodes & real-time subsystems" : "",
             .badge = inlineDecor ? guikit::UiText{"5 nodes", guikit::StateColor::Primary()} : guikit::UiText{},
             .icon = guikit::Icon::Folder(),
             .defaultOpen = true,
-            .checked = s_tree.showCheckboxes ? &chkSceneAll : nullptr,
+            .checked = optChk(chkSceneAll),
             .indeterminate = s_tree.showCheckboxes && indScene
-        })) {
-            if (sceneItem.checkChanged) {
-                s_tree.chkSun = s_tree.chkFog = s_tree.chkAntiAlias = s_tree.chkBloom = s_tree.chkAo = chkSceneAll;
-            }
+        });
+        if (sceneItem.checkChanged) {
+            s_tree.chkSun = s_tree.chkFog = s_tree.chkAntiAlias = s_tree.chkBloom = s_tree.chkAo = chkSceneAll;
+        }
+        if (auto cells = sceneItem.RowCells()) {
             if (useCols) {
                 guikit::Text(ui, "Viewport", {.variant = guikit::UiVariant::Secondary});
-                guikit::Element(ui, {.badge = {"5 nodes", guikit::UiVariant::Primary}, .width = guikit::SizeMode::Fit});
+                guikit::FieldLabel(ui, {.badge = {"5 nodes", guikit::UiVariant::Primary}, .width = guikit::SizeMode::Fit});
             }
             if (s_tree.showEmbeddedControls) {
                 guikit::Switch(ui, s_tree.sceneActive);
             }
-
+        }
+        if (sceneItem) {
             // 1.1 Environment & Lighting
-            if (auto envItem = guikit::TreeItem(ui, {
+            auto envItem = tree.Item({
                 .label = "Environment & Lighting",
                 .description = s_tree.showDescriptions ? "PBR skybox, directional sun, and volumetric fog" : "",
                 .icon = guikit::Icon::Eye(),
                 .defaultOpen = true,
-                .checked = s_tree.showCheckboxes ? &chkEnvAll : nullptr,
+                .checked = optChk(chkEnvAll),
                 .indeterminate = s_tree.showCheckboxes && indEnv
-            })) {
-                if (envItem.checkChanged) {
-                    s_tree.chkSun = s_tree.chkFog = chkEnvAll;
-                }
+            });
+            if (envItem.checkChanged) {
+                s_tree.chkSun = s_tree.chkFog = chkEnvAll;
+            }
+            if (auto cells = envItem.RowCells()) {
                 if (useCols) {
                     guikit::Text(ui, "PBR Group", {.variant = guikit::UiVariant::Secondary});
-                    guikit::Element(ui, {.badge = {"2 passes", guikit::UiVariant::Info}, .width = guikit::SizeMode::Fit});
+                    guikit::FieldLabel(ui, {.badge = {"2 passes", guikit::UiVariant::Info}, .width = guikit::SizeMode::Fit});
                 }
                 if (s_tree.showEmbeddedControls) {
                     guikit::Slider(ui, s_tree.envExposure, 0.0f, 2.5f, {
-                        .valueFormat = "%.2f EV",
+                        .valueFormat = "{:.2f} EV",
                         .width = useCols ? guikit::AxisSize::Auto() : guikit::AxisSize::Fixed(128.0f)
                     });
                 }
-
-                if (auto sunItem = guikit::TreeItem(ui, {
+            }
+            if (envItem) {
+                if (auto sunItem = tree.Leaf({
                     .label = "Directional Sun",
                     .description = s_tree.showDescriptions ? "Cascaded shadow map primary light source" : "",
                     .detail = inlineDecor ? "6500K" : "",
                     .badge = inlineDecor ? guikit::UiText{"HDR", guikit::StateColor::Warning()} : guikit::UiText{},
                     .icon = guikit::Icon::Eye(),
-                    .checked = s_tree.showCheckboxes ? &s_tree.chkSun : nullptr
+                    .checked = optChk(s_tree.chkSun)
                 })) {
                     if (useCols) {
                         guikit::Text(ui, "6500K", {.variant = guikit::UiVariant::Secondary});
-                        guikit::Element(ui, {.badge = {"HDR", guikit::UiVariant::Warning}, .width = guikit::SizeMode::Fit});
+                        guikit::FieldLabel(ui, {.badge = {"HDR", guikit::UiVariant::Warning}, .width = guikit::SizeMode::Fit});
                     }
                     if (s_tree.showEmbeddedControls) {
                         guikit::Switch(ui, s_tree.sunEnabled);
                     }
                 }
 
-                if (auto fogItem = guikit::TreeItem(ui, {
+                if (auto fogItem = tree.Leaf({
                     .label = "Volumetric Fog",
                     .description = s_tree.showDescriptions ? "Exponential height fog with temporal reprojection" : "",
                     .detail = inlineDecor ? "Raymarched" : "",
                     .icon = guikit::Icon::Eye(),
-                    .checked = s_tree.showCheckboxes ? &s_tree.chkFog : nullptr
+                    .checked = optChk(s_tree.chkFog)
                 })) {
                     if (useCols) {
                         guikit::Text(ui, "Raymarched", {.variant = guikit::UiVariant::Secondary});
-                        guikit::Element(ui, {.badge = {"Froxel", guikit::UiVariant::Default}, .width = guikit::SizeMode::Fit});
+                        guikit::FieldLabel(ui, {.badge = {"Froxel", guikit::UiVariant::Default}, .width = guikit::SizeMode::Fit});
                     }
                     if (s_tree.showEmbeddedControls) {
                         guikit::Slider(ui, s_tree.fogDensity, 0.0f, 100.0f, {
-                            .valueFormat = "%.0f%%",
+                            .valueFormat = "{:.0f}%",
                             .width = useCols ? guikit::AxisSize::Auto() : guikit::AxisSize::Fixed(110.0f)
                         });
                     }
@@ -258,34 +260,36 @@ void RenderTreeViewStage(guikit::Context& ui, DemoContext& ctx) {
             }
 
             // 1.2 Post-Processing
-            if (auto postItem = guikit::TreeItem(ui, {
+            auto postItem = tree.Item({
                 .label = "Post-Processing",
                 .description = s_tree.showDescriptions ? "Anti-aliasing, HDR bloom, and ambient occlusion" : "",
                 .badge = inlineDecor ? guikit::UiText{"3 passes", guikit::StateColor::Info()} : guikit::UiText{},
                 .icon = guikit::Icon::Search(),
                 .defaultOpen = true,
-                .checked = s_tree.showCheckboxes ? &chkPostAll : nullptr,
+                .checked = optChk(chkPostAll),
                 .indeterminate = s_tree.showCheckboxes && indPost
-            })) {
-                if (postItem.checkChanged) {
-                    s_tree.chkAntiAlias = s_tree.chkBloom = s_tree.chkAo = chkPostAll;
-                }
+            });
+            if (postItem.checkChanged) {
+                s_tree.chkAntiAlias = s_tree.chkBloom = s_tree.chkAo = chkPostAll;
+            }
+            if (auto cells = postItem.RowCells()) {
                 if (useCols) {
                     guikit::Text(ui, "Render Graph", {.variant = guikit::UiVariant::Secondary});
-                    guikit::Element(ui, {.badge = {"3 passes", guikit::UiVariant::Info}, .width = guikit::SizeMode::Fit});
+                    guikit::FieldLabel(ui, {.badge = {"3 passes", guikit::UiVariant::Info}, .width = guikit::SizeMode::Fit});
                 }
-
+            }
+            if (postItem) {
                 static constexpr keel::StaticArray<keel::StringRef, 3> kAaModes = {"FXAA", "TAA", "MSAA"};
-                if (auto aaItem = guikit::TreeItem(ui, {
+                if (auto aaItem = tree.Leaf({
                     .label = "Anti-Aliasing",
                     .description = s_tree.showDescriptions ? "Subpixel edge smoothing & temporal resolve" : "",
                     .detail = inlineDecor ? "4x MSAA" : "",
                     .icon = guikit::Icon::Play(),
-                    .checked = s_tree.showCheckboxes ? &s_tree.chkAntiAlias : nullptr
+                    .checked = optChk(s_tree.chkAntiAlias)
                 })) {
                     if (useCols) {
                         guikit::Text(ui, "4x MSAA", {.variant = guikit::UiVariant::Secondary});
-                        guikit::Element(ui, {.badge = {"Auto", guikit::UiVariant::Primary}, .width = guikit::SizeMode::Fit});
+                        guikit::FieldLabel(ui, {.badge = {"Auto", guikit::UiVariant::Primary}, .width = guikit::SizeMode::Fit});
                     }
                     if (s_tree.showEmbeddedControls) {
                         guikit::Select(ui, s_tree.aaModeIdx, kAaModes, {
@@ -294,17 +298,17 @@ void RenderTreeViewStage(guikit::Context& ui, DemoContext& ctx) {
                     }
                 }
 
-                if (auto bloomItem = guikit::TreeItem(ui, {
+                if (auto bloomItem = tree.Leaf({
                     .label = "HDR Bloom & Glow",
                     .description = s_tree.showDescriptions ? "Dual-kawase threshold blur & lens flare pass" : "",
                     .detail = inlineDecor ? "Half-Res" : "",
                     .badge = inlineDecor ? guikit::UiText{"ACTIVE", guikit::StateColor::Success()} : guikit::UiText{},
                     .icon = guikit::Icon::Play(),
-                    .checked = s_tree.showCheckboxes ? &s_tree.chkBloom : nullptr
+                    .checked = optChk(s_tree.chkBloom)
                 })) {
                     if (useCols) {
                         guikit::Text(ui, "Half-Res", {.variant = guikit::UiVariant::Secondary});
-                        guikit::Element(ui, {.badge = {"ACTIVE", guikit::UiVariant::Success}, .width = guikit::SizeMode::Fit});
+                        guikit::FieldLabel(ui, {.badge = {"ACTIVE", guikit::UiVariant::Success}, .width = guikit::SizeMode::Fit});
                     }
                     if (s_tree.showEmbeddedControls) {
                         // Multi-widget cell: Switch + Button grouped inside a single column cell
@@ -320,16 +324,16 @@ void RenderTreeViewStage(guikit::Context& ui, DemoContext& ctx) {
                     }
                 }
 
-                if (auto aoItem = guikit::TreeItem(ui, {
+                if (auto aoItem = tree.Leaf({
                     .label = "Ambient Occlusion",
                     .description = s_tree.showDescriptions ? "Screen-space contact shadows & bounce shading" : "",
                     .detail = inlineDecor ? "SSAO" : "",
                     .icon = guikit::Icon::Settings(),
-                    .checked = s_tree.showCheckboxes ? &s_tree.chkAo : nullptr
+                    .checked = optChk(s_tree.chkAo)
                 })) {
                     if (useCols) {
                         guikit::Text(ui, "SSAO", {.variant = guikit::UiVariant::Secondary});
-                        guikit::Element(ui, {.badge = {"Screen", guikit::UiVariant::Default}, .width = guikit::SizeMode::Fit});
+                        guikit::FieldLabel(ui, {.badge = {"Screen", guikit::UiVariant::Default}, .width = guikit::SizeMode::Fit});
                     }
                     if (s_tree.showEmbeddedControls) {
                         guikit::Switch(ui, s_tree.aoEnabled);
@@ -339,77 +343,81 @@ void RenderTreeViewStage(guikit::Context& ui, DemoContext& ctx) {
         }
 
         // 2. Root Branch: Build & Assets
-        if (auto assetsItem = guikit::TreeItem(ui, {
+        auto assetsItem = tree.Item({
             .label = "Build & Assets",
             .description = s_tree.showDescriptions ? "Compiled GLSL shaders and runtime theme bundles" : "",
             .detail = inlineDecor ? "14.2 MB" : "",
             .icon = guikit::Icon::Folder(),
             .defaultOpen = true,
-            .checked = s_tree.showCheckboxes ? &chkAssetsAll : nullptr,
+            .checked = optChk(chkAssetsAll),
             .indeterminate = s_tree.showCheckboxes && indAssets
-        })) {
-            if (assetsItem.checkChanged) {
-                s_tree.chkShaderTonemap = s_tree.chkShaderBloom = s_tree.chkThemeJson = chkAssetsAll;
-            }
+        });
+        if (assetsItem.checkChanged) {
+            s_tree.chkShaderTonemap = s_tree.chkShaderBloom = s_tree.chkThemeJson = chkAssetsAll;
+        }
+        if (auto cells = assetsItem.RowCells()) {
             if (useCols) {
                 guikit::Text(ui, "14.2 MB", {.variant = guikit::UiVariant::Secondary});
-                guikit::Element(ui, {.badge = {"Bundle", guikit::UiVariant::Default}, .width = guikit::SizeMode::Fit});
+                guikit::FieldLabel(ui, {.badge = {"Bundle", guikit::UiVariant::Default}, .width = guikit::SizeMode::Fit});
             }
-
-            if (auto shadersItem = guikit::TreeItem(ui, {
+        }
+        if (assetsItem) {
+            auto shadersItem = tree.Item({
                 .label = "Shaders (GLSL 330)",
                 .description = s_tree.showDescriptions ? "Hardware-accelerated GPU post-process programs" : "",
                 .badge = inlineDecor ? guikit::UiText{"2 files", guikit::StateColor::Muted()} : guikit::UiText{},
                 .icon = guikit::Icon::Folder(),
                 .defaultOpen = true,
-                .checked = s_tree.showCheckboxes ? &chkShadersAll : nullptr,
+                .checked = optChk(chkShadersAll),
                 .indeterminate = s_tree.showCheckboxes && indShaders
-            })) {
-                if (shadersItem.checkChanged) {
-                    s_tree.chkShaderTonemap = s_tree.chkShaderBloom = chkShadersAll;
-                }
+            });
+            if (shadersItem.checkChanged) {
+                s_tree.chkShaderTonemap = s_tree.chkShaderBloom = chkShadersAll;
+            }
+            if (auto cells = shadersItem.RowCells()) {
                 if (useCols) {
                     guikit::Text(ui, "GLSL 330", {.variant = guikit::UiVariant::Secondary});
-                    guikit::Element(ui, {.badge = {"2 files", guikit::UiVariant::Secondary}, .width = guikit::SizeMode::Fit});
+                    guikit::FieldLabel(ui, {.badge = {"2 files", guikit::UiVariant::Secondary}, .width = guikit::SizeMode::Fit});
                 }
-
-                if (auto s1 = guikit::TreeItem(ui, {
+            }
+            if (shadersItem) {
+                if (auto s1 = tree.Leaf({
                     .label = "tonemap.frag",
                     .detail = inlineDecor ? "4.8 KB" : "",
                     .badge = inlineDecor ? guikit::UiText{"OK", guikit::StateColor::Success()} : guikit::UiText{},
                     .icon = guikit::Icon::Edit(),
-                    .checked = s_tree.showCheckboxes ? &s_tree.chkShaderTonemap : nullptr
+                    .checked = optChk(s_tree.chkShaderTonemap)
                 })) {
                     if (useCols) {
                         guikit::Text(ui, "4.8 KB", {.variant = guikit::UiVariant::Secondary});
-                        guikit::Element(ui, {.badge = {"OK", guikit::UiVariant::Success}, .width = guikit::SizeMode::Fit});
+                        guikit::FieldLabel(ui, {.badge = {"OK", guikit::UiVariant::Success}, .width = guikit::SizeMode::Fit});
                     }
                 }
 
-                if (auto s2 = guikit::TreeItem(ui, {
+                if (auto s2 = tree.Leaf({
                     .label = "bloom_blur.frag",
                     .detail = inlineDecor ? "6.1 KB" : "",
                     .badge = inlineDecor ? guikit::UiText{"OK", guikit::StateColor::Success()} : guikit::UiText{},
                     .icon = guikit::Icon::Edit(),
-                    .checked = s_tree.showCheckboxes ? &s_tree.chkShaderBloom : nullptr
+                    .checked = optChk(s_tree.chkShaderBloom)
                 })) {
                     if (useCols) {
                         guikit::Text(ui, "6.1 KB", {.variant = guikit::UiVariant::Secondary});
-                        guikit::Element(ui, {.badge = {"OK", guikit::UiVariant::Success}, .width = guikit::SizeMode::Fit});
+                        guikit::FieldLabel(ui, {.badge = {"OK", guikit::UiVariant::Success}, .width = guikit::SizeMode::Fit});
                     }
                 }
             }
 
-            if (auto themeItem = guikit::TreeItem(ui, {
+            if (auto themeItem = tree.Leaf({
                 .label = "theme_tokens.json",
                 .description = s_tree.showDescriptions ? "Design system color & typography specification" : "",
                 .detail = inlineDecor ? "2.1 KB" : "",
                 .icon = guikit::Icon::Settings(),
-                .checked = s_tree.showCheckboxes ? &s_tree.chkThemeJson : nullptr
+                .checked = optChk(s_tree.chkThemeJson)
             })) {
                 if (useCols) {
                     guikit::Text(ui, "2.1 KB", {.variant = guikit::UiVariant::Secondary});
-                    guikit::Element(ui, {.badge = {"JSON", guikit::UiVariant::Info}, .width = guikit::SizeMode::Fit});
+                    guikit::FieldLabel(ui, {.badge = {"JSON", guikit::UiVariant::Info}, .width = guikit::SizeMode::Fit});
                 }
             }
         }
@@ -454,10 +462,10 @@ keel::String GenerateTreeViewCode(const DemoContext& ctx) {
         "    .striped = {},\n"
         "    .expandOnSelect = {},\n"
         "    .searchable = {},\n"
-        "    .filterText = &filterQuery,\n"
+        "    .filterText = filterQuery,\n"
         "    .showToolbar = {},\n"
-        "    .selectedIndex = &selectedIndex,\n"
-        "    .selectedId = &selectedId{}\n"
+        "    .selectedIndex = selectedIndex,\n"
+        "    .selectedId = selectedId{}\n"
         "}})) {{\n",
         GuidesEnumName(s_tree.guides),
         s_tree.selectionStyle == guikit::TreeSelectionStyle::Indicator ? "Indicator" : "Pill",
@@ -482,7 +490,13 @@ keel::String GenerateTreeViewCode(const DemoContext& ctx) {
                               bool defaultOpen,
                               keel::StringRef checkedVar,
                               keel::StringRef indVar) {
-        keel::format_into(out, "{}if (auto {} = guikit::TreeItem(ui, {{\n", indent, varName);
+        keel::format_into(
+            out,
+            "{}if (auto {} = tree.{}{{\n",
+            indent,
+            varName,
+            defaultOpen ? "Item(" : "Leaf("
+        );
         keel::format_into(out, "{}    .label = \"{}\",\n", indent, label);
         if (s_tree.showDescriptions && !desc.empty()) {
             keel::format_into(out, "{}    .description = \"{}\",\n", indent, desc);
@@ -498,7 +512,7 @@ keel::String GenerateTreeViewCode(const DemoContext& ctx) {
             keel::format_into(out, ",\n{}    .defaultOpen = true", indent);
         }
         if (s_tree.showCheckboxes && !checkedVar.empty()) {
-            keel::format_into(out, ",\n{}    .checked = &{}", indent, checkedVar);
+            keel::format_into(out, ",\n{}    .checked = {}", indent, checkedVar);
             if (!indVar.empty()) {
                 keel::format_into(out, ",\n{}    .indeterminate = {}", indent, indVar);
             }
@@ -520,7 +534,7 @@ keel::String GenerateTreeViewCode(const DemoContext& ctx) {
     }
     if (useCols) {
         out.append("        guikit::Text(ui, \"Viewport\", {.variant = guikit::UiVariant::Secondary});\n"
-                   "        guikit::Element(ui, {.badge = {\"5 nodes\", guikit::UiVariant::Primary}, .width = guikit::SizeMode::Fit});\n");
+                   "        guikit::FieldLabel(ui, {.badge = {\"5 nodes\", guikit::UiVariant::Primary}, .width = guikit::SizeMode::Fit});\n");
     }
     if (s_tree.showEmbeddedControls) {
         out.append("        guikit::Switch(ui, sceneActive);\n");
@@ -540,12 +554,12 @@ keel::String GenerateTreeViewCode(const DemoContext& ctx) {
     }
     if (useCols) {
         out.append("            guikit::Text(ui, \"PBR Group\", {.variant = guikit::UiVariant::Secondary});\n"
-                   "            guikit::Element(ui, {.badge = {\"2 passes\", guikit::UiVariant::Info}, .width = guikit::SizeMode::Fit});\n");
+                   "            guikit::FieldLabel(ui, {.badge = {\"2 passes\", guikit::UiVariant::Info}, .width = guikit::SizeMode::Fit});\n");
     }
     if (s_tree.showEmbeddedControls) {
         out.append(useCols
-            ? "            guikit::Slider(ui, envExposure, 0.0f, 2.5f, {.valueFormat = \"%.2f EV\"});\n"
-            : "            guikit::Slider(ui, envExposure, 0.0f, 2.5f, {.valueFormat = \"%.2f EV\", .width = 128.0f});\n");
+            ? "            guikit::Slider(ui, envExposure, 0.0f, 2.5f, {.valueFormat = \"{:.2f} EV\"});\n"
+            : "            guikit::Slider(ui, envExposure, 0.0f, 2.5f, {.valueFormat = \"{:.2f} EV\", .width = 128.0f});\n");
     }
     out.append("\n");
 
@@ -557,7 +571,7 @@ keel::String GenerateTreeViewCode(const DemoContext& ctx) {
     );
     if (useCols) {
         out.append("                guikit::Text(ui, \"6500K\", {.variant = guikit::UiVariant::Secondary});\n"
-                   "                guikit::Element(ui, {.badge = {\"HDR\", guikit::UiVariant::Warning}, .width = guikit::SizeMode::Fit});\n");
+                   "                guikit::FieldLabel(ui, {.badge = {\"HDR\", guikit::UiVariant::Warning}, .width = guikit::SizeMode::Fit});\n");
     }
     if (s_tree.showEmbeddedControls) {
         out.append("                guikit::Switch(ui, sunEnabled);\n");
@@ -571,12 +585,12 @@ keel::String GenerateTreeViewCode(const DemoContext& ctx) {
     );
     if (useCols) {
         out.append("                guikit::Text(ui, \"Raymarched\", {.variant = guikit::UiVariant::Secondary});\n"
-                   "                guikit::Element(ui, {.badge = {\"Froxel\", guikit::UiVariant::Default}, .width = guikit::SizeMode::Fit});\n");
+                   "                guikit::FieldLabel(ui, {.badge = {\"Froxel\", guikit::UiVariant::Default}, .width = guikit::SizeMode::Fit});\n");
     }
     if (s_tree.showEmbeddedControls) {
         out.append(useCols
-            ? "                guikit::Slider(ui, fogDensity, 0.0f, 100.0f, {.valueFormat = \"%.0f%%\"});\n"
-            : "                guikit::Slider(ui, fogDensity, 0.0f, 100.0f, {.valueFormat = \"%.0f%%\", .width = 110.0f});\n");
+            ? "                guikit::Slider(ui, fogDensity, 0.0f, 100.0f, {.valueFormat = \"{:.0f}%\"});\n"
+            : "                guikit::Slider(ui, fogDensity, 0.0f, 100.0f, {.valueFormat = \"{:.0f}%\", .width = 110.0f});\n");
     }
     out.append("            }\n");
     out.append("        }\n\n");
@@ -595,7 +609,7 @@ keel::String GenerateTreeViewCode(const DemoContext& ctx) {
     }
     if (useCols) {
         out.append("            guikit::Text(ui, \"Render Graph\", {.variant = guikit::UiVariant::Secondary});\n"
-                   "            guikit::Element(ui, {.badge = {\"3 passes\", guikit::UiVariant::Info}, .width = guikit::SizeMode::Fit});\n");
+                   "            guikit::FieldLabel(ui, {.badge = {\"3 passes\", guikit::UiVariant::Info}, .width = guikit::SizeMode::Fit});\n");
     }
 
     appendItemOpts(
@@ -605,7 +619,7 @@ keel::String GenerateTreeViewCode(const DemoContext& ctx) {
     );
     if (useCols) {
         out.append("                guikit::Text(ui, \"4x MSAA\", {.variant = guikit::UiVariant::Secondary});\n"
-                   "                guikit::Element(ui, {.badge = {\"Auto\", guikit::UiVariant::Primary}, .width = guikit::SizeMode::Fit});\n");
+                   "                guikit::FieldLabel(ui, {.badge = {\"Auto\", guikit::UiVariant::Primary}, .width = guikit::SizeMode::Fit});\n");
     }
     if (s_tree.showEmbeddedControls) {
         out.append(useCols
@@ -622,7 +636,7 @@ keel::String GenerateTreeViewCode(const DemoContext& ctx) {
     );
     if (useCols) {
         out.append("                guikit::Text(ui, \"Half-Res\", {.variant = guikit::UiVariant::Secondary});\n"
-                   "                guikit::Element(ui, {.badge = {\"ACTIVE\", guikit::UiVariant::Success}, .width = guikit::SizeMode::Fit});\n");
+                   "                guikit::FieldLabel(ui, {.badge = {\"ACTIVE\", guikit::UiVariant::Success}, .width = guikit::SizeMode::Fit});\n");
     }
     if (s_tree.showEmbeddedControls) {
         out.append("                // Multi-widget cell: Switch + Button inside a single column cell\n"
@@ -642,7 +656,7 @@ keel::String GenerateTreeViewCode(const DemoContext& ctx) {
     );
     if (useCols) {
         out.append("                guikit::Text(ui, \"SSAO\", {.variant = guikit::UiVariant::Secondary});\n"
-                   "                guikit::Element(ui, {.badge = {\"Screen\", guikit::UiVariant::Default}, .width = guikit::SizeMode::Fit});\n");
+                   "                guikit::FieldLabel(ui, {.badge = {\"Screen\", guikit::UiVariant::Default}, .width = guikit::SizeMode::Fit});\n");
     }
     if (s_tree.showEmbeddedControls) {
         out.append("                guikit::Switch(ui, aoEnabled);\n");
@@ -664,7 +678,7 @@ keel::String GenerateTreeViewCode(const DemoContext& ctx) {
     }
     if (useCols) {
         out.append("        guikit::Text(ui, \"14.2 MB\", {.variant = guikit::UiVariant::Secondary});\n"
-                   "        guikit::Element(ui, {.badge = {\"Bundle\", guikit::UiVariant::Default}, .width = guikit::SizeMode::Fit});\n");
+                   "        guikit::FieldLabel(ui, {.badge = {\"Bundle\", guikit::UiVariant::Default}, .width = guikit::SizeMode::Fit});\n");
     }
 
     appendItemOpts(
@@ -680,7 +694,7 @@ keel::String GenerateTreeViewCode(const DemoContext& ctx) {
     }
     if (useCols) {
         out.append("            guikit::Text(ui, \"GLSL 330\", {.variant = guikit::UiVariant::Secondary});\n"
-                   "            guikit::Element(ui, {.badge = {\"2 files\", guikit::UiVariant::Secondary}, .width = guikit::SizeMode::Fit});\n");
+                   "            guikit::FieldLabel(ui, {.badge = {\"2 files\", guikit::UiVariant::Secondary}, .width = guikit::SizeMode::Fit});\n");
     }
 
     appendItemOpts(
@@ -690,7 +704,7 @@ keel::String GenerateTreeViewCode(const DemoContext& ctx) {
     );
     if (useCols) {
         out.append("                guikit::Text(ui, \"4.8 KB\", {.variant = guikit::UiVariant::Secondary});\n"
-                   "                guikit::Element(ui, {.badge = {\"OK\", guikit::UiVariant::Success}, .width = guikit::SizeMode::Fit});\n");
+                   "                guikit::FieldLabel(ui, {.badge = {\"OK\", guikit::UiVariant::Success}, .width = guikit::SizeMode::Fit});\n");
     }
     out.append("            }\n\n");
 
@@ -701,7 +715,7 @@ keel::String GenerateTreeViewCode(const DemoContext& ctx) {
     );
     if (useCols) {
         out.append("                guikit::Text(ui, \"6.1 KB\", {.variant = guikit::UiVariant::Secondary});\n"
-                   "                guikit::Element(ui, {.badge = {\"OK\", guikit::UiVariant::Success}, .width = guikit::SizeMode::Fit});\n");
+                   "                guikit::FieldLabel(ui, {.badge = {\"OK\", guikit::UiVariant::Success}, .width = guikit::SizeMode::Fit});\n");
     }
     out.append("            }\n");
     out.append("        }\n\n");
@@ -713,7 +727,7 @@ keel::String GenerateTreeViewCode(const DemoContext& ctx) {
     );
     if (useCols) {
         out.append("            guikit::Text(ui, \"2.1 KB\", {.variant = guikit::UiVariant::Secondary});\n"
-                   "            guikit::Element(ui, {.badge = {\"JSON\", guikit::UiVariant::Info}, .width = guikit::SizeMode::Fit});\n");
+                   "            guikit::FieldLabel(ui, {.badge = {\"JSON\", guikit::UiVariant::Info}, .width = guikit::SizeMode::Fit});\n");
     }
     out.append("        }\n");
     out.append("    }\n");

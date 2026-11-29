@@ -27,25 +27,19 @@ constexpr keel::StaticArray<keel::StringRef, 5> kPopoverPlacementNames = {
 
 void RenderPopoverInspector(guikit::Context& ui, DemoContext&) {
     if (auto el = guikit::Element(ui, {.label = "Placement"})) {
-        if (guikit::Select(ui, s_pop.placementIdx, kPopoverPlacementNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Select(ui, s_pop.placementIdx, kPopoverPlacementNames);
     }
     if (auto el = guikit::Element(ui, {.label = "Card Width"})) {
-        if (guikit::Slider(ui, s_pop.width, 220.0f, 360.0f, {.valueFormat = "%.0f px", .step = 10.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_pop.width, 220.0f, 360.0f, {.valueFormat = "{:.0f} px", .step = 10.0f});
     }
     if (auto el = guikit::Element(ui, {.label = "Anchor Offset"})) {
-        if (guikit::Slider(ui, s_pop.offset, 0.0f, 16.0f, {.valueFormat = "%.0f px", .step = 2.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_pop.offset, 0.0f, 16.0f, {.valueFormat = "{:.0f} px", .step = 2.0f});
     }
     if (auto el = guikit::Element(ui, {.label = "Close on Click Outside"})) {
-        if (guikit::Switch(ui, s_pop.closeOutside).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_pop.closeOutside);
     }
     if (auto el = guikit::Element(ui, {.label = "Close on Escape Key"})) {
-        if (guikit::Switch(ui, s_pop.closeEscape).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_pop.closeEscape);
     }
 }
 
@@ -92,7 +86,7 @@ void RenderPopoverStage(guikit::Context& ui, DemoContext&) {
                 }
                 if (auto el = guikit::Element(ui, {.label = "Overlay Opacity"})) {
                     guikit::Slider(ui, s_pop.opacityPct, 0.0f, 100.0f, {
-                        .valueFormat = "%.0f%%",
+                        .valueFormat = "{:.0f}%",
                         .step = 5.0f,
                         .size = guikit::UiSize::Sm
                     });
@@ -111,7 +105,7 @@ void RenderPopoverStage(guikit::Context& ui, DemoContext&) {
                         .text = "Done",
                         .size = guikit::UiSize::Sm,
                         .variant = guikit::UiVariant::Primary
-                    }).clicked) {
+                    })) {
                         s_pop.lastStatus = keel::format_fixed<128>(
                             "Grid={} | AutoFit={} | Opacity={:.0f}%",
                             s_pop.showGrid ? "On" : "Off",
@@ -162,7 +156,7 @@ keel::String GeneratePopoverCode(const DemoContext&) {
         "        guikit::Heading(ui, {{.label = \"Display Options\", .level = guikit::HeadingLevel::H5, .separator = guikit::HeadingSeparator::Bottom}});\n"
         "        if (auto el = guikit::Element(ui, {{.label = \"Show Grid Lines\"}})) {{ guikit::Switch(ui, showGrid, {{.size = guikit::UiSize::Sm}}); }}\n"
         "        if (auto el = guikit::Element(ui, {{.label = \"Auto-Fit Content\"}})) {{ guikit::Switch(ui, autoFit, {{.size = guikit::UiSize::Sm}}); }}\n"
-        "        if (auto el = guikit::Element(ui, {{.label = \"Overlay Opacity\"}})) {{ guikit::Slider(ui, opacityPct, 0.0f, 100.0f, {{.valueFormat = \"%.0f%%\", .size = guikit::UiSize::Sm}}); }}\n"
+        "        if (auto el = guikit::Element(ui, {{.label = \"Overlay Opacity\"}})) {{ guikit::Slider(ui, opacityPct, 0.0f, 100.0f, {{.valueFormat = \"{{:.0f}}%\", .size = guikit::UiSize::Sm}}); }}\n"
         "        if (guikit::Button(ui, {{.text = \"Done\", .size = guikit::UiSize::Sm, .variant = guikit::UiVariant::Primary}}).clicked) {{\n"
         "            pop.Close();\n"
         "        }}\n"

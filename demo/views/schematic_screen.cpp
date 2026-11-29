@@ -20,24 +20,22 @@ SchematicState s_state;
 
 void RenderSchematicInspector(guikit::Context& ui, DemoContext&) {
     if (auto el = guikit::Element(ui, {.label = "Canvas Backdrop"})) {
-        if (guikit::Segmented(ui, s_state.bg, SchematicState::bgNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_state.bg, SchematicState::bgNames);
     }
     if (auto el = guikit::Element(ui, {.label = "Interactive Item Selection"})) {
-        if (guikit::Switch(ui, s_state.selectableItems).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.selectableItems);
     }
     if (auto el = guikit::Element(ui, {.label = "Floating Zoom & Inspector HUD"})) {
-        if (guikit::Switch(ui, s_state.showControls).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showControls);
     }
     if (auto el = guikit::Element(ui, {.label = "2D Scrollbars (H + V)"})) {
-        if (guikit::Switch(ui, s_state.showScrollbars).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showScrollbars);
     }
     if (auto el = guikit::Element(ui, {.label = "Viewport Radius"})) {
-        if (guikit::Slider(ui, s_state.radius, 0.0f, 20.0f, {.valueFormat = "%.0f px"}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.radius, 0.0f, 20.0f, {.valueFormat = "{:.0f} px"});
     }
     if (auto el = guikit::Element(ui, {.label = "Grid Step"})) {
-        if (guikit::Slider(ui, s_state.gridStep, 12.0f, 64.0f, {.valueFormat = "%.0f px"}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.gridStep, 12.0f, 64.0f, {.valueFormat = "{:.0f} px"});
     }
 }
 

@@ -27,36 +27,27 @@ void RenderCarouselInspector(guikit::Context& ui, DemoContext& ctx) {
     const keel::usize variant = ctx.GetDemoVariant(NavCategory::SurfaceCarousel);
 
     if (auto el = guikit::Element(ui, {.label = "Arrow & Control Size"})) {
-        if (guikit::StepSlider(ui, s_carousel.size, {.showTicks = true, .showLabels = true}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::StepSlider(ui, s_carousel.size, {.showTicks = true, .showLabels = true});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Vertical Align", .layout = guikit::ElementLayout::Stacked})) {
-        if (guikit::Segmented(ui, s_carousel.alignIdx, kCarouselAlignNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_carousel.alignIdx, kCarouselAlignNames);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Item Gap"})) {
-        if (guikit::Slider(ui, s_carousel.gap, 2.0f, 24.0f, {.valueFormat = "%.0f px", .step = 2.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_carousel.gap, 2.0f, 24.0f, {.valueFormat = "{:.0f} px", .step = 2.0f});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Viewport Padding"})) {
-        if (guikit::Slider(ui, s_carousel.padding, 0.0f, 20.0f, {.valueFormat = "%.0f px", .step = 2.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_carousel.padding, 0.0f, 20.0f, {.valueFormat = "{:.0f} px", .step = 2.0f});
     }
 
     if (variant == 0u) {
         if (auto el = guikit::Element(ui, {.label = "Card Count"})) {
-            if (guikit::Slider(ui, s_carousel.itemCount, 4u, 12u, {.valueFormat = "%u cards", .step = 1.0}).changed) {
+            if (guikit::Slider(ui, s_carousel.itemCount, 4u, 12u, {.valueFormat = "{} cards", .step = 1.0}).changed) {
                 if (s_carousel.selectedCard >= s_carousel.itemCount) {
                     s_carousel.selectedCard = 0;
                 }
-                ui.InvalidateAll();
             }
         }
     }
@@ -65,9 +56,7 @@ void RenderCarouselInspector(guikit::Context& ui, DemoContext& ctx) {
         .label = "Mouse Wheel Scroll",
         .description = "Scroll horizontally with mouse wheel over the ribbon"
     })) {
-        if (guikit::Switch(ui, s_carousel.scrollWheel).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_carousel.scrollWheel);
     }
 }
 
@@ -141,7 +130,7 @@ void RenderCarouselStage(guikit::Context& ui, DemoContext& ctx) {
                                 .width = guikit::SizeMode::Stretch,
                                 .style = isSelected ? guikit::ButtonStyle::Solid : guikit::ButtonStyle::Outline,
                                 .variant = isSelected ? guikit::UiVariant::Primary : guikit::UiVariant::Secondary
-                            }).clicked) {
+                            })) {
                                 s_carousel.selectedCard = keel::as<keel::usize>(i);
                             }
                         }

@@ -44,30 +44,24 @@ guikit::UiText BuildTooltipText(guikit::Context& ui) {
 
 void RenderTooltipInspector(guikit::Context& ui, DemoContext&) {
     if (auto el = guikit::Element(ui, {.label = "Content Preset"})) {
-        if (guikit::Select(ui, s_tip.contentPresetIdx, kContentPresets).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Select(ui, s_tip.contentPresetIdx, kContentPresets);
     }
     if (auto el = guikit::Element(ui, {
         .label = "Custom Text",
         .layout = guikit::ElementLayout::Top,
         .disabled = (s_tip.contentPresetIdx != 0)
     })) {
-        if (guikit::InputField(ui, s_tip.customText, {
+        guikit::InputField(ui, s_tip.customText, {
             .placeholder = "Enter tooltip text...",
             .clearable = true,
             .disabled = (s_tip.contentPresetIdx != 0)
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
     if (auto el = guikit::Element(ui, {
         .label = "Pin Tooltip Visible",
         .description = "Keep tooltip rendered over target without hovering"
     })) {
-        if (guikit::Switch(ui, s_tip.pinnedPreview).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_tip.pinnedPreview);
     }
 }
 

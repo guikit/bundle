@@ -127,58 +127,43 @@ keel::String FormatSlotControlCode(ElementSlotPreset preset) {
 
 void RenderElementInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
     if (auto el = guikit::Element(ui, {.label = "Layout"})) {
-        if (guikit::Select(ui, s_state.layoutIdx, kElemLayoutNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Select(ui, s_state.layoutIdx, kElemLayoutNames);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Size"})) {
-        if (guikit::StepSlider(ui, s_state.elemSize, {.showTicks = true, .showLabels = true}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::StepSlider(ui, s_state.elemSize, {.showTicks = true, .showLabels = true});
     }
 
     keel::usize alignIdx = keel::as<keel::usize>(s_state.align);
     if (auto el = guikit::Element(ui, {.label = "Alignment"})) {
         if (guikit::Segmented(ui, alignIdx, kLabelAlignNames).changed) {
             s_state.align = keel::from_underlying<guikit::Align>(alignIdx);
-            ui.InvalidateAll();
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Width"})) {
-        if (guikit::Segmented(ui, s_state.widthModeIdx, kAxisModeNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_state.widthModeIdx, kAxisModeNames);
     }
 
     const bool fixedWidth = (s_state.widthModeIdx == 3);
     if (auto el = guikit::Element(ui, {.label = "Width (dp)", .disabled = !fixedWidth})) {
-        if (guikit::Slider(ui, s_state.widthDp, 160.0f, 560.0f, {
-            .valueFormat = "%.0f dp",
+        guikit::Slider(ui, s_state.widthDp, 160.0f, 560.0f, {
+            .valueFormat = "{:.0f} dp",
             .step = 10.0f,
             .disabled = !fixedWidth
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Description"})) {
-        if (guikit::Switch(ui, s_state.showDescription).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_state.showDescription);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Icon & Badge"})) {
-        if (guikit::Switch(ui, s_state.showIconAndBadge).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_state.showIconAndBadge);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Disabled"})) {
-        if (guikit::Switch(ui, s_state.disabled).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_state.disabled);
     }
 }
 
@@ -186,7 +171,7 @@ void RenderElementStage(guikit::Context& ui, DemoContext& ctx) {
     const auto slotPreset = keel::from_underlying<ElementSlotPreset>(ctx.GetDemoVariant(NavCategory::LayoutElement));
     const guikit::ElementOptions opts = BuildElementOptions();
     if (slotPreset == ElementSlotPreset::Standalone) {
-        guikit::Element(ui, opts);
+        guikit::FieldLabel(ui, opts);
     } else if (auto el = guikit::Element(ui, opts)) {
         RenderSlotControl(ui, slotPreset);
     }
@@ -195,9 +180,9 @@ void RenderElementStage(guikit::Context& ui, DemoContext& ctx) {
 keel::String GenerateElementCode(const DemoContext& ctx) {
     const auto slotPreset = keel::from_underlying<ElementSlotPreset>(ctx.GetDemoVariant(NavCategory::LayoutElement));
     keel::String elemOpen = keel::format(
-        "{}guikit::Element(ui, {{\n"
+        "{}{{\n"
         "    .label = \"{}\"",
-        (slotPreset == ElementSlotPreset::Standalone) ? "" : "if (auto el = ",
+        (slotPreset == ElementSlotPreset::Standalone) ? "guikit::FieldLabel(ui, " : "if (auto el = guikit::Element(ui, ",
         kSampleLabel
     );
 

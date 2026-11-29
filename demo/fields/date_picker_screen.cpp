@@ -36,18 +36,16 @@ keel::StringRef ModeEnumName(guikit::DatePickerMode mode) noexcept {
 
 void RenderDatePickerInspector(guikit::Context& ui, DemoContext&) {
     if (auto el = guikit::Element(ui, {.label = "Picker Mode"})) {
-        if (guikit::Segmented(ui, s_state.modeIdx, {"Date", "DateTime", "Time"}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_state.modeIdx, {"Date", "DateTime", "Time"});
     }
     if (auto el = guikit::Element(ui, {.label = "Show Seconds"})) {
-        if (guikit::Switch(ui, s_state.showSeconds).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showSeconds);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Today / Now Button"})) {
-        if (guikit::Switch(ui, s_state.showTodayButton).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showTodayButton);
     }
     if (auto el = guikit::Element(ui, {.label = "Start Week on Monday"})) {
-        if (guikit::Switch(ui, s_state.firstDayMonday).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.firstDayMonday);
     }
 }
 

@@ -20,39 +20,35 @@ TabBarState s_state;
 
 void RenderTabBarInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto el = guikit::Element(ui, {.label = "TabBar Size"})) {
-        if (guikit::StepSlider(ui, ctx.controlsSize, {.showTicks = true, .showLabels = true, .includeNone = true}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::StepSlider(ui, ctx.controlsSize, {.showTicks = true, .showLabels = true, .includeNone = true});
     }
     static constexpr keel::StaticArray<keel::StringRef, 4> styleNames = {"Underline", "Pill", "Card", "Folder"};
     if (auto el = guikit::Element(ui, {.label = "TabBar Style"})) {
-        if (guikit::Segmented(ui, s_state.style, styleNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_state.style, styleNames);
     }
     if (auto el = guikit::Element(ui, {.label = "Container Background Fill"})) {
-        if (guikit::Switch(ui, s_state.hasBg).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.hasBg);
     }
     if (auto el = guikit::Element(ui, {.label = "Container Corner Radius", .disabled = !s_state.hasBg})) {
-        if (guikit::Slider(ui, s_state.radius, 0.0f, 24.0f, {.valueFormat = "%.0f px", .disabled = !s_state.hasBg}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.radius, 0.0f, 24.0f, {.valueFormat = "{:.0f} px", .disabled = !s_state.hasBg});
     }
     if (auto el = guikit::Element(ui, {.label = "Container Internal Padding", .disabled = !s_state.hasBg})) {
-        if (guikit::Slider(ui, s_state.padding, 0.0f, 12.0f, {.valueFormat = "%.0f px", .disabled = !s_state.hasBg}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.padding, 0.0f, 12.0f, {.valueFormat = "{:.0f} px", .disabled = !s_state.hasBg});
     }
     if (auto el = guikit::Element(ui, {.label = "Container Border Width", .disabled = !s_state.hasBg})) {
-        if (guikit::Slider(ui, s_state.borderWidth, 0.0f, 4.0f, {.valueFormat = "%.1f px", .disabled = !s_state.hasBg}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.borderWidth, 0.0f, 4.0f, {.valueFormat = "{:.1f} px", .disabled = !s_state.hasBg});
     }
     if (auto el = guikit::Element(ui, {.label = "Tab Spacing (Gap)"})) {
-        if (guikit::Slider(ui, s_state.gap, 0.0f, 24.0f, {.valueFormat = "%.0f px"}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.gap, 0.0f, 24.0f, {.valueFormat = "{:.0f} px"});
     }
     if (auto el = guikit::Element(ui, {.label = "Baseline Separator"})) {
-        if (guikit::Switch(ui, s_state.showSep).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showSep);
     }
     if (auto el = guikit::Element(ui, {.label = "Full Width Stretch"})) {
-        if (guikit::Switch(ui, s_state.fullWidth).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.fullWidth);
     }
     if (auto el = guikit::Element(ui, {.label = "Scrollable Ribbon"})) {
-        if (guikit::Switch(ui, s_state.scrollable).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.scrollable);
     }
 }
 

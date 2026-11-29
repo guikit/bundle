@@ -498,7 +498,6 @@ void RenderCodeEditorInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto el = guikit::Element(ui, {.label = "Language Preset"})) {
         if (guikit::Select(ui, s_state.syntaxMode, CodeEditorState::syntaxLabels).changed) {
             s_state.LoadPreset(s_state.syntaxMode);
-            ui.InvalidateAll();
         }
     }
 
@@ -518,65 +517,58 @@ void RenderCodeEditorInspector(guikit::Context& ui, DemoContext& ctx) {
     }
 
     if (auto el = guikit::Element(ui, {.label = "Syntax Color Scheme"})) {
-        if (guikit::Select(ui, s_state.colorScheme, CodeEditorState::colorSchemeLabels).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Select(ui, s_state.colorScheme, CodeEditorState::colorSchemeLabels);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Hidden Whitespace"})) {
-        if (guikit::Switch(ui, s_state.showWhitespace).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showWhitespace);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Code Minimap"})) {
-        if (guikit::Switch(ui, s_state.showMinimap).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showMinimap);
     }
     if (auto el = guikit::Element(ui, {.label = "Code Folding (Gutter)"})) {
-        if (guikit::Switch(ui, s_state.codeFolding).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.codeFolding);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Indent Guides"})) {
-        if (guikit::Switch(ui, s_state.showIndentGuides).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showIndentGuides);
     }
     if (auto el = guikit::Element(ui, {.label = "Show IDE Status Bar"})) {
-        if (guikit::Switch(ui, s_state.showStatusBar).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showStatusBar);
     }
     if (auto el = guikit::Element(ui, {.label = "Floating Debug Toolbar"})) {
-        if (guikit::Switch(ui, s_state.showDebugToolbar).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showDebugToolbar);
     }
     if (s_state.showDebugToolbar) {
         if (auto el = guikit::Element(ui, {.label = "Debug Toolbar Position"})) {
-            if (guikit::Segmented(ui, s_state.debugToolbarAlignIdx, CodeEditorState::debugToolbarAlignLabels).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Segmented(ui, s_state.debugToolbarAlignIdx, CodeEditorState::debugToolbarAlignLabels);
         }
     }
     if (auto el = guikit::Element(ui, {.label = "Inline Debug Values"})) {
         if (guikit::Switch(ui, s_state.showInlineValues).changed) {
             s_state.RebuildDynamicDebugData();
-            ui.InvalidateAll();
         }
     }
     if (auto el = guikit::Element(ui, {.label = "Hover Variable DataTips"})) {
         if (guikit::Switch(ui, s_state.showHoverDataTips).changed) {
             s_state.RebuildDynamicDebugData();
-            ui.InvalidateAll();
         }
     }
     if (auto el = guikit::Element(ui, {.label = "Diagnostic Squiggles"})) {
         if (guikit::Switch(ui, s_state.showDiagnostics).changed) {
             s_state.RebuildDynamicDebugData();
-            ui.InvalidateAll();
         }
     }
     if (auto el = guikit::Element(ui, {.label = "Line Numbers Gutter"})) {
-        if (guikit::Switch(ui, s_state.lineNumbers).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.lineNumbers);
     }
     if (auto el = guikit::Element(ui, {.label = "Word Wrap"})) {
-        if (guikit::Switch(ui, s_state.wordWrap).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.wordWrap);
     }
     if (auto el = guikit::Element(ui, {.label = "Read-Only Mode"})) {
-        if (guikit::Switch(ui, s_state.readOnly).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.readOnly);
     }
     if (auto el = guikit::Element(ui, {.label = "Editor Zoom"})) {
-        if (guikit::Slider(ui, s_state.zoom, 0.5f, 2.5f, {.valueFormat = "%.2fx"}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.zoom, 0.5f, 2.5f, {.valueFormat = "{:.2f}x"});
     }
 }
 
@@ -655,9 +647,9 @@ void RenderCodeEditorStage(guikit::Context& ui, DemoContext& ctx) {
             .highlightOccurrences = true,
             .matchBrackets = true,
             .enableBreakpoints = true,
-            .breakpoints = &s_state.breakpoints,
+            .breakpoints = s_state.breakpoints,
             .executionLine = s_state.executionLine,
-            .executionLinePtr = &s_state.executionLine,
+            .executionLineBinding = s_state.executionLine,
             .showDebugToolbar = s_state.showDebugToolbar,
             .debugToolbarAlign = dbgAlign,
             .diagnostics = s_state.diagnostics,
@@ -673,7 +665,6 @@ void RenderCodeEditorStage(guikit::Context& ui, DemoContext& ctx) {
     if (resp.debugAction != guikit::CodeDebugAction::None &&
         resp.debugAction != guikit::CodeDebugAction::ToggleBreakpoint) {
         s_state.HandleDebugAction(resp.debugAction);
-        ui.InvalidateAll();
     }
 }
 
@@ -732,7 +723,7 @@ keel::String GenerateCodeEditorCode(const DemoContext& ctx) {
         "    .showIndentGuides = {},\n"
         "    .showWhitespace = {},\n"
         "    .codeFolding = {},\n"
-        "    .breakpoints = &breakpoints,\n"
+        "    .breakpoints = breakpoints,\n"
         "    .executionLine = debugExecLine,\n"
         "    .showDebugToolbar = {},\n"
         "    .debugToolbarAlign = {}{}{}{}\n"

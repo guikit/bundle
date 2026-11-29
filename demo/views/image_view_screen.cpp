@@ -207,14 +207,12 @@ void RenderImageViewInspector(guikit::Context& ui, DemoContext& ctx) {
 
     static constexpr keel::StaticArray<keel::StringRef, 3> kHistScales = {"Sqrt", "Log", "Linear"};
     if (auto el = guikit::Element(ui, {.label = "Histogram Scale"})) {
-        if (guikit::Segmented(ui, activeParams.histScaleMode, kHistScales).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, activeParams.histScaleMode, kHistScales);
     }
 
     guikit::Heading(ui, {.label = "WORKSTATION LAYOUT", .level = HeadingLevel::H6, .separator = HeadingSeparator::Bottom});
     if (auto el = guikit::Element(ui, {.label = "Show Built-in Sidebar"})) {
-        if (guikit::Switch(ui, s_imgDemo.viewOpts.showSidebar).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_imgDemo.viewOpts.showSidebar);
     }
     static constexpr keel::StaticArray<keel::StringRef, 2> kSidebarSides = {"Left", "Right"};
     keel::usize sideIdx = s_imgDemo.viewOpts.sidebarOnRight ? 1u : 0u;
@@ -226,22 +224,19 @@ void RenderImageViewInspector(guikit::Context& ui, DemoContext& ctx) {
             .disabled = !s_imgDemo.viewOpts.showSidebar
         }).changed) {
             s_imgDemo.viewOpts.sidebarOnRight = (sideIdx == 1u);
-            ui.InvalidateAll();
         }
     }
     if (auto el = guikit::Element(ui, {
         .label = "Sidebar Width",
         .disabled = !s_imgDemo.viewOpts.showSidebar
     })) {
-        if (guikit::Slider(ui, s_imgDemo.viewOpts.sidebarWidth, 240.0f, 380.0f, {
-            .valueFormat = "%.0f px",
+        guikit::Slider(ui, s_imgDemo.viewOpts.sidebarWidth, 240.0f, 380.0f, {
+            .valueFormat = "{:.0f} px",
             .disabled = !s_imgDemo.viewOpts.showSidebar
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
     if (auto el = guikit::Element(ui, {.label = "Show Top Quick Toolbar"})) {
-        if (guikit::Switch(ui, s_imgDemo.viewOpts.showTopToolbar).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_imgDemo.viewOpts.showTopToolbar);
     }
     UiSize tbSize = s_imgDemo.viewOpts.toolbarSize.value_or(UiSize::Md);
     if (auto el = guikit::Element(ui, {
@@ -252,20 +247,19 @@ void RenderImageViewInspector(guikit::Context& ui, DemoContext& ctx) {
             .disabled = !s_imgDemo.viewOpts.showTopToolbar
         }).changed) {
             s_imgDemo.viewOpts.toolbarSize = tbSize;
-            ui.InvalidateAll();
         }
     }
     if (auto el = guikit::Element(ui, {.label = "Show Bottom Status Bar"})) {
-        if (guikit::Switch(ui, s_imgDemo.viewOpts.showStatusBar).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_imgDemo.viewOpts.showStatusBar);
     }
     if (auto el = guikit::Element(ui, {.label = "High-Zoom Pixel Grid (>=12x)"})) {
-        if (guikit::Switch(ui, s_imgDemo.viewOpts.showPixelGridAtHighZoom).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_imgDemo.viewOpts.showPixelGridAtHighZoom);
     }
     if (auto el = guikit::Element(ui, {.label = "Enable RMB Line Profile"})) {
-        if (guikit::Switch(ui, s_imgDemo.viewOpts.enableLineProfile).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_imgDemo.viewOpts.enableLineProfile);
     }
     if (auto el = guikit::Element(ui, {.label = "Enable Ctrl+LMB W/L Drag"})) {
-        if (guikit::Switch(ui, s_imgDemo.viewOpts.enableCtrlWlDrag).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_imgDemo.viewOpts.enableCtrlWlDrag);
     }
 }
 

@@ -55,50 +55,49 @@ void RenderTagInputInspector(guikit::Context& ui, DemoContext&) {
     if (auto el = guikit::Element(ui, {.label = "Tag Variant"})) {
         if (guikit::Select(ui, varIdx, kTagVariantLabels).changed) {
             s_state.tagVariant = kTagVariants[varIdx];
-            ui.InvalidateAll();
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Placeholder"})) {
-        if (guikit::InputField(ui, s_state.placeholder, {
+        guikit::InputField(ui, s_state.placeholder, {
             .placeholder = "No placeholder...",
             .clearable = true
-        }).changed) ui.InvalidateAll();
+        });
     }
 
     if (auto el = guikit::Element(ui, {.label = "Prefix Text"})) {
-        if (guikit::InputField(ui, s_state.prefix, {
+        guikit::InputField(ui, s_state.prefix, {
             .placeholder = "e.g. Tags:",
             .clearable = true
-        }).changed) ui.InvalidateAll();
+        });
     }
 
     if (auto el = guikit::Element(ui, {.label = "Max Tags (0 = Unlimited)"})) {
         static constexpr keel::StaticArray<keel::StringRef, 2> kMaxTagVariants = {{"Unlimited", "%d tags"}};
-        if (guikit::Slider(ui, s_state.maxTags, 0, 12, {
+        guikit::Slider(ui, s_state.maxTags, 0, 12, {
             .valueFormat = (s_state.maxTags == 0)
                 ? guikit::UiText{"Unlimited", kMaxTagVariants}
                 : guikit::UiText{"%d tags", kMaxTagVariants}
-        }).changed) ui.InvalidateAll();
+        });
     }
 
     if (auto el = guikit::Element(ui, {.label = "Split on Comma / Semicolon"})) {
-        if (guikit::Switch(ui, s_state.splitOnComma).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.splitOnComma);
     }
     if (auto el = guikit::Element(ui, {.label = "Split on Space"})) {
-        if (guikit::Switch(ui, s_state.splitOnSpace).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.splitOnSpace);
     }
     if (auto el = guikit::Element(ui, {.label = "Allow Duplicates"})) {
-        if (guikit::Switch(ui, s_state.allowDuplicates).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.allowDuplicates);
     }
     if (auto el = guikit::Element(ui, {.label = "Clearable Button ('X')"})) {
-        if (guikit::Switch(ui, s_state.clearable).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.clearable);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Counter Badge"})) {
-        if (guikit::Switch(ui, s_state.showCounter).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showCounter);
     }
     if (auto el = guikit::Element(ui, {.label = "Read Only"})) {
-        if (guikit::Switch(ui, s_state.readOnly).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.readOnly);
     }
 
     if (auto row = guikit::Row(ui, {.gap = 8.0f})) {
@@ -112,7 +111,6 @@ void RenderTagInputInspector(guikit::Context& ui, DemoContext&) {
             ++s_state.sampleCounter;
             if (s_state.maxTags == 0 || s_state.tags.size() < keel::as<keel::usize>(s_state.maxTags)) {
                 s_state.tags.emplace_back(candidate);
-                ui.InvalidateAll();
             }
         }
         if (guikit::Button(ui, {
@@ -120,9 +118,8 @@ void RenderTagInputInspector(guikit::Context& ui, DemoContext&) {
             .icon = guikit::Icon::Refresh(),
             .width = guikit::SizeMode::Stretch,
             .style = guikit::ButtonStyle::Ghost
-        }).clicked) {
+        })) {
             s_state.tags.assign({"C++20", "Vulkan", "Immediate-Mode", "Zero-Alloc"});
-            ui.InvalidateAll();
         }
     }
 }

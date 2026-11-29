@@ -38,34 +38,28 @@ constexpr keel::StringRef StatusBarStyleCodeName(guikit::StatusBarStyle s) noexc
 
 void RenderStatusBarInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
     if (auto el = guikit::Element(ui, {.label = "Bar Style", .layout = guikit::ElementLayout::Stacked})) {
-        if (guikit::Segmented(ui, s_sb.style, {"Surface", "Header", "Accent"}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_sb.style, {"Surface", "Header", "Accent"});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Bar Size"})) {
-        if (guikit::StepSlider(ui, s_sb.size, {.showTicks = true, .showLabels = true}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::StepSlider(ui, s_sb.size, {.showTicks = true, .showLabels = true});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Top Border Width"})) {
-        if (guikit::Slider(ui, s_sb.borderWidth, 0.0f, 2.0f, {.valueFormat = "%.1f px", .step = 0.5f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_sb.borderWidth, 0.0f, 2.0f, {.valueFormat = "{:.1f} px", .step = 0.5f});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Status LED Dots"})) {
-        if (guikit::Switch(ui, s_sb.showDots).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_sb.showDots);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Badges"})) {
-        if (guikit::Switch(ui, s_sb.showBadges).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_sb.showBadges);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Separators"})) {
-        if (guikit::Switch(ui, s_sb.showSeparators).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_sb.showSeparators);
     }
     if (auto el = guikit::Element(ui, {.label = "Disabled"})) {
-        if (guikit::Switch(ui, s_sb.disabled).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_sb.disabled);
     }
 }
 
@@ -133,7 +127,7 @@ void RenderStatusBarStage(guikit::Context& ui, DemoContext& /*ctx*/) {
             if (s_sb.showSeparators) sb.Separator();
 
             // Static diagnostics segment with badge
-            sb.Item({
+            sb.Segment({
                 .text = "Diagnostics",
                 .icon = guikit::Icon::Check(),
                 .badge = s_sb.showBadges ? "0 err" : "",
@@ -143,7 +137,7 @@ void RenderStatusBarStage(guikit::Context& ui, DemoContext& /*ctx*/) {
             sb.Spacer();
 
             // Static cursor position readout
-            sb.Item({
+            sb.Segment({
                 .text = "Ln 142, Col 18",
                 .tooltip = "Active editor cursor position"
             });
@@ -192,9 +186,9 @@ keel::String GenerateStatusBarCode(const DemoContext& /*ctx*/) {
         "{}"
         "    if (sb.Action({{.text = \"main\", .icon = guikit::Icon::Refresh()}}).clicked) {{ /* switch branch */ }}\n"
         "{}"
-        "    sb.Item({{.text = \"Diagnostics\", .icon = guikit::Icon::Check(){}}});\n"
+        "    sb.Segment({{.text = \"Diagnostics\", .icon = guikit::Icon::Check(){}}});\n"
         "    sb.Spacer();\n"
-        "    sb.Item({{.text = \"Ln 142, Col 18\"}});\n"
+        "    sb.Segment({{.text = \"Ln 142, Col 18\"}});\n"
         "{}"
         "    sb.Action({{.text = \"UTF-8\"}});\n"
         "{}"

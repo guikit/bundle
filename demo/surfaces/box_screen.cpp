@@ -69,65 +69,46 @@ void RenderBoxInspector(guikit::Context& ui, DemoContext& ctx) {
         if (auto el = guikit::Element(ui, {.label = "Surface Role", .layout = guikit::ElementLayout::Stacked})) {
             if (guikit::Segmented(ui, roleIdx, kBoxSurfaceNames).changed) {
                 s_box.surface = BoxRoleFromIdx(roleIdx);
-                ui.InvalidateAll();
             }
         }
         if (auto el = guikit::Element(ui, {.label = "Background"})) {
-            if (guikit::Select(ui, s_box.bgIdx, kBgPresetNames).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Select(ui, s_box.bgIdx, kBgPresetNames);
         }
         if (auto el = guikit::Element(ui, {.label = "Border Width"})) {
-            if (guikit::Slider(ui, s_box.borderWidth, 0.0f, 4.0f, {.valueFormat = "%.1f px", .step = 0.5f}).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Slider(ui, s_box.borderWidth, 0.0f, 4.0f, {.valueFormat = "{:.1f} px", .step = 0.5f});
         }
         const bool hasBorder = (s_box.borderWidth > 0.0f);
         if (auto el = guikit::Element(ui, {.label = "Border Color", .disabled = !hasBorder})) {
-            if (guikit::Select(ui, s_box.borderIdx, kUiVariantNames, {.disabled = !hasBorder}).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Select(ui, s_box.borderIdx, kUiVariantNames, {.disabled = !hasBorder});
         }
         if (auto el = guikit::Element(ui, {.label = "Corner Radius"})) {
             static constexpr keel::StaticArray<keel::StringRef, 2> kRadiusVariants = {{"Auto", "%.0f px"}};
-            if (guikit::Slider(ui, s_box.radius, -1.0f, 24.0f, {
+            guikit::Slider(ui, s_box.radius, -1.0f, 24.0f, {
                 .valueFormat = (s_box.radius < 0.0f)
                     ? guikit::UiText{"Auto", kRadiusVariants}
                     : guikit::UiText{"%.0f px", kRadiusVariants},
                 .step = 1.0f
-            }).changed) {
-                ui.InvalidateAll();
-            }
+            });
         }
         if (auto el = guikit::Element(ui, {.label = "Stretch Full Width"})) {
-            if (guikit::Switch(ui, s_box.fullWidth).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Switch(ui, s_box.fullWidth);
         }
         if (auto el = guikit::Element(ui, {.label = "Minimum Width", .disabled = s_box.fullWidth})) {
-            if (guikit::Slider(ui, s_box.minWidth, 200.0f, 520.0f, {.valueFormat = "%.0f px", .step = 10.0f, .disabled = s_box.fullWidth}).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Slider(ui, s_box.minWidth, 200.0f, 520.0f, {.valueFormat = "{:.0f} px", .step = 10.0f, .disabled = s_box.fullWidth});
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Padding"})) {
-        if (guikit::Slider(ui, s_box.padding, 0.0f, 32.0f, {.valueFormat = "%.0f px", .step = 2.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_box.padding, 0.0f, 32.0f, {.valueFormat = "{:.0f} px", .step = 2.0f});
     }
     if (auto el = guikit::Element(ui, {.label = "Gap"})) {
-        if (guikit::Slider(ui, s_box.gap, 0.0f, 24.0f, {.valueFormat = "%.0f px", .step = 2.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_box.gap, 0.0f, 24.0f, {.valueFormat = "{:.0f} px", .step = 2.0f});
     }
     if (auto el = guikit::Element(ui, {
         .label = "Clip Children",
         .description = "Mask child drawing strictly within box bounds"
     })) {
-        if (guikit::Switch(ui, s_box.clipChildren).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_box.clipChildren);
     }
 }
 

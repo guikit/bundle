@@ -22,7 +22,7 @@ GuiKit ships with its own zero-dependency native platform/GPU backend (**Win32 /
 
 | Module | CMake Target | Description |
 | :--- | :--- | :--- |
-| [`guikit`](https://github.com/guikit/guikit) | `guikit::guikit` | Pure C++20 immediate-mode vector GUI core (zero-STL, `keel` only): layout engine, widgets, panels, `DockArea`, `Scene`, `ImageView` |
+| [`guikit`](https://github.com/guikit/guikit) | `guikit::guikit` | Pure C++20 immediate-mode vector GUI core (zero-STL, `keel` only): layout engine, widgets, panels, `DockArea`, `DragDrop`, `CanvasWidget`, `Scene`, `ImageView`, `TestDriver`, `UiStrings` |
 | [`native`](https://github.com/guikit/native) | `guikit::native` | GuiKit's own native platform windowing (Win32 / X11 / Wayland / Emscripten) and OpenGL ES 3.0 / GL 3.3 / WebGL2 2D vector renderer (zero SDL3, zero ThorVG) |
 | [`text`](https://github.com/guikit/text) | `guikit::text` | Standalone glyph rasterizer & LRU glyph cache powered by built-in `keel::font` (TrueType/OpenType) with optional **FreeType** backend |
 | [`sdl`](https://github.com/guikit/sdl) | `guikit::sdl` | *(Optional)* **SDL3** windowing, GLSL shader underlays, and **ThorVG** CPU vector rasterizer backend |

@@ -24,29 +24,23 @@ void RenderSplitButtonInspector(guikit::Context& ui, DemoContext&) {
         "Default", "Solid", "Soft", "Outline", "Ghost"
     };
     if (auto el = guikit::Element(ui, {.label = "Button Style"})) {
-        if (guikit::Segmented(ui, s_sb.style, kStyleNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_sb.style, kStyleNames);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Primary Label"})) {
-        if (guikit::InputField(ui, s_sb.label, {.placeholder = "Action...", .clearable = true}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::InputField(ui, s_sb.label, {.placeholder = "Action...", .clearable = true});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Leading Icon"})) {
-        if (guikit::Switch(ui, s_sb.hasIcon).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_sb.hasIcon);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Loading Spinner"})) {
-        if (guikit::Switch(ui, s_sb.loading).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_sb.loading);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Menu Min Width"})) {
-        if (guikit::Slider(ui, s_sb.menuMinWidth, 150.0f, 300.0f, {.valueFormat = "%.0f px", .step = 10.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_sb.menuMinWidth, 150.0f, 300.0f, {.valueFormat = "{:.0f} px", .step = 10.0f});
     }
 }
 

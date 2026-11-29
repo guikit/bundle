@@ -38,7 +38,6 @@ void RenderSpinBoxInspector(guikit::Context& ui, DemoContext&) {
     })) {
         if (guikit::Segmented(ui, styleIdx, stepStyleLabels).changed) {
             s_state.stepStyle = keel::from_underlying<guikit::SpinBoxStepStyle>(keel::clamp(styleIdx, 0, 3));
-            ui.InvalidateAll();
         }
     }
     static constexpr keel::StaticArray<keel::StringRef, 3> iconStyleLabels = {"Minus / Plus", "Chevrons", "Arrows"};
@@ -46,36 +45,30 @@ void RenderSpinBoxInspector(guikit::Context& ui, DemoContext&) {
         .label = "Stepper Icons",
         .description = "Custom vector icons for decrement / increment buttons"
     })) {
-        if (guikit::Segmented(ui, s_state.iconStyleIdx, iconStyleLabels).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_state.iconStyleIdx, iconStyleLabels);
     }
     if (auto el = guikit::Element(ui, {
         .label = "Progress Fill Bar",
         .description = "Render normalized [min, max] fill bar along bottom edge"
     })) {
-        if (guikit::Switch(ui, s_state.showFillBar).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showFillBar);
     }
     if (auto el = guikit::Element(ui, {.label = "Step Increment"})) {
-        if (guikit::Slider(ui, s_state.step, 0.5f, 25.0f, {.valueFormat = "%.1f", .step = 0.5f}).changed) ui.InvalidateAll();
+        guikit::Slider(ui, s_state.step, 0.5f, 25.0f, {.valueFormat = "{:.1f}", .step = 0.5f});
     }
     if (auto el = guikit::Element(ui, {.label = "Prefix Text"})) {
-        if (guikit::InputField(ui, s_state.prefix, {.placeholder = "e.g. Width:", .clearable = true}).changed) ui.InvalidateAll();
+        guikit::InputField(ui, s_state.prefix, {.placeholder = "e.g. Width:", .clearable = true});
     }
     if (auto el = guikit::Element(ui, {.label = "Unit Suffix"})) {
-        if (guikit::InputField(ui, s_state.suffix, {.placeholder = "e.g. px / % / ms", .clearable = true}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::InputField(ui, s_state.suffix, {.placeholder = "e.g. px / % / ms", .clearable = true});
     }
 
     static constexpr keel::StaticArray<keel::StringRef, 3> cursorModes = {"Blinking", "Solid", "Hidden"};
     if (auto el = guikit::Element(ui, {.label = "Cursor Blink Mode"})) {
-        if (guikit::Segmented(ui, s_state.cursorMode, cursorModes).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_state.cursorMode, cursorModes);
     }
     if (auto el = guikit::Element(ui, {.label = "Read Only"})) {
-        if (guikit::Switch(ui, s_state.readOnly).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.readOnly);
     }
 }
 
@@ -92,7 +85,7 @@ void RenderSpinBoxStage(guikit::Context& ui, DemoContext& ctx) {
         guikit::SpinBoxOptions opts{};
         opts.prefix = s_state.prefix;
         opts.suffix = s_state.suffix;
-        opts.valueFormat = {"%.1f", kValVariants};
+        opts.valueFormat = {"{:.1f}", kValVariants};
         opts.cursorMode = s_state.cursorMode;
         opts.min = keel::as<keel::f64>(s_state.minVal);
         opts.max = keel::as<keel::f64>(s_state.maxVal);
@@ -130,7 +123,7 @@ keel::String GenerateSpinBoxCode(const DemoContext& ctx) {
         "guikit::SpinBox(ui, numericValue, {{\n"
         "    .prefix = \"{}\",\n"
         "    .suffix = \"{}\",\n"
-        "    .valueFormat = \"%.1f\",\n"
+        "    .valueFormat = \"{{:.1f}}\",\n"
         "    .cursorMode = guikit::CursorBlinkMode::{},\n"
         "    .min = {:.1f},\n"
         "    .max = {:.1f},\n"

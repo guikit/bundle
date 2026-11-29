@@ -50,7 +50,6 @@ void RenderSharedSliderInspector(guikit::Context& ui) {
             s_state.orientation = (orientIdx == 1)
                 ? guikit::Orientation::Vertical
                 : guikit::Orientation::Horizontal;
-            ui.InvalidateAll();
         }
     }
 
@@ -59,14 +58,12 @@ void RenderSharedSliderInspector(guikit::Context& ui) {
             .label = "Compact Vertical Height (Fit)",
             .description = "Pass .height = SizeMode::Fit instead of stretching"
         })) {
-            if (guikit::Switch(ui, s_state.compactVertical).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Switch(ui, s_state.compactVertical);
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Value Tag"})) {
-        if (guikit::Switch(ui, s_state.showValue).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showValue);
     }
     static constexpr keel::StaticArray<keel::StringRef, 5> valPlaceNames = {
         "Leading", "Trailing", "Top", "Bottom", "Thumb"
@@ -77,20 +74,19 @@ void RenderSharedSliderInspector(guikit::Context& ui) {
             .disabled = !s_state.showValue
         }).changed) {
             s_state.valuePlacement = keel::from_underlying<guikit::Placement>(valPlaceIdx);
-            ui.InvalidateAll();
         }
     }
     if (auto el = guikit::Element(ui, {.label = "Text Left (Min)"})) {
-        if (guikit::InputField(ui, s_state.textLeft, {
+        guikit::InputField(ui, s_state.textLeft, {
             .placeholder = "e.g. 0% / Min",
             .clearable = true
-        }).changed) ui.InvalidateAll();
+        });
     }
     if (auto el = guikit::Element(ui, {.label = "Text Right (Max)"})) {
-        if (guikit::InputField(ui, s_state.textRight, {
+        guikit::InputField(ui, s_state.textRight, {
             .placeholder = "e.g. 100% / Max",
             .clearable = true
-        }).changed) ui.InvalidateAll();
+        });
     }
 }
 
@@ -103,7 +99,7 @@ void RenderSharedSliderInspector(guikit::Context& ui) {
 void RenderSliderInspector(guikit::Context& ui, DemoContext&) {
     RenderSharedSliderInspector(ui);
     if (auto el = guikit::Element(ui, {.label = "Quantize Step (5.0%)"})) {
-        if (guikit::Switch(ui, s_state.quantizeStep).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.quantizeStep);
     }
 }
 
@@ -117,7 +113,7 @@ void RenderSliderStage(guikit::Context& ui, DemoContext& ctx) {
         opts.orientation = s_state.orientation;
         opts.textLeft = s_state.textLeft;
         opts.textRight = s_state.textRight;
-        opts.valueFormat = "%.1f %%";
+        opts.valueFormat = "{:.1f} %";
         opts.step = stepOpt;
         opts.showValue = s_state.showValue;
         opts.valuePlacement = s_state.valuePlacement;
@@ -142,7 +138,7 @@ keel::String GenerateSliderCode(const DemoContext& ctx) {
         "    .orientation = guikit::Orientation::{},\n"
         "    .textLeft = \"{}\",\n"
         "    .textRight = \"{}\",\n"
-        "    .valueFormat = \"%.1f %%\",\n"
+        "    .valueFormat = \"{{:.1f}} %\",\n"
         "    .step = {},\n"
         "    .showValue = {},\n"
         "    .valuePlacement = guikit::Placement::{},\n"
@@ -174,10 +170,10 @@ keel::String GenerateSliderCode(const DemoContext& ctx) {
 void RenderStepSliderInspector(guikit::Context& ui, DemoContext&) {
     RenderSharedSliderInspector(ui);
     if (auto el = guikit::Element(ui, {.label = "Show Step Ticks"})) {
-        if (guikit::Switch(ui, s_state.showTicks).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showTicks);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Step Labels"})) {
-        if (guikit::Switch(ui, s_state.showLabels).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showLabels);
     }
 }
 
@@ -254,15 +250,13 @@ keel::String GenerateStepSliderCode(const DemoContext& ctx) {
 void RenderRangeSliderInspector(guikit::Context& ui, DemoContext&) {
     RenderSharedSliderInspector(ui);
     if (auto el = guikit::Element(ui, {.label = "Quantize Step (5.0%)"})) {
-        if (guikit::Switch(ui, s_state.quantizeStep).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.quantizeStep);
     }
     if (auto el = guikit::Element(ui, {.label = "Minimum Span"})) {
-        if (guikit::Slider(ui, s_state.rangeMinSpan, 0.0f, 40.0f, {
-            .valueFormat = "%.0f %%",
+        guikit::Slider(ui, s_state.rangeMinSpan, 0.0f, 40.0f, {
+            .valueFormat = "{:.0f} %",
             .step = 5.0f
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
 }
 
@@ -276,7 +270,7 @@ void RenderRangeSliderStage(guikit::Context& ui, DemoContext& ctx) {
         opts.orientation = s_state.orientation;
         opts.textLeft = s_state.textLeft;
         opts.textRight = s_state.textRight;
-        opts.valueFormat = "%.0f %%";
+        opts.valueFormat = "{:.0f} %";
         opts.step = stepOpt;
         opts.minSpan = keel::as<keel::f64>(s_state.rangeMinSpan);
         opts.showValue = s_state.showValue;
@@ -302,7 +296,7 @@ keel::String GenerateRangeSliderCode(const DemoContext& ctx) {
         "    .orientation = guikit::Orientation::{},\n"
         "    .textLeft = \"{}\",\n"
         "    .textRight = \"{}\",\n"
-        "    .valueFormat = \"%.0f %%\",\n"
+        "    .valueFormat = \"{{:.0f}} %\",\n"
         "    .step = {},\n"
         "    .minSpan = {:.1f},\n"
         "    .showValue = {},\n"
@@ -339,9 +333,7 @@ void RenderHybridSliderInspector(guikit::Context& ui, DemoContext&) {
         "Off | Auto | 1..100"
     };
     if (auto el = guikit::Element(ui, {.label = "Stop Preset"})) {
-        if (guikit::Segmented(ui, s_state.hybridPreset, kPresetNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_state.hybridPreset, kPresetNames);
     }
 
     keel::i32 orientIdx = (s_state.orientation == guikit::Orientation::Vertical) ? 1 : 0;
@@ -351,22 +343,21 @@ void RenderHybridSliderInspector(guikit::Context& ui, DemoContext&) {
             s_state.orientation = (orientIdx == 1)
                 ? guikit::Orientation::Vertical
                 : guikit::Orientation::Horizontal;
-            ui.InvalidateAll();
         }
     }
     if (s_state.orientation == guikit::Orientation::Vertical) {
         if (auto el = guikit::Element(ui, {.label = "Compact Vertical Height (Fit)"})) {
-            if (guikit::Switch(ui, s_state.compactVertical).changed) ui.InvalidateAll();
+            guikit::Switch(ui, s_state.compactVertical);
         }
     }
     if (auto el = guikit::Element(ui, {.label = "Show Stop Ticks"})) {
-        if (guikit::Switch(ui, s_state.showTicks).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showTicks);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Stop Labels"})) {
-        if (guikit::Switch(ui, s_state.showLabels).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showLabels);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Manual Value"})) {
-        if (guikit::Switch(ui, s_state.showValue).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showValue);
     }
     static constexpr keel::StaticArray<keel::StringRef, 5> valPlaceNames = {
         "Leading", "Trailing", "Top", "Bottom", "Thumb"
@@ -377,11 +368,10 @@ void RenderHybridSliderInspector(guikit::Context& ui, DemoContext&) {
             .disabled = !s_state.showValue
         }).changed) {
             s_state.hybridValuePlacement = keel::from_underlying<guikit::Placement>(valPlaceIdx);
-            ui.InvalidateAll();
         }
     }
     if (auto el = guikit::Element(ui, {.label = "Quantize Step (5.0%)"})) {
-        if (guikit::Switch(ui, s_state.quantizeStep).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.quantizeStep);
     }
 }
 
@@ -393,7 +383,7 @@ void RenderHybridSliderStage(guikit::Context& ui, DemoContext& ctx) {
     ctx.RunElementStage(ui, [&]() {
         guikit::HybridSliderOptions opts{};
         opts.orientation = s_state.orientation;
-        opts.valueFormat = "%.0f %%";
+        opts.valueFormat = "{:.0f} %";
         opts.step = stepOpt;
         opts.showTicks = s_state.showTicks;
         opts.showStopLabels = s_state.showLabels;
@@ -425,7 +415,7 @@ keel::String GenerateHybridSliderCode(const DemoContext& ctx) {
         const keel::String ctrl = keel::format(
             "guikit::HybridSlider(ui, enabled, value, 1.0f, 100.0f, {{\n"
             "    .orientation = guikit::Orientation::{},\n"
-            "    .valueFormat = \"%.0f %%\",\n"
+            "    .valueFormat = \"{{:.0f}} %\",\n"
             "    .step = {},\n"
             "    .showTicks = {},\n"
             "    .showStopLabels = {},\n"
@@ -455,7 +445,7 @@ keel::String GenerateHybridSliderCode(const DemoContext& ctx) {
     const keel::String ctrl = keel::format(
         "guikit::HybridSlider(ui, mode, value, 1.0f, 100.0f, stops, {{\n"
         "    .orientation = guikit::Orientation::{},\n"
-        "    .valueFormat = \"%.0f %%\",\n"
+        "    .valueFormat = \"{{:.0f}} %\",\n"
         "    .step = {},\n"
         "    .showTicks = {},\n"
         "    .showStopLabels = {},\n"

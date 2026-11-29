@@ -90,71 +90,61 @@ void RenderDockAreaInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
 
     if (auto el = guikit::Element(ui, {.label = "Workspace Presets", .layout = guikit::ElementLayout::Stacked})) {
         if (auto wrap = guikit::Wrap(ui, {.gap = 6.0f})) {
-            if (guikit::Button(ui, {.text = "IDE Classic", .variant = guikit::UiVariant::Secondary}).clicked) {
+            if (guikit::Button(ui, {.text = "IDE Classic", .variant = guikit::UiVariant::Secondary})) {
                 s_dock.ApplyPresetIde();
-                ui.InvalidateAll();
             }
-            if (guikit::Button(ui, {.text = "3-Column", .variant = guikit::UiVariant::Secondary}).clicked) {
+            if (guikit::Button(ui, {.text = "3-Column", .variant = guikit::UiVariant::Secondary})) {
                 s_dock.ApplyPresetThreeCol();
-                ui.InvalidateAll();
             }
-            if (guikit::Button(ui, {.text = "Floating Card", .variant = guikit::UiVariant::Secondary}).clicked) {
+            if (guikit::Button(ui, {.text = "Floating Card", .variant = guikit::UiVariant::Secondary})) {
                 s_dock.ApplyPresetFloating();
-                ui.InvalidateAll();
             }
-            if (guikit::Button(ui, {.text = "Reset", .icon = guikit::Icon::Refresh(), .style = guikit::ButtonStyle::Ghost}).clicked) {
+            if (guikit::Button(ui, {.text = "Reset", .icon = guikit::Icon::Refresh(), .style = guikit::ButtonStyle::Ghost})) {
                 s_dock.ApplyPresetIde();
-                ui.InvalidateAll();
             }
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Tab Bar Style", .layout = guikit::ElementLayout::Stacked})) {
-        if (guikit::Segmented(ui, s_dock.tabStyle, {"Underline", "Pill", "Card", "Folder"}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_dock.tabStyle, {"Underline", "Pill", "Card", "Folder"});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Sash Thickness"})) {
-        if (guikit::Slider(ui, s_dock.sashSize, 4.0f, 12.0f, {.valueFormat = "%.0f dp", .step = 1.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_dock.sashSize, 4.0f, 12.0f, {.valueFormat = "{:.0f} dp", .step = 1.0f});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Min Pane Size"})) {
-        if (guikit::Slider(ui, s_dock.minPaneSize, 72.0f, 180.0f, {.valueFormat = "%.0f dp", .step = 8.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_dock.minPaneSize, 72.0f, 180.0f, {.valueFormat = "{:.0f} dp", .step = 8.0f});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Resizable Sashes", .description = "Drag split dividers (double-click resets to 50%)"})) {
-        if (guikit::Switch(ui, s_dock.resizable).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_dock.resizable);
     }
     if (auto el = guikit::Element(ui, {.label = "Reorderable Tabs", .description = "Drag tabs left/right inside a tab bar"})) {
-        if (guikit::Switch(ui, s_dock.reorderable).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_dock.reorderable);
     }
     if (auto el = guikit::Element(ui, {.label = "Dockable Splits", .description = "Drop on 5-way compass or outer 4 edges"})) {
-        if (guikit::Switch(ui, s_dock.dockable).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_dock.dockable);
     }
     if (auto el = guikit::Element(ui, {.label = "Tearable Floating", .description = "Drag tab outside DockArea or click Float button in tab bar"})) {
-        if (guikit::Switch(ui, s_dock.tearable).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_dock.tearable);
     }
     if (auto el = guikit::Element(ui, {.label = "Expandable Panels", .description = "Double-click a tab or click Expand for Modal / Fullscreen"})) {
-        if (guikit::Switch(ui, s_dock.expandable).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_dock.expandable);
     }
     if (s_dock.expandable) {
         if (auto el = guikit::Element(ui, {.label = "Close Expand on Backdrop", .description = "Clicking dimmed backdrop returns expanded panel to dock"})) {
-            if (guikit::Switch(ui, s_dock.expandCloseOnBackdrop).changed) ui.InvalidateAll();
+            guikit::Switch(ui, s_dock.expandCloseOnBackdrop);
         }
         if (auto el = guikit::Element(ui, {.label = "Close Expand on Escape", .description = "Pressing Escape returns expanded panel to dock"})) {
-            if (guikit::Switch(ui, s_dock.expandCloseOnEscape).changed) ui.InvalidateAll();
+            guikit::Switch(ui, s_dock.expandCloseOnEscape);
         }
     }
     if (auto el = guikit::Element(ui, {.label = "Show Single Tab Bar"})) {
-        if (guikit::Switch(ui, s_dock.showTabBarForSingle).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_dock.showTabBarForSingle);
     }
     if (auto el = guikit::Element(ui, {.label = "Animate Layout"})) {
-        if (guikit::Switch(ui, s_dock.animateLayout).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_dock.animateLayout);
     }
 
     // Closed panels recovery buttons
@@ -169,10 +159,9 @@ void RenderDockAreaInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
             for (keel::usize i = 0; i < closed.size(); ++i) {
                 auto sc = ui.IdScope(closed[i].as_ref());
                 const keel::StringRef lbl = ui.Format("Reopen {}", closed[i].as_ref());
-                if (guikit::Button(ui, {.text = lbl, .icon = guikit::Icon::Plus(), .variant = guikit::UiVariant::Info}).clicked) {
+                if (guikit::Button(ui, {.text = lbl, .icon = guikit::Icon::Plus(), .variant = guikit::UiVariant::Info})) {
                     s_dock.layout.ReopenPanel(closed[i].as_ref());
                     s_dock.LogEvent(ui.Format("Reopened panel '{}'", closed[i].as_ref()));
-                    ui.InvalidateAll();
                     break;
                 }
             }
@@ -214,30 +203,30 @@ void RenderDockAreaStage(guikit::Context& ui, DemoContext& /*ctx*/) {
                 .height = guikit::SizeMode::Stretch,
                 .size = guikit::UiSize::Sm
             })) {
-                if (auto root = guikit::TreeItem(ui, {.label = "guikit", .icon = guikit::Icon::Folder(), .defaultOpen = true})) {
-                    if (auto surf = guikit::TreeItem(ui, {.label = "surfaces", .icon = guikit::Icon::Folder(), .defaultOpen = true})) {
-                        if (guikit::TreeItem(ui, {.label = "dock_area.hpp", .icon = guikit::Icon::Edit(), .selected = s_dock.selectedFile == 0}).response.clicked) {
+                if (auto root = tree.Item({.label = "guikit", .icon = guikit::Icon::Folder(), .defaultOpen = true})) {
+                    if (auto surf = tree.Item({.label = "surfaces", .icon = guikit::Icon::Folder(), .defaultOpen = true})) {
+                        if (tree.Leaf({.label = "dock_area.hpp", .icon = guikit::Icon::Edit(), .selected = s_dock.selectedFile == 0})->clicked) {
                             s_dock.selectedFile = 0;
                             s_dock.layout.SetActivePanel("editor");
                         }
-                        if (guikit::TreeItem(ui, {.label = "dock_area.cpp", .icon = guikit::Icon::Edit(), .selected = s_dock.selectedFile == 1}).response.clicked) {
+                        if (tree.Leaf({.label = "dock_area.cpp", .icon = guikit::Icon::Edit(), .selected = s_dock.selectedFile == 1})->clicked) {
                             s_dock.selectedFile = 1;
                             s_dock.layout.SetActivePanel("editor");
                         }
-                        if (guikit::TreeItem(ui, {.label = "bottom_panel.cpp", .icon = guikit::Icon::Edit(), .selected = s_dock.selectedFile == 2}).response.clicked) {
+                        if (tree.Leaf({.label = "bottom_panel.cpp", .icon = guikit::Icon::Edit(), .selected = s_dock.selectedFile == 2})->clicked) {
                             s_dock.selectedFile = 2;
                             s_dock.layout.SetActivePanel("editor");
                         }
                     }
-                    if (auto style = guikit::TreeItem(ui, {.label = "style", .icon = guikit::Icon::Folder(), .defaultOpen = true})) {
-                        if (guikit::TreeItem(ui, {.label = "theme.cpp", .icon = guikit::Icon::Settings(), .selected = s_dock.selectedFile == 3}).response.clicked) {
+                    if (auto style = tree.Item({.label = "style", .icon = guikit::Icon::Folder(), .defaultOpen = true})) {
+                        if (tree.Leaf({.label = "theme.cpp", .icon = guikit::Icon::Settings(), .selected = s_dock.selectedFile == 3})->clicked) {
                             s_dock.selectedFile = 3;
                         }
-                        if (guikit::TreeItem(ui, {.label = "style_painter.cpp", .icon = guikit::Icon::Eye(), .selected = s_dock.selectedFile == 4}).response.clicked) {
+                        if (tree.Leaf({.label = "style_painter.cpp", .icon = guikit::Icon::Eye(), .selected = s_dock.selectedFile == 4})->clicked) {
                             s_dock.selectedFile = 4;
                         }
                     }
-                    if (guikit::TreeItem(ui, {.label = "CMakeLists.txt", .icon = guikit::Icon::Info(), .selected = s_dock.selectedFile == 5}).response.clicked) {
+                    if (tree.Leaf({.label = "CMakeLists.txt", .icon = guikit::Icon::Info(), .selected = s_dock.selectedFile == 5})->clicked) {
                         s_dock.selectedFile = 5;
                     }
                 }
@@ -282,8 +271,8 @@ void RenderDockAreaStage(guikit::Context& ui, DemoContext& /*ctx*/) {
                 .separator = guikit::HeadingSeparator::Bottom
             });
             if (auto row = guikit::Row(ui, {.gap = 14.0f, .align = guikit::Alignment::Center})) {
-                guikit::Knob(ui, s_dock.gainDb, -24.0f, 12.0f, {.valueFormat = "%.1f dB"});
-                guikit::Knob(ui, s_dock.drivePct, 0.0f, 100.0f, {.valueFormat = "%.0f %%"});
+                guikit::Knob(ui, s_dock.gainDb, -24.0f, 12.0f, {.valueFormat = "{:.1f} dB"});
+                guikit::Knob(ui, s_dock.drivePct, 0.0f, 100.0f, {.valueFormat = "{:.0f} %"});
                 static constexpr keel::StaticArray<guikit::ReadoutUnit, 2> kFreqUnits = {{
                     {.label = "Hz",  .factor = 1.0},
                     {.label = "kHz", .factor = 0.001}
@@ -301,7 +290,7 @@ void RenderDockAreaStage(guikit::Context& ui, DemoContext& /*ctx*/) {
                 }};
                 guikit::Readout(ui, s_dock.readoutState, kChans, {.minWidth = 156.0f});
             }
-            guikit::ProgressBar(ui, s_dock.drivePct, 0.0, 100.0, {.valueFormat = "%.0f %%", .width = guikit::SizeMode::Stretch});
+            guikit::ProgressBar(ui, s_dock.drivePct, 0.0, 100.0, {.valueFormat = "{:.0f} %", .width = guikit::SizeMode::Stretch});
             guikit::LevelMeter(ui, s_dock.gainDb, -24.0, 12.0, {.width = guikit::SizeMode::Stretch});
         }
 
@@ -315,10 +304,10 @@ void RenderDockAreaStage(guikit::Context& ui, DemoContext& /*ctx*/) {
             .scrollable = true
         })) {
             if (auto el = guikit::Element(ui, {.label = "Output Gain"})) {
-                guikit::Slider(ui, s_dock.gainDb, -24.0f, 12.0f, {.valueFormat = "%.1f dB", .step = 0.5f});
+                guikit::Slider(ui, s_dock.gainDb, -24.0f, 12.0f, {.valueFormat = "{:.1f} dB", .step = 0.5f});
             }
             if (auto el = guikit::Element(ui, {.label = "Filter Cutoff"})) {
-                guikit::Slider(ui, s_dock.cutoffHz, 120.0f, 12000.0f, {.valueFormat = "%.0f Hz", .step = 40.0f});
+                guikit::Slider(ui, s_dock.cutoffHz, 120.0f, 12000.0f, {.valueFormat = "{:.0f} Hz", .step = 40.0f});
             }
             if (auto el = guikit::Element(ui, {.label = "Bypass Filter"})) {
                 guikit::Switch(ui, s_dock.bypassFilter);
@@ -332,10 +321,9 @@ void RenderDockAreaStage(guikit::Context& ui, DemoContext& /*ctx*/) {
                     .icon = guikit::Icon::Copy(),
                     .size = guikit::UiSize::Sm,
                     .variant = guikit::UiVariant::Secondary
-                }).clicked) {
+                })) {
                     s_dock.layout.FloatPanel("inspector", guikit::Rect(440.0f, 48.0f, 290.0f, 300.0f));
                     s_dock.LogEvent("Detached 'inspector' as floating card");
-                    ui.InvalidateAll();
                 }
             }
         }

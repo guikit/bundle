@@ -15,17 +15,13 @@ void RenderCheckboxInspector(guikit::Context& ui, DemoContext&) {
         .label = "Checked State",
         .description = "Toggle checkbox checked boolean"
     })) {
-        if (guikit::Switch(ui, s_state.state).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_state.state);
     }
     if (auto el = guikit::Element(ui, {
         .label = "Indeterminate Tri-State",
         .description = "Render horizontal dash inside checkbox"
     })) {
-        if (guikit::Switch(ui, s_state.indet).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_state.indet);
     }
 }
 

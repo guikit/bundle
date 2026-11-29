@@ -475,7 +475,7 @@ void RenderWaterfallInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .size = guikit::UiSize::Sm
     })) {
         guikit::Slider(ui, s_wf.gainDb, -20.0f, 20.0f, {
-            .valueFormat = "%+.1f dB",
+            .valueFormat = "{:+.1f} dB",
             .size = guikit::UiSize::Sm
         });
     }
@@ -486,7 +486,7 @@ void RenderWaterfallInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .size = guikit::UiSize::Sm
     })) {
         guikit::Slider(ui, s_wf.dbFloor, -130.0f, -45.0f, {
-            .valueFormat = "%.0f dB",
+            .valueFormat = "{:.0f} dB",
             .size = guikit::UiSize::Sm
         });
     }
@@ -497,7 +497,7 @@ void RenderWaterfallInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .size = guikit::UiSize::Sm
     })) {
         guikit::Slider(ui, s_wf.dbCeil, -40.0f, 10.0f, {
-            .valueFormat = "%.0f dB",
+            .valueFormat = "{:.0f} dB",
             .size = guikit::UiSize::Sm
         });
     }
@@ -508,7 +508,7 @@ void RenderWaterfallInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .size = guikit::UiSize::Sm
     })) {
         guikit::Slider(ui, s_wf.thresholdGateDb, s_wf.dbFloor + 5.0f, s_wf.dbCeil - 5.0f, {
-            .valueFormat = "%+.0f dB",
+            .valueFormat = "{:+.0f} dB",
             .size = guikit::UiSize::Sm
         });
     }
@@ -519,7 +519,7 @@ void RenderWaterfallInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .size = guikit::UiSize::Sm
     })) {
         guikit::Slider(ui, s_wf.gateSuppression, 0.0f, 1.0f, {
-            .valueFormat = "%.2f",
+            .valueFormat = "{:.2f}",
             .size = guikit::UiSize::Sm
         });
     }
@@ -530,7 +530,7 @@ void RenderWaterfallInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .size = guikit::UiSize::Sm
     })) {
         guikit::Slider(ui, s_wf.gamma, 0.45f, 2.0f, {
-            .valueFormat = "%.2f",
+            .valueFormat = "{:.2f}",
             .size = guikit::UiSize::Sm
         });
     }
@@ -541,7 +541,7 @@ void RenderWaterfallInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         .size = guikit::UiSize::Sm
     })) {
         guikit::Slider(ui, s_wf.updateRateHz, 5.0f, 60.0f, {
-            .valueFormat = "%.0f Hz",
+            .valueFormat = "{:.0f} Hz",
             .size = guikit::UiSize::Sm
         });
     }

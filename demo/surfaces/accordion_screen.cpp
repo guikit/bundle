@@ -37,9 +37,7 @@ constexpr keel::StaticArray<keel::StringRef, 3> kDigestOptions = {
 
 void RenderAccordionInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
     if (auto el = guikit::Element(ui, {.label = "Header Size"})) {
-        if (guikit::StepSlider(ui, s_acc.size, {.showTicks = true, .showLabels = true}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::StepSlider(ui, s_acc.size, {.showTicks = true, .showLabels = true});
     }
 
     static constexpr keel::StaticArray<keel::StringRef, 2> kChevronNames = {"Leading", "Trailing"};
@@ -47,7 +45,6 @@ void RenderAccordionInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
     if (auto el = guikit::Element(ui, {.label = "Chevron Placement"})) {
         if (guikit::Segmented(ui, chevIdx, kChevronNames).changed) {
             s_acc.chevron = (chevIdx == 1u) ? guikit::Placement::Trailing : guikit::Placement::Leading;
-            ui.InvalidateAll();
         }
     }
 
@@ -66,42 +63,35 @@ void RenderAccordionInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
                     }
                 }
             }
-            ui.InvalidateAll();
         }
     }
     if (auto el = guikit::Element(ui, {.label = "Show Icons"})) {
-        if (guikit::Switch(ui, s_acc.showIcons).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_acc.showIcons);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Descriptions"})) {
-        if (guikit::Switch(ui, s_acc.showDescriptions).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_acc.showDescriptions);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Badges"})) {
-        if (guikit::Switch(ui, s_acc.showBadges).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_acc.showBadges);
     }
     if (auto el = guikit::Element(ui, {.label = "Border Width"})) {
-        if (guikit::Slider(ui, s_acc.borderWidth, 0.0f, 4.0f, {.valueFormat = "%.1f px", .step = 0.5f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_acc.borderWidth, 0.0f, 4.0f, {.valueFormat = "{:.1f} px", .step = 0.5f});
     }
     const bool hasBorder = (s_acc.borderWidth > 0.0f);
     if (auto el = guikit::Element(ui, {.label = "Border Color", .disabled = !hasBorder})) {
-        if (guikit::Select(ui, s_acc.borderIdx, kUiVariantNames, {.disabled = !hasBorder}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Select(ui, s_acc.borderIdx, kUiVariantNames, {.disabled = !hasBorder});
     }
     if (auto el = guikit::Element(ui, {.label = "Corner Radius"})) {
         static constexpr keel::StaticArray<keel::StringRef, 2> kRadiusVariants = {{"Auto", "%.0f px"}};
-        if (guikit::Slider(ui, s_acc.radius, -1.0f, 24.0f, {
+        guikit::Slider(ui, s_acc.radius, -1.0f, 24.0f, {
             .valueFormat = (s_acc.radius < 0.0f)
                 ? guikit::UiText{"Auto", kRadiusVariants}
                 : guikit::UiText{"%.0f px", kRadiusVariants},
             .step = 1.0f
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
     if (auto el = guikit::Element(ui, {.label = "Disable Third Section"})) {
-        if (guikit::Switch(ui, s_acc.disableThird).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_acc.disableThird);
     }
 
     if (auto row = guikit::Row(ui, {.gap = 8.0f})) {
@@ -115,7 +105,6 @@ void RenderAccordionInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
             s_acc.openSections[0] = true;
             s_acc.openSections[1] = true;
             if (!s_acc.disableThird) s_acc.openSections[2] = true;
-            ui.InvalidateAll();
         }
         if (guikit::Button(ui, {
             .text = "Collapse All",
@@ -126,7 +115,6 @@ void RenderAccordionInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
             s_acc.openSections[0] = false;
             s_acc.openSections[1] = false;
             s_acc.openSections[2] = false;
-            ui.InvalidateAll();
         }
     }
 }
@@ -171,7 +159,7 @@ void RenderAccordionStage(guikit::Context& ui, DemoContext& /*ctx*/) {
                 guikit::Switch(ui, s_acc.darkScrollbars);
             }
             if (auto el = guikit::Element(ui, {.label = "Panel Opacity"})) {
-                guikit::Slider(ui, s_acc.uiOpacity, 60.0f, 100.0f, {.valueFormat = "%.0f%%", .step = 5.0f, .size = guikit::UiSize::Sm});
+                guikit::Slider(ui, s_acc.uiOpacity, 60.0f, 100.0f, {.valueFormat = "{:.0f}%", .step = 5.0f, .size = guikit::UiSize::Sm});
             }
         }
         if (!wasOpen0 && s_acc.openSections[0]) handleExclusive(0);

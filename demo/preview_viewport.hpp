@@ -2,7 +2,7 @@
 
 #include "demo_context.hpp"
 #include "guikit/backend/i_canvas.hpp"
-#include "guikit/core/node.hpp"
+#include "guikit/display/canvas_widget.hpp"
 #include "guikit/style/style_painter.hpp"
 #include "guikit/surfaces/header_bar.hpp"
 #include "keel/keel.h"
@@ -12,8 +12,7 @@ namespace guikit::demo {
 
 namespace detail {
 
-inline void RenderDotGridBackdrop(const guikit::Node* n, guikit::ICanvas& canvas, const guikit::UiTheme& theme) noexcept {
-    const guikit::Rect& r = n->computedRect;
+inline void RenderDotGridBackdrop(guikit::ICanvas& canvas, const guikit::Rect& r, const guikit::UiTheme& theme) noexcept {
     if (r.w <= 1.0f || r.h <= 1.0f) return;
 
     const bool isLight = (theme.mode == guikit::ThemeMode::Light);
@@ -48,21 +47,25 @@ inline void RenderDotGridBackdrop(const guikit::Node* n, guikit::ICanvas& canvas
     canvas.DrawRect(guikit::Rect(r.x, r.y, 2.0f * scale, r.h), shadowCol);
 }
 
-inline void RenderBackdropHudBadge(const guikit::Node* n, guikit::ICanvas& canvas, const guikit::UiTheme& theme) noexcept {
-    if (n->text.empty()) return;
-    const guikit::Rect& r = n->computedRect;
+inline void RenderBackdropHudBadge(
+    guikit::ICanvas& canvas,
+    const guikit::Rect& r,
+    const guikit::UiTheme& theme,
+    keel::StringRef hudText,
+    guikit::Vec2 scrollContent
+) noexcept {
+    if (hudText.empty()) return;
     if (r.w <= 160.0f || r.h <= 60.0f) return;
 
     constexpr keel::f32 s = 1.0f;
     const keel::f32 fontSize = keel::round(11.0f * s);
-    const guikit::Vec2 textSz = canvas.MeasureText(n->text, fontSize);
+    const guikit::Vec2 textSz = canvas.MeasureText(hudText, fontSize);
     const keel::f32 padX = 9.0f * s;
     const keel::f32 padY = 4.0f * s;
     const keel::f32 pillW = textSz.x + padX * 2.0f;
     const keel::f32 pillH = keel::max(fontSize + padY * 2.0f, 20.0f * s);
-    const guikit::Vec2 scrollContent = n->GetScrollContentSize();
-    const keel::f32 extraRight = (n->type == guikit::NodeType::ScrollArea && scrollContent.y > r.h + 0.5f) ? (10.0f * s) : 0.0f;
-    const keel::f32 extraBottom = (n->type == guikit::NodeType::ScrollArea && scrollContent.x > r.w + 0.5f) ? (10.0f * s) : 0.0f;
+    const keel::f32 extraRight = (scrollContent.y > r.h + 0.5f) ? (10.0f * s) : 0.0f;
+    const keel::f32 extraBottom = (scrollContent.x > r.w + 0.5f) ? (10.0f * s) : 0.0f;
     const keel::f32 pillX = r.Right() - pillW - 10.0f * s - extraRight;
     const keel::f32 pillY = r.Bottom() - pillH - 8.0f * s - extraBottom;
 
@@ -78,25 +81,23 @@ inline void RenderBackdropHudBadge(const guikit::Node* n, guikit::ICanvas& canva
         : guikit::Color(148, 163, 184, 235);
 
     canvas.DrawRoundRect(guikit::Rect(pillX, pillY, pillW, pillH), pillH * 0.5f, pillBg, pillBorder, 1.0f);
-    canvas.DrawText(n->text, {pillX + padX, pillY + (pillH - textSz.y) * 0.5f}, fontSize, pillFg);
+    canvas.DrawText(hudText, {pillX + padX, pillY + (pillH - textSz.y) * 0.5f}, fontSize, pillFg);
 }
-
-struct ResizeGripPayload {
-    bool highlighted{false};
-};
 
 struct PreviewHeaderHeightState {
     keel::f32 heightLogical{0.0f};
 };
 
-inline void RenderWindowResizeGrip(const guikit::Node* n, guikit::ICanvas& canvas, const guikit::UiTheme& theme) noexcept {
-    const guikit::Rect& r = n->computedRect;
+inline void RenderWindowResizeGrip(
+    guikit::ICanvas& canvas,
+    const guikit::Rect& r,
+    const guikit::UiTheme& theme,
+    bool highlighted
+) noexcept {
     if (r.w <= 20.0f || r.h <= 20.0f) return;
 
     // Subtle diagonal resize grip lines in the bottom-right corner of the window frame
     constexpr keel::f32 s = 1.0f;
-    const auto* payload = n->As<ResizeGripPayload>();
-    const bool highlighted = payload && payload->highlighted;
     const guikit::Color gripCol = highlighted
         ? theme.GetVariant(guikit::UiVariant::Primary).bg
         : theme.palette.textSecondary.WithAlphaF(0.55f);
@@ -109,8 +110,7 @@ inline void RenderWindowResizeGrip(const guikit::Node* n, guikit::ICanvas& canva
 }
 
 template <bool IsPhone>
-inline void RenderDeviceChassisButtons(const guikit::Node* n, guikit::ICanvas& canvas, const guikit::UiTheme& /*theme*/) noexcept {
-    const guikit::Rect& r = n->computedRect;
+inline void RenderDeviceChassisButtons(guikit::ICanvas& canvas, const guikit::Rect& r, const guikit::UiTheme& /*theme*/) noexcept {
     if (r.w <= 40.0f || r.h <= 40.0f) return;
 
     constexpr keel::f32 s = 1.0f;
@@ -153,8 +153,7 @@ inline void RenderDeviceChassisButtons(const guikit::Node* n, guikit::ICanvas& c
     }
 }
 
-inline void RenderPhoneDynamicIsland(const guikit::Node* n, guikit::ICanvas& canvas, const guikit::UiTheme& /*theme*/) noexcept {
-    const guikit::Rect& r = n->computedRect;
+inline void RenderPhoneDynamicIsland(guikit::ICanvas& canvas, const guikit::Rect& r, const guikit::UiTheme& /*theme*/) noexcept {
     if (r.w <= 40.0f || r.h <= 40.0f) return;
 
     constexpr keel::f32 s = 1.0f;
@@ -213,8 +212,7 @@ inline void RenderPhoneDynamicIsland(const guikit::Node* n, guikit::ICanvas& can
 }
 
 template <bool IsPhone>
-inline void RenderDeviceStatusSafeArea(const guikit::Node* n, guikit::ICanvas& canvas, const guikit::UiTheme& theme) noexcept {
-    const guikit::Rect& r = n->computedRect;
+inline void RenderDeviceStatusSafeArea(guikit::ICanvas& canvas, const guikit::Rect& r, const guikit::UiTheme& theme) noexcept {
     if (r.w <= 40.0f || r.h <= 6.0f) return;
 
     constexpr keel::f32 s = 1.0f;
@@ -246,8 +244,7 @@ inline void RenderDeviceStatusSafeArea(const guikit::Node* n, guikit::ICanvas& c
     }
 }
 
-inline void RenderDeviceHomeIndicatorSafeArea(const guikit::Node* n, guikit::ICanvas& canvas, const guikit::UiTheme& theme) noexcept {
-    const guikit::Rect& r = n->computedRect;
+inline void RenderDeviceHomeIndicatorSafeArea(guikit::ICanvas& canvas, const guikit::Rect& r, const guikit::UiTheme& theme) noexcept {
     if (r.w <= 20.0f || r.h <= 4.0f) return;
 
     constexpr keel::f32 s = 1.0f;
@@ -287,22 +284,20 @@ inline void RenderPreviewViewport(
     const bool useCenteredScrollCanvas = isDeviceMode || (isResizableWindow && demoCtx.previewWindowCustomSize);
     const keel::f32 clientPad = isShellScreen ? 0.0f : (isFullStage ? 8.0f : 24.0f);
 
+    const guikit::Color backdropBgCol = (demoCtx.shellTheme.mode == guikit::ThemeMode::Light)
+        ? guikit::Color(222, 229, 238, 255)
+        : guikit::Color(8, 12, 20, 255);
+
     // 1. Recessed Studio Artboard Backdrop (2D ScrollArea in Device / Custom-Sized Window mode, Stretch Box otherwise)
     if (auto backdropBox = guikit::ScrollArea(ui, {
         .orientation = guikit::Orientation::Both,
         .scrollbar = useCenteredScrollCanvas ? guikit::VisibilityPolicy::Auto : guikit::VisibilityPolicy::Never,
         .align = useCenteredScrollCanvas ? guikit::Alignment::Center : guikit::Alignment::Stretch,
         .justify = useCenteredScrollCanvas ? guikit::Justify::Center : guikit::Justify::Start,
-        .padding = guikit::Padding::All(18.0f)
+        .padding = guikit::Padding::All(18.0f),
+        .background = {backdropBgCol}
     })) {
-        guikit::Node* backdropNode = backdropBox.GetNode();
-        backdropNode->backgroundColor = (demoCtx.shellTheme.mode == guikit::ThemeMode::Light)
-            ? guikit::Color(222, 229, 238, 255)
-            : guikit::Color(8, 12, 20, 255);
-        backdropNode->renderFn = &detail::RenderDotGridBackdrop;
-        backdropNode->postRenderFn = &detail::RenderBackdropHudBadge;
-
-        const guikit::Rect backdropBounds = ui.GetPrevFrameBounds(backdropNode->id);
+        const guikit::Rect backdropBounds = backdropBox.GetBounds();
         // Sizes here are in the studio chrome's dp. The user's shell zoom is part of the frame factor (the root
         // zoom); the preview below is a container scaled relative to the *display* scale and does not follow it.
         const keel::f32 rootZoom = ui.GetRootZoom();
@@ -380,11 +375,12 @@ inline void RenderPreviewViewport(
         const keel::f32 relScale = ui.ScaleForZoom(effectiveZoom); // one preview dp, in chrome dp: the preview's `.scale`
 
         const keel::i32 zoomPct = keel::round_i32(effectiveZoom * 100.0f);
+        keel::StringRef hudText{};
         if (useCenteredScrollCanvas) {
             const keel::StringRef modeTag = (zoomMode == PreviewZoomMode::Real1To1)
                 ? "1:1 Physical"
                 : (zoomMode == PreviewZoomMode::Fit ? "Fit" : "Zoom");
-            backdropNode->text = ui.AllocString(ui.Format(
+            hudText = ui.AllocString(ui.Format(
                 "{}x{} dp  |  {:.1f}x{:.1f} mm  |  {} ({}%)",
                 keel::round_i32(targetW),
                 keel::round_i32(targetH),
@@ -393,11 +389,9 @@ inline void RenderPreviewViewport(
                 modeTag,
                 zoomPct
             ));
-        } else {
-            backdropNode->text = {};
         }
 
-        backdropNode->visualHash = guikit::detail::HashArgs(
+        const keel::u64 backdropHash = guikit::detail::HashArgs(
             keel::as<keel::u8>(demoCtx.shellTheme.mode),
             keel::as<keel::u8>(formFactor),
             demoCtx.previewZoomModeIdx,
@@ -406,6 +400,13 @@ inline void RenderPreviewViewport(
             keel::as<keel::i32>(demoCtx.previewWindowW),
             keel::as<keel::i32>(demoCtx.previewWindowH)
         );
+        const guikit::Vec2 scrollContent = backdropBox.GetScrollContentSize();
+        guikit::CanvasUnderlay(ui, [](guikit::ICanvas& c, guikit::Rect r, const guikit::UiTheme& th) {
+            detail::RenderDotGridBackdrop(c, r, th);
+        }, backdropHash);
+        guikit::CanvasOverlay(ui, [hudText, scrollContent](guikit::ICanvas& c, guikit::Rect r, const guikit::UiTheme& th) {
+            detail::RenderBackdropHudBadge(c, r, th, hudText, scrollContent);
+        }, backdropHash);
 
         auto invokeStageInsideClient = [&]() {
             if (isFullStage) {
@@ -454,7 +455,7 @@ inline void RenderPreviewViewport(
                         ? guikit::AxisSize::Fixed(demoCtx.previewWindowH * relScale)
                         : guikit::AxisSize::Stretch()
                 })) {
-                    const guikit::Id winId = windowSlot.GetNode()->id;
+                    const guikit::Id winId = windowSlot.GetId();
                     const guikit::Id winResizeId(guikit::detail::HashArgs(winId.value, keel::u64(0x57494E5F52535Aull)));
                     auto& headerHState = ui.GetOrCreateState<detail::PreviewHeaderHeightState>(winId);
                     const keel::f32 titleHLogical = (headerHState.heightLogical > 0.5f)
@@ -605,10 +606,10 @@ inline void RenderPreviewViewport(
                             .surface = guikit::SurfaceRole::Raised,
                             .clipChildren = true
                         })) {
-                            guikit::Node* winNode = windowFrame.GetNode();
-                            winNode->postRenderFn = &detail::RenderWindowResizeGrip;
-                            auto* grip = ui.AllocPayload<detail::ResizeGripPayload>(winNode);
-                            grip->highlighted = (demoCtx.previewWindowHoverEdge != 0) || (demoCtx.previewWindowResizeEdge != 0);
+                            const bool gripHighlighted = (demoCtx.previewWindowHoverEdge != 0) || (demoCtx.previewWindowResizeEdge != 0);
+                            guikit::CanvasOverlay(ui, [gripHighlighted](guikit::ICanvas& c, guikit::Rect r, const guikit::UiTheme& th) {
+                                detail::RenderWindowResizeGrip(c, r, th, gripHighlighted);
+                            }, gripHighlighted ? 1u : 0u);
 
                             const keel::i32 clientW = demoCtx.previewWindowCustomSize
                                 ? keel::max(0, keel::round_i32(demoCtx.previewWindowW - frameInset * 2.0f))
@@ -627,7 +628,7 @@ inline void RenderPreviewViewport(
                             })) {
                                 const keel::f32 measuredH = (hb.response.rect.h > 0.5f)
                                     ? hb.response.rect.h
-                                    : (hb.GetNode() ? hb.GetNode()->fixedHeight : 0.0f);
+                                    : keel::max(24.0f, 34.0f + hdrMetrics.defaultHeightDelta);
                                 if (measuredH > 0.5f) {
                                     headerHState.heightLogical = measuredH;
                                 }
@@ -666,9 +667,13 @@ inline void RenderPreviewViewport(
                             .color = {guikit::Color(100, 116, 139, 255)}
                         }
                     })) {
-                        chassisBox.GetNode()->postRenderFn = isPhone
-                            ? &detail::RenderDeviceChassisButtons<true>
-                            : &detail::RenderDeviceChassisButtons<false>;
+                        guikit::CanvasOverlay(ui, [isPhone](guikit::ICanvas& c, guikit::Rect r, const guikit::UiTheme& th) {
+                            if (isPhone) {
+                                detail::RenderDeviceChassisButtons<true>(c, r, th);
+                            } else {
+                                detail::RenderDeviceChassisButtons<false>(c, r, th);
+                            }
+                        }, isPhone ? 1u : 0u);
 
                         if (auto screenBox = guikit::Box(ui, {
                             .gap = 0.0f,
@@ -684,18 +689,23 @@ inline void RenderPreviewViewport(
                             .clipChildren = true
                         })) {
                             if (isPhone) {
-                                screenBox.GetNode()->postRenderFn = &detail::RenderPhoneDynamicIsland;
+                                guikit::CanvasOverlay(ui, [](guikit::ICanvas& c, guikit::Rect r, const guikit::UiTheme& th) {
+                                    detail::RenderPhoneDynamicIsland(c, r, th);
+                                });
                             }
 
-                            // 1. Top Safe Area (9:41 Clock + Signal/Battery)
-                            if (auto safeTop = guikit::Box(ui, {
+                            // 1. Top Safe Area (9:41 Clock + Signal/Battery) via public CanvasWidget
+                            guikit::CanvasWidget(ui, {
                                 .width = guikit::SizeMode::Stretch,
-                                .height = (isPhone && !isLandscape) ? 36.0f : 24.0f
-                            })) {
-                                safeTop.GetNode()->postRenderFn = isPhone
-                                    ? &detail::RenderDeviceStatusSafeArea<true>
-                                    : &detail::RenderDeviceStatusSafeArea<false>;
-                            }
+                                .height = (isPhone && !isLandscape) ? 36.0f : 24.0f,
+                                .contentHash = isPhone ? 1u : 0u
+                            }, [isPhone](guikit::ICanvas& c, guikit::Rect r, const guikit::Response&, const guikit::UiTheme& th) {
+                                if (isPhone) {
+                                    detail::RenderDeviceStatusSafeArea<true>(c, r, th);
+                                } else {
+                                    detail::RenderDeviceStatusSafeArea<false>(c, r, th);
+                                }
+                            });
 
                             // 2. Isolated Application Client Area (includes left safe-area clearance in Phone Landscape)
                             const guikit::Padding clientSafePad = (isPhone && isLandscape)
@@ -712,13 +722,13 @@ inline void RenderPreviewViewport(
                                 }
                             }
 
-                            // 3. Bottom Safe Area (Home Indicator Bar)
-                            if (auto safeBottom = guikit::Box(ui, {
+                            // 3. Bottom Safe Area (Home Indicator Bar) via public CanvasWidget
+                            guikit::CanvasWidget(ui, {
                                 .width = guikit::SizeMode::Stretch,
                                 .height = 16.0f
-                            })) {
-                                safeBottom.GetNode()->postRenderFn = &detail::RenderDeviceHomeIndicatorSafeArea;
-                            }
+                            }, [](guikit::ICanvas& c, guikit::Rect r, const guikit::Response&, const guikit::UiTheme& th) {
+                                detail::RenderDeviceHomeIndicatorSafeArea(c, r, th);
+                            });
                         }
                     }
                 }

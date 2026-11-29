@@ -32,9 +32,7 @@ void RenderProgressBarInspector(guikit::Context& ui, DemoContext&) {
         .label = "Indeterminate",
         .description = "Animated shuttle bar for unknown duration"
     })) {
-        if (guikit::Switch(ui, s_state.indeterminate).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_state.indeterminate);
     }
 
     if (auto el = guikit::Element(ui, {
@@ -42,13 +40,12 @@ void RenderProgressBarInspector(guikit::Context& ui, DemoContext&) {
         .disabled = s_state.indeterminate
     })) {
         if (guikit::Slider(ui, s_state.val, 0.0f, 100.0f, {
-            .valueFormat = "%.1f %%",
+            .valueFormat = "{:.1f} %",
             .disabled = s_state.indeterminate
         }).changed) {
             if (s_state.val > s_state.peakVal) {
                 s_state.peakVal = s_state.val;
             }
-            ui.InvalidateAll();
         }
     }
 
@@ -59,7 +56,6 @@ void RenderProgressBarInspector(guikit::Context& ui, DemoContext&) {
             s_state.orientation = (orientIdx == 1)
                 ? guikit::Orientation::Vertical
                 : guikit::Orientation::Horizontal;
-            ui.InvalidateAll();
         }
     }
 
@@ -68,9 +64,7 @@ void RenderProgressBarInspector(guikit::Context& ui, DemoContext&) {
             .label = "Compact Vertical Height (Fit)",
             .description = "Pass .height = SizeMode::Fit instead of stretching"
         })) {
-            if (guikit::Switch(ui, s_state.compactVertical).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Switch(ui, s_state.compactVertical);
         }
     }
 
@@ -78,54 +72,40 @@ void RenderProgressBarInspector(guikit::Context& ui, DemoContext&) {
         .label = "Segmented LED / VU Meter",
         .description = "Discrete LED cells vs smooth continuous bar"
     })) {
-        if (guikit::Switch(ui, s_state.segmented).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_state.segmented);
     }
     if (s_state.segmented) {
         if (auto el = guikit::Element(ui, {.label = "LED Segment Count"})) {
-            if (guikit::Slider(ui, s_state.segments, 8u, 36u, {
-                .valueFormat = "%u segs"
-            }).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Slider(ui, s_state.segments, 8u, 36u, {
+                .valueFormat = "{} segs"
+            });
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Bar Thickness"})) {
-        if (guikit::Slider(ui, s_state.barHeight, 4.0f, 20.0f, {
-            .valueFormat = "%.0f dp",
+        guikit::Slider(ui, s_state.barHeight, 4.0f, 20.0f, {
+            .valueFormat = "{:.0f} dp",
             .step = 1.0f
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
 
     if (auto el = guikit::Element(ui, {.label = "3-Zone Colors (Green/Warn/Danger)"})) {
-        if (guikit::Switch(ui, s_state.multiZone).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_state.multiZone);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Peak-Hold Marker", .disabled = s_state.indeterminate})) {
-        if (guikit::Switch(ui, s_state.showPeak, {.disabled = s_state.indeterminate}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_state.showPeak, {.disabled = s_state.indeterminate});
     }
     if (s_state.showPeak && !s_state.indeterminate) {
         if (auto el = guikit::Element(ui, {.label = "Peak-Hold Level"})) {
-            if (guikit::Slider(ui, s_state.peakVal, 0.0f, 100.0f, {
-                .valueFormat = "%.1f %%"
-            }).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Slider(ui, s_state.peakVal, 0.0f, 100.0f, {
+                .valueFormat = "{:.1f} %"
+            });
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Show Value Tag", .disabled = s_state.indeterminate})) {
-        if (guikit::Switch(ui, s_state.showValue, {.disabled = s_state.indeterminate}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_state.showValue, {.disabled = s_state.indeterminate});
     }
     static constexpr keel::StaticArray<keel::StringRef, 5> valPlaceNames = {
         "Leading", "Trailing", "Top", "Bottom", "Thumb"
@@ -137,25 +117,20 @@ void RenderProgressBarInspector(guikit::Context& ui, DemoContext&) {
             .disabled = disablePlacement
         }).changed) {
             s_state.valuePlacement = keel::from_underlying<guikit::Placement>(valPlaceIdx);
-            ui.InvalidateAll();
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Text Left (Min)"})) {
-        if (guikit::InputField(ui, s_state.textLeft, {
+        guikit::InputField(ui, s_state.textLeft, {
             .placeholder = "e.g. 0% / Min",
             .clearable = true
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
     if (auto el = guikit::Element(ui, {.label = "Text Right (Max)"})) {
-        if (guikit::InputField(ui, s_state.textRight, {
+        guikit::InputField(ui, s_state.textRight, {
             .placeholder = "e.g. 100% / Max",
             .clearable = true
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
 }
 
@@ -170,7 +145,7 @@ void RenderProgressBarStage(guikit::Context& ui, DemoContext& ctx) {
     opts.orientation = s_state.orientation;
     opts.textLeft = s_state.textLeft;
     opts.textRight = s_state.textRight;
-    opts.valueFormat = "%.1f %%";
+    opts.valueFormat = "{:.1f} %";
     opts.peakHoldValue = (s_state.showPeak && !s_state.indeterminate)
         ? keel::Optional<keel::f64>(s_state.peakVal)
         : keel::kNullOpt;
@@ -204,7 +179,7 @@ keel::String GenerateProgressBarCode(const DemoContext& ctx) {
         "    .orientation = guikit::Orientation::{},\n"
         "    .textLeft = \"{}\",\n"
         "    .textRight = \"{}\",\n"
-        "    .valueFormat = \"%.1f %%\",\n"
+        "    .valueFormat = \"{{:.1f}} %\",\n"
         "    .peakHoldValue = {},\n"
         "    .segments = {},\n"
         "    .trackHeight = {:.1f}f,\n"

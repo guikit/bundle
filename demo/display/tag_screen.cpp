@@ -48,9 +48,7 @@ keel::StringRef TagStyleName(guikit::TagStyle st) noexcept {
 
 void RenderTagInspector(guikit::Context& ui, DemoContext&) {
     if (auto el = guikit::Element(ui, {.label = "Tag Label"})) {
-        if (guikit::InputField(ui, s_state.label, {.placeholder = "Tag text...", .clearable = true}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::InputField(ui, s_state.label, {.placeholder = "Tag text...", .clearable = true});
     }
 
     keel::usize varIdx = 0;
@@ -63,7 +61,6 @@ void RenderTagInspector(guikit::Context& ui, DemoContext&) {
     if (auto el = guikit::Element(ui, {.label = "Semantic Variant"})) {
         if (guikit::Select(ui, varIdx, kVariantLabels).changed) {
             s_state.variant = kVariants[varIdx];
-            ui.InvalidateAll();
         }
     }
 
@@ -71,21 +68,20 @@ void RenderTagInspector(guikit::Context& ui, DemoContext&) {
     if (auto el = guikit::Element(ui, {.label = "Tag Style"})) {
         if (guikit::Segmented(ui, styleIdx, kStyleLabels).changed) {
             s_state.style = keel::from_underlying<guikit::TagStyle>(styleIdx);
-            ui.InvalidateAll();
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Pill Capsule"})) {
-        if (guikit::Switch(ui, s_state.pill).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.pill);
     }
     if (auto el = guikit::Element(ui, {.label = "Leading Icon"})) {
-        if (guikit::Switch(ui, s_state.showIcon).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showIcon);
     }
     if (auto el = guikit::Element(ui, {.label = "Clickable"})) {
-        if (guikit::Switch(ui, s_state.clickable).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.clickable);
     }
     if (auto el = guikit::Element(ui, {.label = "Closable ('x')"})) {
-        if (guikit::Switch(ui, s_state.closable).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.closable);
     }
 }
 

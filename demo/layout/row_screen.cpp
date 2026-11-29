@@ -55,9 +55,7 @@ void RenderRowInspector(guikit::Context& ui, DemoContext& ctx) {
         .label = "Align (Vertical)",
         .layout = guikit::ElementLayout::Stacked
     })) {
-        if (guikit::Segmented(ui, s_row.alignIdx, kRowAlignNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_row.alignIdx, kRowAlignNames);
     }
 
     if (auto el = guikit::Element(ui, {
@@ -65,48 +63,36 @@ void RenderRowInspector(guikit::Context& ui, DemoContext& ctx) {
         .layout = guikit::ElementLayout::Stacked,
         .disabled = isSpacerDemo || s_row.equalWidths
     })) {
-        if (guikit::Segmented(ui, s_row.justifyIdx, kRowJustifyLabels, {
+        guikit::Segmented(ui, s_row.justifyIdx, kRowJustifyLabels, {
             .disabled = isSpacerDemo || s_row.equalWidths
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
 
     if (auto el = guikit::Element(ui, {.label = "Gap"})) {
-        if (guikit::Slider(ui, s_row.gap, 0.0f, 32.0f, {.valueFormat = "%.0f px", .step = 2.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_row.gap, 0.0f, 32.0f, {.valueFormat = "{:.0f} px", .step = 2.0f});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Padding"})) {
-        if (guikit::Slider(ui, s_row.padding, 0.0f, 36.0f, {.valueFormat = "%.0f px", .step = 2.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_row.padding, 0.0f, 36.0f, {.valueFormat = "{:.0f} px", .step = 2.0f});
     }
 
     if (!isSpacerDemo) {
         if (auto el = guikit::Element(ui, {.label = "Item Count"})) {
-            if (guikit::Slider(ui, s_row.itemCount, 2u, 6u, {.valueFormat = "%u items", .step = 1.0}).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Slider(ui, s_row.itemCount, 2u, 6u, {.valueFormat = "{} items", .step = 1.0});
         }
 
         if (auto el = guikit::Element(ui, {
             .label = "Equal Widths",
             .description = "Distribute equal horizontal space across all Row items"
         })) {
-            if (guikit::Switch(ui, s_row.equalWidths).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Switch(ui, s_row.equalWidths);
         }
 
         if (auto el = guikit::Element(ui, {
             .label = "Vary Item Sizes",
             .description = "Use heterogeneous dimensions so Align & Justify are clearly visible"
         })) {
-            if (guikit::Switch(ui, s_row.varySizes).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Switch(ui, s_row.varySizes);
         }
     }
 }

@@ -47,13 +47,11 @@ constexpr keel::StringRef StatusStyleName(guikit::StatusBarStyle s) noexcept {
 
 void RenderSidebarInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto el = guikit::Element(ui, {.label = "Sidebar Mode", .layout = guikit::ElementLayout::Stacked})) {
-        if (guikit::Segmented(ui, s_state.mode, {"Expanded", "Compact", "Collapsed"}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_state.mode, {"Expanded", "Compact", "Collapsed"});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Menu Size"})) {
-        if (guikit::StepSlider(ui, ctx.controlsSize, {.showTicks = true, .showLabels = true, .includeNone = true}).changed) ui.InvalidateAll();
+        guikit::StepSlider(ui, ctx.controlsSize, {.showTicks = true, .showLabels = true, .includeNone = true});
     }
     ctx.RenderVariantPicker(ui);
 
@@ -62,7 +60,6 @@ void RenderSidebarInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto el = guikit::Element(ui, {.label = "Menu Style"})) {
         if (guikit::Segmented(ui, sbStyleIdx, sbMenuStyleNames).changed) {
             s_state.menuStyle = (sbStyleIdx == 1) ? guikit::SidebarMenuStyle::Indicator : guikit::SidebarMenuStyle::Pill;
-            ui.InvalidateAll();
         }
     }
 
@@ -71,7 +68,6 @@ void RenderSidebarInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto el = guikit::Element(ui, {.label = "Dock Side"})) {
         if (guikit::Segmented(ui, sbSideIdx, sbSideNames).changed) {
             s_state.side = (sbSideIdx == 1) ? guikit::SidebarSide::Right : guikit::SidebarSide::Left;
-            ui.InvalidateAll();
         }
     }
 
@@ -79,34 +75,32 @@ void RenderSidebarInspector(guikit::Context& ui, DemoContext& ctx) {
         .label = "Mouse Resizable (Sash)",
         .description = "Drag inner border to resize or snap"
     })) {
-        if (guikit::Switch(ui, s_state.resizable).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.resizable);
     }
     if (auto el = guikit::Element(ui, {
         .label = "Allow Compact (Icons)",
         .description = "Snap/toggle to icons-only rail"
     })) {
-        if (guikit::Switch(ui, s_state.allowCompact).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.allowCompact);
     }
     if (auto el = guikit::Element(ui, {
         .label = "Allow Collapse (0px)",
         .description = "Snap/toggle to completely minimized"
     })) {
-        if (guikit::Switch(ui, s_state.allowCollapse).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.allowCollapse);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Section Headers"})) {
-        if (guikit::Switch(ui, s_state.showSections).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showSections);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Badges"})) {
-        if (guikit::Switch(ui, s_state.showBadges).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showBadges);
     }
     const bool notExpanded = (s_state.mode != guikit::SidebarMode::Expanded);
     if (auto el = guikit::Element(ui, {.label = "Auto-Fit Width", .disabled = notExpanded})) {
-        if (guikit::Switch(ui, s_state.autoWidth, {.disabled = notExpanded}).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.autoWidth, {.disabled = notExpanded});
     }
     if (auto el = guikit::Element(ui, {.label = "Default Width", .disabled = notExpanded || s_state.autoWidth})) {
-        if (guikit::Slider(ui, s_state.sidebarWidth, 140.0f, 320.0f, {.valueFormat = "%.0f px", .disabled = notExpanded || s_state.autoWidth}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_state.sidebarWidth, 140.0f, 320.0f, {.valueFormat = "{:.0f} px", .disabled = notExpanded || s_state.autoWidth});
     }
 
     guikit::Heading(ui, {.label = "SHELL COMPANIONS", .level = guikit::HeadingLevel::H6, .separator = guikit::HeadingSeparator::Bottom});
@@ -115,7 +109,7 @@ void RenderSidebarInspector(guikit::Context& ui, DemoContext& ctx) {
         .label = "ActivityBar Rail",
         .description = "Primary icon rail docked flush to Sidebar"
     })) {
-        if (guikit::Switch(ui, s_state.showActivityBar).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showActivityBar);
     }
 
     if (s_state.showActivityBar) {
@@ -124,7 +118,6 @@ void RenderSidebarInspector(guikit::Context& ui, DemoContext& ctx) {
         if (auto el = guikit::Element(ui, {.label = "ActivityBar Style"})) {
             if (guikit::Segmented(ui, abStyleIdx, abStyleNames).changed) {
                 s_state.activityStyle = (abStyleIdx == 1) ? guikit::ActivityBarStyle::Pill : guikit::ActivityBarStyle::Indicator;
-                ui.InvalidateAll();
             }
         }
     }
@@ -133,21 +126,19 @@ void RenderSidebarInspector(guikit::Context& ui, DemoContext& ctx) {
         .label = "BottomPanel Dock",
         .description = "Resizable bottom panel below workspace"
     })) {
-        if (guikit::Switch(ui, s_state.showBottomPanel).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showBottomPanel);
     }
 
     if (auto el = guikit::Element(ui, {
         .label = "StatusBar Strip",
         .description = "Compact status strip at window bottom"
     })) {
-        if (guikit::Switch(ui, s_state.showStatusBar).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.showStatusBar);
     }
 
     if (s_state.showStatusBar) {
         if (auto el = guikit::Element(ui, {.label = "StatusBar Style", .layout = guikit::ElementLayout::Stacked})) {
-            if (guikit::Segmented(ui, s_state.statusBarStyle, {"Surface", "Header", "Accent"}).changed) {
-                ui.InvalidateAll();
-            }
+            guikit::Segmented(ui, s_state.statusBarStyle, {"Surface", "Header", "Accent"});
         }
     }
 }
@@ -169,14 +160,14 @@ void RenderSidebarStage(guikit::Context& ui, DemoContext& ctx) {
                         .color = ctx.ResolveControlColor(),
                         .size = ctx.controlsSize
                     })) {
-                        if (bar.Item(s_state.activityIdx, 0, {
+                        if (bar.Option(s_state.activityIdx, 0, {
                             .icon = guikit::Icon::Folder(),
                             .label = "Explorer",
                             .tooltip = "Explorer (Click active icon to toggle Sidebar)"
                         }).changed) {
                             s_state.menuIdx = 0;
                         }
-                        if (bar.Item(s_state.activityIdx, 1, {
+                        if (bar.Option(s_state.activityIdx, 1, {
                             .icon = guikit::Icon::Search(),
                             .label = "Analytics",
                             .tooltip = "Search & Real-Time Analytics",
@@ -184,7 +175,7 @@ void RenderSidebarStage(guikit::Context& ui, DemoContext& ctx) {
                         }).changed) {
                             s_state.menuIdx = 1;
                         }
-                        if (bar.Item(s_state.activityIdx, 2, {
+                        if (bar.Option(s_state.activityIdx, 2, {
                             .icon = guikit::Icon::Play(),
                             .label = "Deployments",
                             .tooltip = "Deployments & CI/CD Pipelines",
@@ -219,15 +210,12 @@ void RenderSidebarStage(guikit::Context& ui, DemoContext& ctx) {
                             if (s_state.mode == guikit::SidebarMode::Collapsed) {
                                 s_state.mode = guikit::SidebarMode::Expanded;
                             }
-                            ui.InvalidateAll();
                         } else if (gearMenu.clickedIndex == 2) {
                             s_state.mode = (s_state.mode == guikit::SidebarMode::Collapsed)
                                 ? guikit::SidebarMode::Expanded
                                 : guikit::SidebarMode::Collapsed;
-                            ui.InvalidateAll();
                         } else if (gearMenu.clickedIndex == 3) {
                             s_state.showBottomPanel = !s_state.showBottomPanel;
-                            ui.InvalidateAll();
                         }
                     }
                 }
@@ -255,24 +243,24 @@ void RenderSidebarStage(guikit::Context& ui, DemoContext& ctx) {
                                 ? actHeaders[keel::as<keel::usize>(keel::clamp(s_state.activityIdx, 0, 2))]
                                 : keel::StringRef("WORKSPACE"));
                         }
-                        menu.Item(s_state.menuIdx, 0, {
+                        menu.Option(s_state.menuIdx, 0, {
                             .text = "Overview",
                             .icon = guikit::Icon::Folder(),
                             .badge = s_state.showBadges ? "3" : ""
                         });
-                        menu.Item(s_state.menuIdx, 1, {
+                        menu.Option(s_state.menuIdx, 1, {
                             .text = "Analytics",
                             .icon = guikit::Icon::Search(),
                             .badge = s_state.showBadges ? "New" : ""
                         });
-                        menu.Item(s_state.menuIdx, 2, {
+                        menu.Option(s_state.menuIdx, 2, {
                             .text = "Deployments",
                             .icon = guikit::Icon::Play()
                         });
                         if (s_state.showSections) {
                             menu.Section("SYSTEM");
                         }
-                        menu.Item(s_state.menuIdx, 3, {
+                        menu.Option(s_state.menuIdx, 3, {
                             .text = "Settings",
                             .icon = guikit::Icon::Settings()
                         });
@@ -281,7 +269,6 @@ void RenderSidebarStage(guikit::Context& ui, DemoContext& ctx) {
                         if (s_state.menuIdx <= 2) {
                             s_state.activityIdx = s_state.menuIdx;
                         }
-                        ui.InvalidateAll();
                     }
                 }
 
@@ -314,13 +301,13 @@ void RenderSidebarStage(guikit::Context& ui, DemoContext& ctx) {
                         .style = guikit::ToolbarStyle::Header,
                         .size = guikit::UiSize::Sm
                     })) {
-                        bpTb.Item(s_state.bottomTabIdx, 0, {.text = "Output", .icon = guikit::Icon::Play()});
-                        bpTb.Item(s_state.bottomTabIdx, 1, {
+                        bpTb.Option(s_state.bottomTabIdx, 0, {.text = "Output", .icon = guikit::Icon::Play()});
+                        bpTb.Option(s_state.bottomTabIdx, 1, {
                             .text = "Problems",
                             .icon = guikit::Icon::Warning(),
                             .badge = s_state.showBadges ? "2" : ""
                         });
-                        bpTb.Item(s_state.bottomTabIdx, 2, {.text = "Preview", .icon = guikit::Icon::Eye()});
+                        bpTb.Option(s_state.bottomTabIdx, 2, {.text = "Preview", .icon = guikit::Icon::Eye()});
                         bpTb.Spacer();
                         guikit::Text(ui, ui.Format("H: {:.0f}px", bp.Height()), {
                             .role = guikit::TextRole::LabelSmall,
@@ -333,7 +320,6 @@ void RenderSidebarStage(guikit::Context& ui, DemoContext& ctx) {
                             .square = true
                         }).clicked) {
                             s_state.showBottomPanel = false;
-                            ui.InvalidateAll();
                         }
                     }
 
@@ -362,14 +348,14 @@ void RenderSidebarStage(guikit::Context& ui, DemoContext& ctx) {
                     .style = s_state.statusBarStyle,
                     .size = ctx.controlsSize
                 })) {
-                    sb.Item({
+                    sb.Segment({
                         .text = "Workbench Ready",
                         .dotColor = ctx.previewTheme.GetVariant(guikit::UiVariant::Success).bg,
                         .color = guikit::StateColor::Success(),
                         .badge = s_state.showBadges ? "GPU" : ""
                     });
                     sb.Separator();
-                    sb.Item({
+                    sb.Segment({
                         .text = ui.Format("Sidebar: {}", ModeEnumName(s_state.mode)),
                         .icon = guikit::Icon::Folder()
                     });
@@ -381,7 +367,6 @@ void RenderSidebarStage(guikit::Context& ui, DemoContext& ctx) {
                         .active = s_state.showBottomPanel
                     }).clicked) {
                         s_state.showBottomPanel = !s_state.showBottomPanel;
-                        ui.InvalidateAll();
                     }
                 }
             }
@@ -408,8 +393,8 @@ keel::String GenerateSidebarCode(const DemoContext& ctx) {
             "    .style = guikit::ActivityBarStyle::{},\n"
             "    .color = guikit::StateColor::{}(){}\n"
             "}})) {{\n"
-            "    bar.Item(activeTool, 0, {{.icon = guikit::Icon::Folder(), .tooltip = \"Explorer\"}});\n"
-            "    bar.Item(activeTool, 1, {{.icon = guikit::Icon::Search(), .tooltip = \"Analytics\"{}}});\n"
+            "    bar.Option(activeTool, 0, {{.icon = guikit::Icon::Folder(), .tooltip = \"Explorer\"}});\n"
+            "    bar.Option(activeTool, 1, {{.icon = guikit::Icon::Search(), .tooltip = \"Analytics\"{}}});\n"
             "    bar.Spacer();\n"
             "    bar.Separator();\n"
             "    auto gear = bar.Action({{.icon = guikit::Icon::Settings(), .tooltip = \"Settings\"}});\n"
@@ -441,8 +426,8 @@ keel::String GenerateSidebarCode(const DemoContext& ctx) {
         "        .variant = guikit::UiVariant::{}{}\n"
         "    }})) {{\n"
         "{}"
-        "        menu.Item(selected, 0, {{.text = \"Overview\", .icon = guikit::Icon::Folder(){}}});\n"
-        "        menu.Item(selected, 1, {{.text = \"Analytics\", .icon = guikit::Icon::Search(){}}});\n"
+        "        menu.Option(selected, 0, {{.text = \"Overview\", .icon = guikit::Icon::Folder(){}}});\n"
+        "        menu.Option(selected, 1, {{.text = \"Analytics\", .icon = guikit::Icon::Search(){}}});\n"
         "    }}\n"
         "}}",
         sideStr,
@@ -467,7 +452,7 @@ keel::String GenerateSidebarCode(const DemoContext& ctx) {
             "    .allowCollapse = {}\n"
             "}})) {{\n"
             "    if (auto tb = guikit::Toolbar(ui, {{.style = guikit::ToolbarStyle::Header}})) {{\n"
-            "        tb.Item(activeTab, 0, {{.text = \"Output\", .icon = guikit::Icon::Play()}});\n"
+            "        tb.Option(activeTab, 0, {{.text = \"Output\", .icon = guikit::Icon::Play()}});\n"
             "        tb.Spacer();\n"
             "        if (tb.Action({{.icon = guikit::Icon::Close(), .square = true}}).clicked) showBottomPanel = false;\n"
             "    }}\n"
@@ -482,7 +467,7 @@ keel::String GenerateSidebarCode(const DemoContext& ctx) {
         keel::format_into(
             out,
             "\n\nif (auto sb = guikit::StatusBar(ui, {{.style = guikit::StatusBarStyle::{}}})) {{\n"
-            "    sb.Item({{.text = \"Ready\", .dotColor = theme.GetVariant(guikit::UiVariant::Success).bg}});\n"
+            "    sb.Segment({{.text = \"Ready\", .dotColor = theme.GetVariant(guikit::UiVariant::Success).bg}});\n"
             "    sb.Spacer();\n"
             "    if (sb.Action({{.text = \"Bottom Panel\", .active = showBottomPanel}}).clicked) {{\n"
             "        showBottomPanel = !showBottomPanel;\n"

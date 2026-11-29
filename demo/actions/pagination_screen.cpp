@@ -21,15 +21,11 @@ PaginationDemoState s_pg;
 
 void RenderPaginationInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto el = guikit::Element(ui, {.label = "Control Size"})) {
-        if (guikit::StepSlider(ui, ctx.controlsSize, {.showTicks = true, .showLabels = true, .includeNone = true}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::StepSlider(ui, ctx.controlsSize, {.showTicks = true, .showLabels = true, .includeNone = true});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Semantic Variant"})) {
-        if (guikit::Select(ui, ctx.btnVariant, kUiVariantNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Select(ui, ctx.btnVariant, kUiVariantNames);
     }
 
     guikit::Heading(ui, {
@@ -39,11 +35,10 @@ void RenderPaginationInspector(guikit::Context& ui, DemoContext& ctx) {
     });
 
     if (auto el = guikit::Element(ui, {.label = "Total Pages"})) {
-        if (guikit::Slider(ui, s_pg.totalPages, 3, 30, {.valueFormat = "%d pages"}).changed) {
+        if (guikit::Slider(ui, s_pg.totalPages, 3, 30, {.valueFormat = "{} pages"}).changed) {
             if (s_pg.currentPage >= keel::as<keel::usize>(s_pg.totalPages)) {
                 s_pg.currentPage = keel::as<keel::usize>(s_pg.totalPages - 1);
             }
-            ui.InvalidateAll();
         }
     }
 
@@ -51,32 +46,30 @@ void RenderPaginationInspector(guikit::Context& ui, DemoContext& ctx) {
         .label = "Sibling Count",
         .description = "Neighbors shown on each side of active page"
     })) {
-        if (guikit::Slider(ui, s_pg.siblingCount, 0, 3, {.valueFormat = "%d"}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_pg.siblingCount, 0, 3, {.valueFormat = "{}"});
     }
 
     if (auto el = guikit::Element(ui, {
         .label = "Fast-Jump Ellipsis (...)",
         .description = "Off = static separator (MUI/Shadcn); On = fast-jump button (Ant Design)"
     })) {
-        if (guikit::Switch(ui, s_pg.interactiveEllipsis).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_pg.interactiveEllipsis);
     }
 
     if (auto el = guikit::Element(ui, {.label = "First / Last Buttons (« »)"})) {
-        if (guikit::Switch(ui, s_pg.showFirstLast).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_pg.showFirstLast);
     }
     if (auto el = guikit::Element(ui, {.label = "Prev / Next Buttons (‹ ›)"})) {
-        if (guikit::Switch(ui, s_pg.showPrevNext).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_pg.showPrevNext);
     }
     if (auto el = guikit::Element(ui, {.label = "Page Info Summary"})) {
-        if (guikit::Switch(ui, s_pg.showPageInfo).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_pg.showPageInfo);
     }
     if (auto el = guikit::Element(ui, {.label = "Surface Well Frame"})) {
-        if (guikit::Switch(ui, s_pg.showSurfaceBox).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_pg.showSurfaceBox);
     }
     if (auto el = guikit::Element(ui, {.label = "Disabled State"})) {
-        if (guikit::Switch(ui, ctx.elemDisabled).changed) ui.InvalidateAll();
+        guikit::Switch(ui, ctx.elemDisabled);
     }
 }
 

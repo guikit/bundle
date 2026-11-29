@@ -357,7 +357,7 @@ void RenderSignalInspector(guikit::Context& ui, DemoContext&) {
     keel::f32 splitPct = s_sig.splitRatio * 100.0f;
     if (auto el = guikit::Element(ui, {.label = "Top / Bottom Split Ratio"})) {
         if (guikit::Slider(ui, splitPct, 0.0f, 100.0f, {
-            .valueFormat = "%.0f %%",
+            .valueFormat = "{:.0f} %",
             .step = 1.0f
         }).changed) {
             s_sig.splitRatio = splitPct / 100.0f;
@@ -392,14 +392,14 @@ void RenderSignalInspector(guikit::Context& ui, DemoContext&) {
 
     if (auto el = guikit::Element(ui, {.label = "Spectrogram Noise Floor"})) {
         guikit::Slider(ui, s_sig.dbFloor, -120.0f, -36.0f, {
-            .valueFormat = "%.0f dBFS",
+            .valueFormat = "{:.0f} dBFS",
             .step = 2.0f
         });
     }
 
     if (auto el = guikit::Element(ui, {.label = "Waveform Vertical Gain"})) {
         guikit::Slider(ui, s_sig.waveformGain, 0.25f, 8.0f, {
-            .valueFormat = "%.2fx",
+            .valueFormat = "{:.2f}x",
             .step = 0.05f
         });
     }

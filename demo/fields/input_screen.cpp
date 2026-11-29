@@ -20,41 +20,39 @@ InputState s_state;
 
 void RenderInputInspector(guikit::Context& ui, DemoContext&) {
     if (auto el = guikit::Element(ui, {.label = "Action Button"})) {
-        if (guikit::Switch(ui, s_state.withActionButton).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.withActionButton);
     }
     if (auto el = guikit::Element(ui, {.label = "Placeholder"})) {
-        if (guikit::InputField(ui, s_state.placeholder, {
+        guikit::InputField(ui, s_state.placeholder, {
             .placeholder = "No placeholder...",
             .clearable = true
-        }).changed) ui.InvalidateAll();
+        });
     }
     if (auto el = guikit::Element(ui, {.label = "Prefix Text"})) {
-        if (guikit::InputField(ui, s_state.prefix, {
+        guikit::InputField(ui, s_state.prefix, {
             .placeholder = "e.g. https://",
             .clearable = true
-        }).changed) ui.InvalidateAll();
+        });
     }
     if (auto el = guikit::Element(ui, {.label = "Suffix Text"})) {
-        if (guikit::InputField(ui, s_state.suffix, {
+        guikit::InputField(ui, s_state.suffix, {
             .placeholder = "e.g. :443",
             .clearable = true
-        }).changed) ui.InvalidateAll();
+        });
     }
     if (auto el = guikit::Element(ui, {.label = "Clearable Button ('X')"})) {
-        if (guikit::Switch(ui, s_state.clearable).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.clearable);
     }
     if (auto el = guikit::Element(ui, {.label = "Password Mask & Reveal"})) {
-        if (guikit::Switch(ui, s_state.password).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.password);
     }
 
     static constexpr keel::StaticArray<keel::StringRef, 3> cursorModes = {"Blinking", "Solid", "Hidden"};
     if (auto el = guikit::Element(ui, {.label = "Cursor Blink Mode"})) {
-        if (guikit::Segmented(ui, s_state.cursorMode, cursorModes).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_state.cursorMode, cursorModes);
     }
     if (auto el = guikit::Element(ui, {.label = "Read Only"})) {
-        if (guikit::Switch(ui, s_state.readOnly).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_state.readOnly);
     }
 }
 
@@ -94,7 +92,6 @@ void RenderInputStage(guikit::Context& ui, DemoContext& ctx) {
                 .variant = (ctx.btnVariant == guikit::UiVariant::Ghost) ? guikit::UiVariant::Default : ctx.btnVariant
             })) {
                 ++s_state.connectCount;
-                ui.InvalidateAll();
             }
         }
     });

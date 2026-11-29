@@ -32,48 +32,36 @@ void RenderScrollAreaInspector(guikit::Context& ui, DemoContext&) {
         .label = "Orientation",
         .layout = guikit::ElementLayout::Stacked
     })) {
-        if (guikit::Segmented(ui, s_scroll.orientationIdx, kOrientationNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_scroll.orientationIdx, kOrientationNames);
     }
 
     if (auto el = guikit::Element(ui, {
         .label = "Scrollbar Visibility",
         .layout = guikit::ElementLayout::Stacked
     })) {
-        if (guikit::Segmented(ui, s_scroll.policyIdx, kPolicyNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_scroll.policyIdx, kPolicyNames);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Scrollbar Size"})) {
-        if (guikit::StepSlider(ui, s_scroll.scrollbarSize, {
+        guikit::StepSlider(ui, s_scroll.scrollbarSize, {
             .showTicks = true,
             .showLabels = true
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
 
     if (auto el = guikit::Element(ui, {.label = "Gap"})) {
-        if (guikit::Slider(ui, s_scroll.gap, 0.0f, 24.0f, {.valueFormat = "%.0f px", .step = 2.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_scroll.gap, 0.0f, 24.0f, {.valueFormat = "{:.0f} px", .step = 2.0f});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Padding"})) {
-        if (guikit::Slider(ui, s_scroll.padding, 0.0f, 28.0f, {.valueFormat = "%.0f px", .step = 2.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_scroll.padding, 0.0f, 28.0f, {.valueFormat = "{:.0f} px", .step = 2.0f});
     }
 
     if (auto el = guikit::Element(ui, {
         .label = "Overflow Content",
         .description = "Toggle large vs compact content to test Auto vs Always scrollbars"
     })) {
-        if (guikit::Switch(ui, s_scroll.overflowContent).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_scroll.overflowContent);
     }
 }
 

@@ -31,31 +31,24 @@ ImageState s_state;
 
 void RenderImageInspector(guikit::Context& ui, DemoContext&) {
     if (auto el = guikit::Element(ui, {.label = "Image Source"})) {
-        if (guikit::Select(ui, s_state.sourceIdx, ImageState::sourceNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Select(ui, s_state.sourceIdx, ImageState::sourceNames);
     }
 
     if (auto el = guikit::Element(ui, {.label = "Alt Fallback Text"})) {
-        if (guikit::InputField(ui, s_state.altText, {
+        guikit::InputField(ui, s_state.altText, {
             .placeholder = "Fallback text when missing...",
             .clearable = true
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
 
     if (auto el = guikit::Element(ui, {.label = "ObjectFit Policy"})) {
-        if (guikit::Select(ui, s_state.fit, ImageState::fitModeNames).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Select(ui, s_state.fit, ImageState::fitModeNames);
     }
 
     keel::usize axIdx = keel::as<keel::usize>(s_state.alignX);
     if (auto el = guikit::Element(ui, {.label = "Horizontal Fit Align"})) {
         if (guikit::Segmented(ui, axIdx, kLabelAlignNames).changed) {
             s_state.alignX = keel::from_underlying<guikit::Align>(axIdx);
-            ui.InvalidateAll();
         }
     }
 
@@ -63,23 +56,18 @@ void RenderImageInspector(guikit::Context& ui, DemoContext&) {
     if (auto el = guikit::Element(ui, {.label = "Vertical Fit Align"})) {
         if (guikit::Segmented(ui, ayIdx, kLabelAlignNames).changed) {
             s_state.alignY = keel::from_underlying<guikit::Align>(ayIdx);
-            ui.InvalidateAll();
         }
     }
 
     if (auto el = guikit::Element(ui, {.label = "Opacity"})) {
-        if (guikit::Slider(ui, s_state.opacityPct, 10.0f, 100.0f, {
-            .valueFormat = "%.0f %%",
+        guikit::Slider(ui, s_state.opacityPct, 10.0f, 100.0f, {
+            .valueFormat = "{:.0f} %",
             .step = 5.0f
-        }).changed) {
-            ui.InvalidateAll();
-        }
+        });
     }
 
     if (auto el = guikit::Element(ui, {.label = "Checkerboard Backdrop"})) {
-        if (guikit::Switch(ui, s_state.checkerboard).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_state.checkerboard);
     }
 }
 

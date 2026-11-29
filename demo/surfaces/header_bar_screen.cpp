@@ -24,9 +24,7 @@ HeaderBarDemoState s_hb;
 
 void RenderHeaderBarInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
     if (auto el = guikit::Element(ui, {.label = "Controls Placement", .layout = guikit::ElementLayout::Stacked})) {
-        if (guikit::Segmented(ui, s_hb.placement, {"Auto", "Right", "Left", "None"}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_hb.placement, {"Auto", "Right", "Left", "None"});
     }
     if (auto el = guikit::Element(ui, {.label = "Header Size", .layout = guikit::ElementLayout::Stacked})) {
         keel::i32 szIdx = 1;
@@ -34,26 +32,25 @@ void RenderHeaderBarInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
         else if (s_hb.size == guikit::UiSize::Lg) szIdx = 2;
         if (guikit::Segmented(ui, szIdx, {"Sm", "Md", "Lg"}).changed) {
             s_hb.size = (szIdx == 0) ? guikit::UiSize::Sm : (szIdx == 2 ? guikit::UiSize::Lg : guikit::UiSize::Md);
-            ui.InvalidateAll();
         }
     }
     if (auto el = guikit::Element(ui, {.label = "Center Title", .description = "Center window title across full header width"})) {
-        if (guikit::Switch(ui, s_hb.centerTitle).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_hb.centerTitle);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Subtitle"})) {
-        if (guikit::Switch(ui, s_hb.showSubtitle).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_hb.showSubtitle);
     }
     if (auto el = guikit::Element(ui, {.label = "Embed MenuBar"})) {
-        if (guikit::Switch(ui, s_hb.showMenuBar).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_hb.showMenuBar);
     }
     if (auto el = guikit::Element(ui, {.label = "Embed Search Input"})) {
-        if (guikit::Switch(ui, s_hb.showSearch).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_hb.showSearch);
     }
     if (auto el = guikit::Element(ui, {.label = "Simulate Maximized", .description = "Switches Maximize to Restore glyph"})) {
-        if (guikit::Switch(ui, s_hb.simMaximized).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_hb.simMaximized);
     }
     if (auto el = guikit::Element(ui, {.label = "Simulate Focused", .description = "Dims title & buttons when window is inactive"})) {
-        if (guikit::Switch(ui, s_hb.simFocused).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_hb.simFocused);
     }
 }
 
@@ -146,7 +143,7 @@ void RenderHeaderBarStage(guikit::Context& ui, DemoContext& /*ctx*/) {
                     .icon = guikit::Icon::Play(),
                     .size = guikit::UiSize::Xs,
                     .variant = guikit::UiVariant::Primary
-                }).clicked) {
+                })) {
                     s_hb.lastHeaderAction = keel::String::from("HeaderBar: Run action triggered");
                 }
             }

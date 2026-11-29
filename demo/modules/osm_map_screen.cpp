@@ -138,7 +138,7 @@ void RenderOsmMapInspector(guikit::Context& ui, DemoContext&) {
 
     if (auto el = guikit::Element(ui, {.label = "Safety Contour Depth (m)"})) {
         if (guikit::Slider(ui, s_state.renderConfig.safetyContourM, 1.0f, 20.0f, {
-            .valueFormat = "%.1f m",
+            .valueFormat = "{:.1f} m",
             .step = 0.5
         }).changed) {
             ui.InvalidateAll();

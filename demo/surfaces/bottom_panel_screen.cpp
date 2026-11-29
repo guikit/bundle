@@ -21,46 +21,40 @@ BottomPanelDemoState s_bp;
 
 void RenderBottomPanelInspector(guikit::Context& ui, DemoContext& /*ctx*/) {
     if (auto el = guikit::Element(ui, {.label = "Panel Mode", .layout = guikit::ElementLayout::Stacked})) {
-        if (guikit::Segmented(ui, s_bp.mode, {"Expanded", "Collapsed"}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Segmented(ui, s_bp.mode, {"Expanded", "Collapsed"});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Default Height"})) {
-        if (guikit::Slider(ui, s_bp.defaultHeight, 100.0f, 300.0f, {.valueFormat = "%.0f px", .step = 10.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_bp.defaultHeight, 100.0f, 300.0f, {.valueFormat = "{:.0f} px", .step = 10.0f});
     }
 
     if (auto el = guikit::Element(ui, {.label = "Max Height Ratio"})) {
-        if (guikit::Slider(ui, s_bp.maxRatio, 0.35f, 0.85f, {.valueFormat = "%.2f", .step = 0.05f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_bp.maxRatio, 0.35f, 0.85f, {.valueFormat = "{:.2f}", .step = 0.05f});
     }
 
     if (auto el = guikit::Element(ui, {
         .label = "Resizable Top Sash",
         .description = "Drag the top border up/down to resize"
     })) {
-        if (guikit::Switch(ui, s_bp.resizable).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_bp.resizable);
     }
     if (auto el = guikit::Element(ui, {
         .label = "Allow Snap-Collapse",
         .description = "Dragging below minimum height collapses to 0px"
     })) {
-        if (guikit::Switch(ui, s_bp.allowCollapse).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_bp.allowCollapse);
     }
     if (auto el = guikit::Element(ui, {
         .label = "Edge Toggle Pill",
         .description = "Show interactive collapse/expand button on top edge"
     })) {
-        if (guikit::Switch(ui, s_bp.showToggleButton).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_bp.showToggleButton);
     }
     if (auto el = guikit::Element(ui, {
         .label = "Scrollable Body",
         .description = "Enables panel scrollbar (see Problems tab list)"
     })) {
-        if (guikit::Switch(ui, s_bp.scrollable).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_bp.scrollable);
     }
 }
 
@@ -92,7 +86,6 @@ void RenderBottomPanelStage(guikit::Context& ui, DemoContext& /*ctx*/) {
                     s_bp.mode = (s_bp.mode == guikit::BottomPanelMode::Expanded)
                         ? guikit::BottomPanelMode::Collapsed
                         : guikit::BottomPanelMode::Expanded;
-                    ui.InvalidateAll();
                 }
             }
 
@@ -118,7 +111,6 @@ void RenderBottomPanelStage(guikit::Context& ui, DemoContext& /*ctx*/) {
                     bar.Items(s_bp.activeTab, kTabs);
                     if (bar.Action({.tooltip = "Close Panel", .icon = guikit::Icon::Close(), .square = true}).clicked) {
                         s_bp.mode = guikit::BottomPanelMode::Collapsed;
-                        ui.InvalidateAll();
                     }
                 }
 

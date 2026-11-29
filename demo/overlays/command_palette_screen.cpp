@@ -24,48 +24,37 @@ CommandPaletteDemoState s_cp;
 
 void RenderCommandPaletteInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto el = guikit::Element(ui, {.label = "Control Size"})) {
-        if (guikit::StepSlider(ui, ctx.controlsSize, {.showTicks = true, .showLabels = true, .includeNone = true}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::StepSlider(ui, ctx.controlsSize, {.showTicks = true, .showLabels = true, .includeNone = true});
     }
     if (auto el = guikit::Element(ui, {.label = "Auto-Fit Content Width"})) {
-        if (guikit::Switch(ui, s_cp.autoWidth).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Switch(ui, s_cp.autoWidth);
     }
     if (auto el = guikit::Element(ui, {.label = "Custom Palette Width", .disabled = s_cp.autoWidth})) {
-        if (guikit::Slider(ui, s_cp.width, 380.0f, 820.0f, {.valueFormat = "%.0f px", .step = 10.0f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_cp.width, 380.0f, 820.0f, {.valueFormat = "{:.0f} px", .step = 10.0f});
     }
     if (auto el = guikit::Element(ui, {.label = "Max Visible Rows"})) {
-        if (guikit::Slider(ui, s_cp.maxVisible, 3, 12, {.valueFormat = "%d rows", .step = 1}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_cp.maxVisible, 3, 12, {.valueFormat = "{} rows", .step = 1});
     }
     if (auto el = guikit::Element(ui, {.label = "Backdrop Dimming"})) {
-        if (guikit::Slider(ui, s_cp.backdropOpacity, 0.0f, 0.90f, {.valueFormat = "%.2f", .step = 0.05f}).changed) {
-            ui.InvalidateAll();
-        }
+        guikit::Slider(ui, s_cp.backdropOpacity, 0.0f, 0.90f, {.valueFormat = "{:.2f}", .step = 0.05f});
     }
     if (auto el = guikit::Element(ui, {.label = "Close on Backdrop Click"})) {
-        if (guikit::Switch(ui, s_cp.closeOnBackdrop).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_cp.closeOnBackdrop);
     }
     if (auto el = guikit::Element(ui, {.label = "Close on Escape Key"})) {
-        if (guikit::Switch(ui, s_cp.closeOnEscape).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_cp.closeOnEscape);
     }
     if (auto el = guikit::Element(ui, {.label = "Show Footer Hints"})) {
-        if (guikit::Switch(ui, s_cp.showFooter).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_cp.showFooter);
     }
     if (auto el = guikit::Element(ui, {.label = "Confine Palette to Stage"})) {
-        if (guikit::Switch(ui, s_cp.confineToStage).changed) ui.InvalidateAll();
+        guikit::Switch(ui, s_cp.confineToStage);
     }
 }
 
 void RenderCommandPaletteStage(guikit::Context& ui, DemoContext& ctx) {
     if (ui.ConsumeShortcut(guikit::Key::K, true)) {
         s_cp.open = !s_cp.open;
-        ui.InvalidateAll();
     }
 
     if (auto stageCol = guikit::Column(ui, {

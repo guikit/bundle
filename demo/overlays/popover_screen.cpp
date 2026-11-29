@@ -68,9 +68,9 @@ void RenderPopoverStage(guikit::Context& ui, DemoContext&) {
             .closeOnEscape = s_pop.closeEscape
         })) {
             if (auto card = guikit::Card(ui, {
-                .width = s_pop.width,
                 .gap = 10.0f,
                 .padding = guikit::Padding::All(14.0f),
+                .width = s_pop.width,
                 .surface = guikit::SurfaceRole::Raised
             })) {
                 guikit::Heading(ui, {

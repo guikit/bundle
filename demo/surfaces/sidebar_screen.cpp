@@ -162,14 +162,14 @@ void RenderSidebarStage(guikit::Context& ui, DemoContext& ctx) {
                     })) {
                         if (bar.Option(s_state.activityIdx, 0, {
                             .icon = guikit::Icon::Folder(),
-                            .label = "Explorer",
+                            .text = "Explorer",
                             .tooltip = "Explorer (Click active icon to toggle Sidebar)"
                         }).changed) {
                             s_state.menuIdx = 0;
                         }
                         if (bar.Option(s_state.activityIdx, 1, {
                             .icon = guikit::Icon::Search(),
-                            .label = "Analytics",
+                            .text = "Analytics",
                             .tooltip = "Search & Real-Time Analytics",
                             .badge = s_state.showBadges ? "2" : ""
                         }).changed) {
@@ -177,7 +177,7 @@ void RenderSidebarStage(guikit::Context& ui, DemoContext& ctx) {
                         }
                         if (bar.Option(s_state.activityIdx, 2, {
                             .icon = guikit::Icon::Play(),
-                            .label = "Deployments",
+                            .text = "Deployments",
                             .tooltip = "Deployments & CI/CD Pipelines",
                             .badge = s_state.showBadges ? "3" : ""
                         }).changed) {
@@ -189,7 +189,7 @@ void RenderSidebarStage(guikit::Context& ui, DemoContext& ctx) {
 
                         const guikit::Response gearBtn = bar.Action({
                             .icon = guikit::Icon::Settings(),
-                            .label = "Settings",
+                            .text = "Settings",
                             .tooltip = "Settings & Quick Actions",
                             .active = s_state.gearMenuOpen
                         });
@@ -197,10 +197,10 @@ void RenderSidebarStage(guikit::Context& ui, DemoContext& ctx) {
                             s_state.gearMenuOpen = !s_state.gearMenuOpen;
                         }
                         const auto gearMenu = guikit::ContextMenu(ui, s_state.gearMenuOpen, {
-                            {.label = "Command Palette...", .shortcut = "Ctrl+Shift+P", .icon = guikit::Icon::Search()},
-                            {.label = "Settings",           .shortcut = "Ctrl+,",       .icon = guikit::Icon::Settings(), .separatorAfter = true},
-                            {.label = "Toggle Sidebar",     .shortcut = "Ctrl+B",       .icon = guikit::Icon::ChevronLeft()},
-                            {.label = "Toggle BottomPanel", .shortcut = "Ctrl+J",       .icon = guikit::Icon::ChevronUp()}
+                            {.text = "Command Palette...", .shortcut = "Ctrl+Shift+P", .icon = guikit::Icon::Search()},
+                            {.text = "Settings",           .shortcut = "Ctrl+,",       .icon = guikit::Icon::Settings(), .separatorAfter = true},
+                            {.text = "Toggle Sidebar",     .shortcut = "Ctrl+B",       .icon = guikit::Icon::ChevronLeft()},
+                            {.text = "Toggle BottomPanel", .shortcut = "Ctrl+J",       .icon = guikit::Icon::ChevronUp()}
                         }, {
                             .anchorRect = gearBtn.rect,
                             .minWidth = 220.0f
@@ -315,9 +315,9 @@ void RenderSidebarStage(guikit::Context& ui, DemoContext& ctx) {
                         });
                         if (bpTb.Action({
                             .text = "Close",
-                            .tooltip = "Collapse BottomPanel",
                             .icon = guikit::Icon::Close(),
-                            .square = true
+                            .square = true,
+                            .tooltip = "Collapse BottomPanel"
                         }).clicked) {
                             s_state.showBottomPanel = false;
                         }
@@ -325,9 +325,9 @@ void RenderSidebarStage(guikit::Context& ui, DemoContext& ctx) {
 
                     if (auto bpBody = guikit::Box(ui, {
                         .gap = 6.0f,
+                        .padding = guikit::Padding::All(10.0f),
                         .width = guikit::SizeMode::Stretch,
-                        .height = guikit::SizeMode::Stretch,
-                        .padding = guikit::Padding::All(10.0f)
+                        .height = guikit::SizeMode::Stretch
                     })) {
                         static constexpr keel::StaticArray<keel::StringRef, 3> tabContents = {
                             "[Build] Workspace compiled cleanly (0 warnings, 0 errors) in 142 ms.",

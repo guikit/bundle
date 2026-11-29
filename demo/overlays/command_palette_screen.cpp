@@ -76,12 +76,12 @@ void RenderCommandPaletteStage(guikit::Context& ui, DemoContext& ctx) {
     }
 
     static const keel::StaticArray<guikit::CommandPaletteItem, 6> kPaletteCommands = {{
-        {.label = "Open Workspace Settings", .category = "Dialog",    .description = "Configure workspace preferences",        .shortcut = "Ctrl+E", .icon = guikit::Icon::Settings()},
-        {.label = "Show Info Notification",  .category = "Toast",     .description = "Display an informational toast",         .shortcut = "Alt+I",  .icon = guikit::Icon::Flash()},
-        {.label = "Toggle Bookmark",         .category = "Workspace", .description = "Pin or unpin the current item",          .shortcut = "Ctrl+B", .icon = guikit::Icon::Check()},
-        {.label = "Copy Configuration",      .category = "Clipboard", .description = "Copy JSON settings to clipboard",        .shortcut = "Ctrl+C", .icon = guikit::Icon::Copy()},
-        {.label = "Reset Layout",            .category = "View",      .description = "Restore default panel arrangement",      .shortcut = "Alt+R",  .icon = guikit::Icon::Refresh()},
-        {.label = "Delete Selected Item...", .category = "Danger",    .description = "Permanently remove the active item",     .shortcut = "Del",    .icon = guikit::Icon::Trash()}
+        {.text = "Open Workspace Settings", .category = "Dialog",    .description = "Configure workspace preferences",        .shortcut = "Ctrl+E", .icon = guikit::Icon::Settings()},
+        {.text = "Show Info Notification",  .category = "Toast",     .description = "Display an informational toast",         .shortcut = "Alt+I",  .icon = guikit::Icon::Flash()},
+        {.text = "Toggle Bookmark",         .category = "Workspace", .description = "Pin or unpin the current item",          .shortcut = "Ctrl+B", .icon = guikit::Icon::Check()},
+        {.text = "Copy Configuration",      .category = "Clipboard", .description = "Copy JSON settings to clipboard",        .shortcut = "Ctrl+C", .icon = guikit::Icon::Copy()},
+        {.text = "Reset Layout",            .category = "View",      .description = "Restore default panel arrangement",      .shortcut = "Alt+R",  .icon = guikit::Icon::Refresh()},
+        {.text = "Delete Selected Item...", .category = "Danger",    .description = "Permanently remove the active item",     .shortcut = "Del",    .icon = guikit::Icon::Trash()}
     }};
 
     auto cpRes = guikit::CommandPalette(ui, s_cp.open, kPaletteCommands, {
@@ -98,7 +98,7 @@ void RenderCommandPaletteStage(guikit::Context& ui, DemoContext& ctx) {
 
     if (cpRes.changed && cpRes.selectedIndex >= 0 && keel::as<keel::usize>(cpRes.selectedIndex) < kPaletteCommands.size()) {
         const auto& cmd = kPaletteCommands[keel::as<keel::usize>(cpRes.selectedIndex)];
-        s_cp.lastCommand = keel::format_fixed<160>("Executed: [{}] {}", cmd.category, cmd.label);
+        s_cp.lastCommand = keel::format_fixed<160>("Executed: [{}] {}", cmd.category, cmd.text.text);
     }
 }
 

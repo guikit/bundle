@@ -75,8 +75,8 @@ void RenderHeaderBarStage(guikit::Context& ui, DemoContext& /*ctx*/) {
 
         if (auto frame = guikit::Box(ui, {
             .gap = 0.0f,
-            .width = guikit::SizeMode::Stretch,
             .padding = guikit::Padding::All(frameInset),
+            .width = guikit::SizeMode::Stretch,
             .border = {.width = 1.0f, .radius = optWinRad},
             .surface = guikit::SurfaceRole::Raised,
             .clipChildren = true
@@ -174,8 +174,8 @@ void RenderHeaderBarStage(guikit::Context& ui, DemoContext& /*ctx*/) {
 
         if (auto minimalFrame = guikit::Box(ui, {
             .gap = 0.0f,
-            .width = guikit::SizeMode::Stretch,
             .padding = guikit::Padding::All(frameInset),
+            .width = guikit::SizeMode::Stretch,
             .border = {.width = 1.0f, .radius = optWinRad},
             .surface = guikit::SurfaceRole::Raised,
             .clipChildren = true

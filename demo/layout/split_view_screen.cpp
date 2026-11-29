@@ -129,9 +129,9 @@ void RenderSplitViewStage(guikit::Context& ui, DemoContext& ctx) {
 
     if (auto outerSplit = guikit::SplitView(ui, s_split.primaryRatio, primaryOpts)) {
         if (auto pane1 = outerSplit.First({
+            .padding = guikit::Padding::All(16.0f),
             .width = guikit::SizeMode::Stretch,
             .height = guikit::SizeMode::Stretch,
-            .padding = guikit::Padding::All(16.0f),
             .background = {pal.surface},
             .clipChildren = true
         })) {
@@ -161,9 +161,9 @@ void RenderSplitViewStage(guikit::Context& ui, DemoContext& ctx) {
 
                 if (auto innerSplit = guikit::SplitView(ui, s_split.secondaryRatio, nestedOpts)) {
                     if (auto topPane = innerSplit.First({
+                        .padding = guikit::Padding::All(16.0f),
                         .width = guikit::SizeMode::Stretch,
                         .height = guikit::SizeMode::Stretch,
-                        .padding = guikit::Padding::All(16.0f),
                         .background = {pal.background.WithAlphaF(0.55f)},
                         .clipChildren = true
                     })) {
@@ -171,9 +171,9 @@ void RenderSplitViewStage(guikit::Context& ui, DemoContext& ctx) {
                     }
 
                     if (auto bottomPane = innerSplit.Second({
+                        .padding = guikit::Padding::All(16.0f),
                         .width = guikit::SizeMode::Stretch,
                         .height = guikit::SizeMode::Stretch,
-                        .padding = guikit::Padding::All(16.0f),
                         .background = {pal.surface},
                         .clipChildren = true
                     })) {
@@ -182,9 +182,9 @@ void RenderSplitViewStage(guikit::Context& ui, DemoContext& ctx) {
                 }
             } else {
                 if (auto singleRight = guikit::Box(ui, {
+                    .padding = guikit::Padding::All(16.0f),
                     .width = guikit::SizeMode::Stretch,
                     .height = guikit::SizeMode::Stretch,
-                    .padding = guikit::Padding::All(16.0f),
                     .background = {pal.background.WithAlphaF(0.55f)},
                     .clipChildren = true
                 })) {

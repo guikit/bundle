@@ -104,24 +104,24 @@ void RenderActivityBarStage(guikit::Context& ui, DemoContext& ctx) {
             if (auto bar = guikit::ActivityBar(ui, barOpts)) {
                 bar.Option(s_actBar.activeIdx, 0, {
                     .icon = guikit::Icon::Folder(),
-                    .label = "Explorer",
+                    .text = "Explorer",
                     .tooltip = "Explorer (click active to toggle sidebar)"
                 });
                 bar.Option(s_actBar.activeIdx, 1, {
                     .icon = guikit::Icon::Search(),
-                    .label = "Search",
+                    .text = "Search",
                     .tooltip = "Search Workspace",
                     .badge = s_actBar.showBadges ? "2" : ""
                 });
                 bar.Option(s_actBar.activeIdx, 2, {
                     .icon = guikit::Icon::Refresh(),
-                    .label = "Source Control",
+                    .text = "Source Control",
                     .tooltip = "Source Control (3 pending changes)",
                     .badge = s_actBar.showBadges ? "3" : ""
                 });
                 bar.Option(s_actBar.activeIdx, 3, {
                     .icon = guikit::Icon::Plus(),
-                    .label = "Extensions",
+                    .text = "Extensions",
                     .tooltip = "Extensions Marketplace",
                     .badge = s_actBar.showBadges ? "9+" : ""
                 });
@@ -131,7 +131,7 @@ void RenderActivityBarStage(guikit::Context& ui, DemoContext& ctx) {
 
                 const guikit::Response gearBtn = bar.Action({
                     .icon = guikit::Icon::Settings(),
-                    .label = "Manage",
+                    .text = "Manage",
                     .tooltip = "Settings & Quick Actions",
                     .active = s_actBar.gearMenuOpen
                 });
@@ -139,9 +139,9 @@ void RenderActivityBarStage(guikit::Context& ui, DemoContext& ctx) {
                     s_actBar.gearMenuOpen = !s_actBar.gearMenuOpen;
                 }
                 const auto gearMenu = guikit::ContextMenu(ui, s_actBar.gearMenuOpen, {
-                    {.label = "Preferences...",  .shortcut = "Ctrl+,", .icon = guikit::Icon::Settings()},
-                    {.label = "Color Theme",     .shortcut = "Ctrl+K", .icon = guikit::Icon::Eye(), .separatorAfter = true},
-                    {.label = "Check Updates",   .icon = guikit::Icon::Refresh()}
+                    {.text = "Preferences...",  .shortcut = "Ctrl+,", .icon = guikit::Icon::Settings()},
+                    {.text = "Color Theme",     .shortcut = "Ctrl+K", .icon = guikit::Icon::Eye(), .separatorAfter = true},
+                    {.text = "Check Updates",   .icon = guikit::Icon::Refresh()}
                 }, {
                     .anchorRect = gearBtn.rect,
                     .minWidth = 200.0f
@@ -199,9 +199,9 @@ void RenderActivityBarStage(guikit::Context& ui, DemoContext& ctx) {
 
                 if (!s_actBar.lastAction.empty()) {
                     guikit::Tag(ui, s_actBar.lastAction.as_ref(), {
-                        .variant = guikit::UiVariant::Info,
+                        .size = guikit::UiSize::Sm,
                         .style = guikit::TagStyle::Soft,
-                        .size = guikit::UiSize::Sm
+                        .variant = guikit::UiVariant::Info
                     });
                 }
             }
@@ -228,12 +228,12 @@ keel::String GenerateActivityBarCode(const DemoContext& ctx) {
         "    .style = guikit::ActivityBarStyle::{},\n"
         "    .buttonStyle = guikit::ButtonStyle::{}{}{}\n"
         "}})) {{\n"
-        "    bar.Option(activeIdx, 0, {{.icon = guikit::Icon::Folder(), .label = \"Explorer\"}});\n"
-        "    bar.Option(activeIdx, 1, {{.icon = guikit::Icon::Search(), .label = \"Search\"{}}});\n"
-        "    bar.Option(activeIdx, 2, {{.icon = guikit::Icon::Refresh(), .label = \"Source Control\"{}}});\n"
+        "    bar.Option(activeIdx, 0, {{.icon = guikit::Icon::Folder(), .text = \"Explorer\"}});\n"
+        "    bar.Option(activeIdx, 1, {{.icon = guikit::Icon::Search(), .text = \"Search\"{}}});\n"
+        "    bar.Option(activeIdx, 2, {{.icon = guikit::Icon::Refresh(), .text = \"Source Control\"{}}});\n"
         "    bar.Spacer();\n"
         "    bar.Separator();\n"
-        "    if (bar.Action({{.icon = guikit::Icon::Settings(), .label = \"Manage\"}}).clicked) {{\n"
+        "    if (bar.Action({{.icon = guikit::Icon::Settings(), .text = \"Manage\"}}).clicked) {{\n"
         "        // Open settings menu\n"
         "    }}\n"
         "}}",

@@ -181,10 +181,10 @@ void RenderMenuBarStage(guikit::Context& ui, DemoContext& ctx) {
 
         // 2. Clean workspace area supporting Right-Click RAII ContextMenu with cascading submenus
         if (auto body = guikit::Card(ui, {
-            .width = guikit::SizeMode::Stretch,
-            .height = guikit::SizeMode::Stretch,
             .gap = 0.0f,
-            .padding = guikit::Padding{}
+            .padding = guikit::Padding{},
+            .width = guikit::SizeMode::Stretch,
+            .height = guikit::SizeMode::Stretch
         })) {
             const auto bodyRes = body.GetResponse();
             if (bodyRes.rightClicked) {

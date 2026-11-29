@@ -90,9 +90,9 @@ void RenderTooltipStage(guikit::Context& ui, DemoContext& ctx) {
             });
         } else if (anchorModeIdx == 1u) {
             if (auto zone = guikit::Card(ui, {
-                .width = guikit::SizeMode::Fit,
                 .gap = 4.0f,
                 .padding = guikit::Padding::Symmetric(32.0f, 22.0f),
+                .width = guikit::SizeMode::Fit,
                 .surface = guikit::SurfaceRole::Sunken
             })) {
                 guikit::Text(ui, "Hover this anchored target box", {.role = guikit::TextRole::LabelMedium});
@@ -107,9 +107,9 @@ void RenderTooltipStage(guikit::Context& ui, DemoContext& ctx) {
             });
         } else {
             if (auto zone = guikit::Card(ui, {
-                .width = guikit::SizeMode::Fit,
                 .gap = 4.0f,
                 .padding = guikit::Padding::Symmetric(40.0f, 28.0f),
+                .width = guikit::SizeMode::Fit,
                 .surface = guikit::SurfaceRole::Sunken
             })) {
                 guikit::Text(ui, "Move pointer inside this canvas zone", {.role = guikit::TextRole::LabelMedium});

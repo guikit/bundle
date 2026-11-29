@@ -28,10 +28,10 @@ void RenderGridCard(
     keel::f32 minHeight
 ) {
     if (auto card = guikit::Card(ui, {
+        .padding = guikit::Padding::All(14.0f),
         .width = guikit::SizeMode::Stretch,
         .height = guikit::SizeMode::Stretch,
-        .minHeight = minHeight,
-        .padding = guikit::Padding::All(14.0f)
+        .minHeight = minHeight
     })) {
         guikit::Text(ui, title);
     }

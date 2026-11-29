@@ -131,9 +131,9 @@ void RenderWrapStage(guikit::Context& ui, DemoContext&) {
                     ? guikit::AxisSize(guikit::SizeMode::Stretch)
                     : guikit::AxisSize::Fixed(s_wrap.varyHeights ? it.height : 48.0f);
                 if (auto card = guikit::Card(ui, {
+                    .padding = guikit::Padding::Symmetric(12.0f, 8.0f),
                     .width = guikit::AxisSize::Fixed(it.width),
-                    .height = itemH,
-                    .padding = guikit::Padding::Symmetric(12.0f, 8.0f)
+                    .height = itemH
                 })) {
                     guikit::Text(ui, ui.Format("Item {:02u}", i + 1u));
                 }

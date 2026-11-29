@@ -176,7 +176,7 @@ void RenderTreeViewStage(guikit::Context& ui, DemoContext& ctx) {
 
         // 1. Root Branch: Scene Hierarchy
         auto sceneItem = tree.Item({
-            .label = "Scene Hierarchy",
+            .text = "Scene Hierarchy",
             .description = s_tree.showDescriptions ? "Active viewport nodes & real-time subsystems" : "",
             .badge = inlineDecor ? guikit::UiText{"5 nodes", guikit::StateColor::Primary()} : guikit::UiText{},
             .icon = guikit::Icon::Folder(),
@@ -199,7 +199,7 @@ void RenderTreeViewStage(guikit::Context& ui, DemoContext& ctx) {
         if (sceneItem) {
             // 1.1 Environment & Lighting
             auto envItem = tree.Item({
-                .label = "Environment & Lighting",
+                .text = "Environment & Lighting",
                 .description = s_tree.showDescriptions ? "PBR skybox, directional sun, and volumetric fog" : "",
                 .icon = guikit::Icon::Eye(),
                 .defaultOpen = true,
@@ -223,7 +223,7 @@ void RenderTreeViewStage(guikit::Context& ui, DemoContext& ctx) {
             }
             if (envItem) {
                 if (auto sunItem = tree.Leaf({
-                    .label = "Directional Sun",
+                    .text = "Directional Sun",
                     .description = s_tree.showDescriptions ? "Cascaded shadow map primary light source" : "",
                     .detail = inlineDecor ? "6500K" : "",
                     .badge = inlineDecor ? guikit::UiText{"HDR", guikit::StateColor::Warning()} : guikit::UiText{},
@@ -240,7 +240,7 @@ void RenderTreeViewStage(guikit::Context& ui, DemoContext& ctx) {
                 }
 
                 if (auto fogItem = tree.Leaf({
-                    .label = "Volumetric Fog",
+                    .text = "Volumetric Fog",
                     .description = s_tree.showDescriptions ? "Exponential height fog with temporal reprojection" : "",
                     .detail = inlineDecor ? "Raymarched" : "",
                     .icon = guikit::Icon::Eye(),
@@ -261,7 +261,7 @@ void RenderTreeViewStage(guikit::Context& ui, DemoContext& ctx) {
 
             // 1.2 Post-Processing
             auto postItem = tree.Item({
-                .label = "Post-Processing",
+                .text = "Post-Processing",
                 .description = s_tree.showDescriptions ? "Anti-aliasing, HDR bloom, and ambient occlusion" : "",
                 .badge = inlineDecor ? guikit::UiText{"3 passes", guikit::StateColor::Info()} : guikit::UiText{},
                 .icon = guikit::Icon::Search(),
@@ -281,7 +281,7 @@ void RenderTreeViewStage(guikit::Context& ui, DemoContext& ctx) {
             if (postItem) {
                 static constexpr keel::StaticArray<keel::StringRef, 3> kAaModes = {"FXAA", "TAA", "MSAA"};
                 if (auto aaItem = tree.Leaf({
-                    .label = "Anti-Aliasing",
+                    .text = "Anti-Aliasing",
                     .description = s_tree.showDescriptions ? "Subpixel edge smoothing & temporal resolve" : "",
                     .detail = inlineDecor ? "4x MSAA" : "",
                     .icon = guikit::Icon::Play(),
@@ -299,7 +299,7 @@ void RenderTreeViewStage(guikit::Context& ui, DemoContext& ctx) {
                 }
 
                 if (auto bloomItem = tree.Leaf({
-                    .label = "HDR Bloom & Glow",
+                    .text = "HDR Bloom & Glow",
                     .description = s_tree.showDescriptions ? "Dual-kawase threshold blur & lens flare pass" : "",
                     .detail = inlineDecor ? "Half-Res" : "",
                     .badge = inlineDecor ? guikit::UiText{"ACTIVE", guikit::StateColor::Success()} : guikit::UiText{},
@@ -325,7 +325,7 @@ void RenderTreeViewStage(guikit::Context& ui, DemoContext& ctx) {
                 }
 
                 if (auto aoItem = tree.Leaf({
-                    .label = "Ambient Occlusion",
+                    .text = "Ambient Occlusion",
                     .description = s_tree.showDescriptions ? "Screen-space contact shadows & bounce shading" : "",
                     .detail = inlineDecor ? "SSAO" : "",
                     .icon = guikit::Icon::Settings(),
@@ -344,7 +344,7 @@ void RenderTreeViewStage(guikit::Context& ui, DemoContext& ctx) {
 
         // 2. Root Branch: Build & Assets
         auto assetsItem = tree.Item({
-            .label = "Build & Assets",
+            .text = "Build & Assets",
             .description = s_tree.showDescriptions ? "Compiled GLSL shaders and runtime theme bundles" : "",
             .detail = inlineDecor ? "14.2 MB" : "",
             .icon = guikit::Icon::Folder(),
@@ -363,7 +363,7 @@ void RenderTreeViewStage(guikit::Context& ui, DemoContext& ctx) {
         }
         if (assetsItem) {
             auto shadersItem = tree.Item({
-                .label = "Shaders (GLSL 330)",
+                .text = "Shaders (GLSL 330)",
                 .description = s_tree.showDescriptions ? "Hardware-accelerated GPU post-process programs" : "",
                 .badge = inlineDecor ? guikit::UiText{"2 files", guikit::StateColor::Muted()} : guikit::UiText{},
                 .icon = guikit::Icon::Folder(),
@@ -382,7 +382,7 @@ void RenderTreeViewStage(guikit::Context& ui, DemoContext& ctx) {
             }
             if (shadersItem) {
                 if (auto s1 = tree.Leaf({
-                    .label = "tonemap.frag",
+                    .text = "tonemap.frag",
                     .detail = inlineDecor ? "4.8 KB" : "",
                     .badge = inlineDecor ? guikit::UiText{"OK", guikit::StateColor::Success()} : guikit::UiText{},
                     .icon = guikit::Icon::Edit(),
@@ -395,7 +395,7 @@ void RenderTreeViewStage(guikit::Context& ui, DemoContext& ctx) {
                 }
 
                 if (auto s2 = tree.Leaf({
-                    .label = "bloom_blur.frag",
+                    .text = "bloom_blur.frag",
                     .detail = inlineDecor ? "6.1 KB" : "",
                     .badge = inlineDecor ? guikit::UiText{"OK", guikit::StateColor::Success()} : guikit::UiText{},
                     .icon = guikit::Icon::Edit(),
@@ -409,7 +409,7 @@ void RenderTreeViewStage(guikit::Context& ui, DemoContext& ctx) {
             }
 
             if (auto themeItem = tree.Leaf({
-                .label = "theme_tokens.json",
+                .text = "theme_tokens.json",
                 .description = s_tree.showDescriptions ? "Design system color & typography specification" : "",
                 .detail = inlineDecor ? "2.1 KB" : "",
                 .icon = guikit::Icon::Settings(),
@@ -497,7 +497,7 @@ keel::String GenerateTreeViewCode(const DemoContext& ctx) {
             varName,
             defaultOpen ? "Item(" : "Leaf("
         );
-        keel::format_into(out, "{}    .label = \"{}\",\n", indent, label);
+        keel::format_into(out, "{}    .text = \"{}\",\n", indent, label);
         if (s_tree.showDescriptions && !desc.empty()) {
             keel::format_into(out, "{}    .description = \"{}\",\n", indent, desc);
         }

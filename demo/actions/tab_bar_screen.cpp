@@ -54,9 +54,9 @@ void RenderTabBarInspector(guikit::Context& ui, DemoContext& ctx) {
 
 void RenderTabBarStage(guikit::Context& ui, DemoContext& ctx) {
     static const keel::StaticArray<guikit::TabItem, 3> demoTabs = {{
-        {.label = "First", .icon = guikit::Icon::Settings()},
-        {.label = "Second", .icon = guikit::Icon::Eye()},
-        {.label = "Third", .icon = guikit::Icon::Play()}
+        {.text = "First", .icon = guikit::Icon::Settings()},
+        {.text = "Second", .icon = guikit::Icon::Eye()},
+        {.text = "Third", .icon = guikit::Icon::Play()}
     }};
     auto& th = ctx.previewTheme;
     guikit::TabBar(ui, s_state.idx, demoTabs, {

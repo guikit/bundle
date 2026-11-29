@@ -47,10 +47,10 @@ void RenderSchematicStage(guikit::Context& ui, DemoContext& ctx) {
         .worldSize = guikit::Vec2{2200.0f, 920.0f},
         .backgroundStyle = s_state.bg,
         .gridStep = s_state.gridStep,
-        .height = guikit::SizeMode::Stretch,
         .selectableItems = s_state.selectableItems,
         .showScrollbars = s_state.showScrollbars,
         .showControls = s_state.showControls,
+        .height = guikit::SizeMode::Stretch,
         .border = {.width = 1.0f, .radius = s_state.radius}
     })) {
         RenderQuad303Schematic(scene, schemPal);

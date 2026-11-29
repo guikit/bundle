@@ -398,9 +398,9 @@ void RenderTableStage(guikit::Context& ui, DemoContext& ctx) {
                     };
                     const keel::usize stIdx = keel::as<keel::usize>(keel::clamp(item.status, 0, 3));
                     guikit::Tag(ui, item.archived ? "ARCHIVED" : kStatusLabels[stIdx], {
-                        .variant = item.archived ? UiVariant::Muted : kStatusVars[stIdx],
+                        .size = g_tableDemo.cellWidgetSize,
                         .style = TagStyle::Soft,
-                        .size = g_tableDemo.cellWidgetSize
+                        .variant = item.archived ? UiVariant::Muted : kStatusVars[stIdx]
                     });
 
                     // Col 7: Multi-widget cell via TableScope::Cell()
@@ -503,9 +503,9 @@ void RenderTableStage(guikit::Context& ui, DemoContext& ctx) {
                     guikit::Text(ui, ui.Format("REC-{:06}", logicalIdx + 1), {.variant = UiVariant::Secondary});
                     guikit::Text(ui, ui.Format("{}{}{}", kPrefixes[catIdx], logicalIdx + 1, kExts[catIdx]));
                     guikit::Tag(ui, kCategories[catIdx], {
-                        .variant = (catIdx % 2 == 0) ? UiVariant::Info : UiVariant::Secondary,
+                        .size = g_tableDemo.cellWidgetSize,
                         .style = TagStyle::Soft,
-                        .size = g_tableDemo.cellWidgetSize
+                        .variant = (catIdx % 2 == 0) ? UiVariant::Info : UiVariant::Secondary
                     });
 
                     const keel::u32 day = keel::as<keel::u32>(1 + (logicalIdx % 28));
@@ -523,7 +523,7 @@ void RenderTableStage(guikit::Context& ui, DemoContext& ctx) {
                     const keel::usize st = logicalIdx % 17;
                     const char* stText = (st == 0) ? "ARCHIVED" : ((st == 5) ? "PENDING" : "READY");
                     const UiVariant stVar = (st == 0) ? UiVariant::Muted : ((st == 5) ? UiVariant::Warning : UiVariant::Success);
-                    guikit::Tag(ui, stText, {.variant = stVar, .style = TagStyle::Soft, .size = g_tableDemo.cellWidgetSize});
+                    guikit::Tag(ui, stText, {.size = g_tableDemo.cellWidgetSize, .style = TagStyle::Soft, .variant = stVar});
                 }
             }
         }
@@ -623,7 +623,7 @@ void RenderTableStage(guikit::Context& ui, DemoContext& ctx) {
                             } else if (c == 1) {
                                 guikit::Text(ui, ui.Format("Initiative #{}", idx + 1));
                             } else if (c == 2) {
-                                guikit::Tag(ui, kTeams[idx % kTeams.size()], {.variant = UiVariant::Info, .style = TagStyle::Soft, .size = g_tableDemo.cellWidgetSize});
+                                guikit::Tag(ui, kTeams[idx % kTeams.size()], {.size = g_tableDemo.cellWidgetSize, .style = TagStyle::Soft, .variant = UiVariant::Info});
                             } else if (c == 3) {
                                 guikit::Text(ui, kRegions[(idx * 3) % kRegions.size()], {.variant = UiVariant::Secondary});
                             } else if (c >= 4 && c < 20) {
@@ -645,9 +645,9 @@ void RenderTableStage(guikit::Context& ui, DemoContext& ctx) {
                                 });
                             } else if (c == 23) {
                                 guikit::Tag(ui, (variance >= 0) ? "ON TRACK" : "OVER", {
-                                    .variant = (variance >= 0) ? UiVariant::Success : UiVariant::Warning,
+                                    .size = g_tableDemo.cellWidgetSize,
                                     .style = TagStyle::Soft,
-                                    .size = g_tableDemo.cellWidgetSize
+                                    .variant = (variance >= 0) ? UiVariant::Success : UiVariant::Warning
                                 });
                             }
                         }

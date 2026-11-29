@@ -73,9 +73,9 @@ void RenderScrollAreaStage(guikit::Context& ui, DemoContext&) {
     if (auto scroll = guikit::ScrollArea(ui, {
         .orientation = orient,
         .scrollbar = policy,
-        .align = (orient == guikit::Orientation::Horizontal) ? guikit::Alignment::Center : guikit::Alignment::Stretch,
         .gap = s_scroll.gap,
         .padding = guikit::Padding::All(s_scroll.padding),
+        .align = (orient == guikit::Orientation::Horizontal) ? guikit::Alignment::Center : guikit::Alignment::Stretch,
         .width = guikit::SizeMode::Stretch,
         .height = guikit::SizeMode::Stretch,
         .background = {pal.background.WithAlphaF(0.45f)},
@@ -87,8 +87,8 @@ void RenderScrollAreaStage(guikit::Context& ui, DemoContext&) {
             for (keel::u32 i = 0; i < count; ++i) {
                 auto scope = ui.IdScope(keel::as<keel::u64>(i));
                 if (auto card = guikit::Card(ui, {
-                    .width = guikit::SizeMode::Stretch,
-                    .padding = guikit::Padding::Symmetric(14.0f, 10.0f)
+                    .padding = guikit::Padding::Symmetric(14.0f, 10.0f),
+                    .width = guikit::SizeMode::Stretch
                 })) {
                     guikit::Text(ui, ui.Format("Item {:02u}", i + 1u));
                 }
@@ -98,9 +98,9 @@ void RenderScrollAreaStage(guikit::Context& ui, DemoContext&) {
             for (keel::u32 i = 0; i < count; ++i) {
                 auto scope = ui.IdScope(keel::as<keel::u64>(i));
                 if (auto card = guikit::Card(ui, {
+                    .padding = guikit::Padding::All(14.0f),
                     .width = 192.0f,
-                    .height = 180.0f,
-                    .padding = guikit::Padding::All(14.0f)
+                    .height = 180.0f
                 })) {
                     guikit::Text(ui, ui.Format("Item {:02u}", i + 1u));
                 }
@@ -118,9 +118,9 @@ void RenderScrollAreaStage(guikit::Context& ui, DemoContext&) {
                     for (keel::u32 c = 0; c < cols; ++c) {
                         auto colScope = ui.IdScope(keel::as<keel::u64>(c));
                         if (auto cell = guikit::Card(ui, {
+                            .padding = guikit::Padding::All(10.0f),
                             .width = 160.0f,
-                            .height = 84.0f,
-                            .padding = guikit::Padding::All(10.0f)
+                            .height = 84.0f
                         })) {
                             guikit::Text(ui, ui.Format("R{:02u} · C{:02u}", r + 1u, c + 1u));
                         }

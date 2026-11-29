@@ -110,10 +110,10 @@ void DemoWindow::RenderTopToolbar(guikit::Context& ui) {
         m_shellControls.RenderSidebarToggle(*this, tb, m_inspectorSidebarMode, "Inspector", "Inspector Sidebar", guikit::Icon::Settings());
         if (tb.Toggle(m_demoCtx.previewShowCode, {
             .text = "Code",
+            .icon = m_demoCtx.previewShowCode ? guikit::Icon::Eye() : guikit::Icon::EyeOff(),
             .tooltip = m_demoCtx.previewShowCode
                 ? "Generated C++20 Code Panel: Expanded (Click to Collapse)"
                 : "Generated C++20 Code Panel: Collapsed (Click to Expand)",
-            .icon = m_demoCtx.previewShowCode ? guikit::Icon::Eye() : guikit::Icon::EyeOff(),
             .variant = guikit::UiVariant::Primary
         }).changed) {
             ui.InvalidateAll();
@@ -475,9 +475,9 @@ void DemoWindow::RenderCodePanel(guikit::Context& ui) {
             codeTb.Spacer();
             if (codeTb.Action({
                 .text = "Close",
-                .tooltip = "Close Code Panel",
                 .icon = guikit::Icon::Close(),
-                .square = true
+                .square = true,
+                .tooltip = "Close Code Panel"
             }).clicked) {
                 m_demoCtx.previewShowCode = false;
                 ui.InvalidateAll();
@@ -563,29 +563,29 @@ void DemoWindow::RenderBottomStatusBar(guikit::Context& ui) {
         sb.Spacer();
 
         static const keel::StaticArray<guikit::CommandPaletteItem, 23> kGlobalCommands = {{
-            {.label = "Go to Theme Studio (Palette × Chrome × Fill)", .category = "Style",    .description = "Presets, ChromeStyle, FillStyle, WCAG & JSON", .icon = guikit::Icon::Eye()},
-            {.label = "Go to Element Form-Field Wrapper",             .category = "Layout",   .description = "5 ElementLayout modes & composite slots",      .icon = guikit::Icon::Settings()},
-            {.label = "Go to SplitView Resizable Panes",              .category = "Layout",   .description = "Horizontal & Vertical splitters",              .icon = guikit::Icon::Copy()},
-            {.label = "Go to Modal Dialogs",                          .category = "Overlays", .description = "Backdrops, confirmation & form modals",        .icon = guikit::Icon::Copy()},
-            {.label = "Go to Popover Floating Card",                  .category = "Overlays", .description = "Anchored non-modal card & placements",         .icon = guikit::Icon::Flash()},
-            {.label = "Go to ContextMenu",                            .category = "Overlays", .description = "Right-click & cursor-anchored menus",          .icon = guikit::Icon::Settings()},
-            {.label = "Go to Toast Notifications",                    .category = "Overlays", .description = "Stacked notifications, variants & timers",     .icon = guikit::Icon::Info()},
-            {.label = "Go to CommandPalette",                         .category = "Overlays", .description = "Fuzzy search launcher (Ctrl+K)",               .icon = guikit::Icon::Search()},
-            {.label = "Go to Tooltip Hover Hints",                    .category = "Overlays", .description = "Declarative, rich text & cursor-tracking",     .icon = guikit::Icon::Eye()},
-            {.label = "Go to MenuButton Dropdown Trigger",            .category = "Actions",  .description = "Autonomous MenuScope & item-array button",     .icon = guikit::Icon::ChevronDown()},
-            {.label = "Go to SplitButton Primary + Menu",             .category = "Actions",  .description = "Dual-zone primary action & dropdown chevron",  .icon = guikit::Icon::Play()},
-            {.label = "Go to Breadcrumb Path Navigation",             .category = "Actions",  .description = "Hierarchical path trail & collapse",           .icon = guikit::Icon::Folder()},
-            {.label = "Go to Pagination Control",                     .category = "Actions",  .description = "Page numbers & smart ellipsis jump",           .icon = guikit::Icon::ArrowRight()},
-            {.label = "Go to Select / MultiSelect / ComboBox",        .category = "Fields",   .description = "Dropdown, live filter & tag chips",            .icon = guikit::Icon::Plus()},
-            {.label = "Go to DatePicker & TimePicker",                .category = "Fields",   .description = "Calendar grid & time stepper",                 .icon = guikit::Icon::Edit()},
-            {.label = "Go to SpinBox Numeric Stepper",                .category = "Fields",   .description = "Inline, Detached & Split steppers",            .icon = guikit::Icon::Plus()},
-            {.label = "Go to TagInput Editable Chips",                .category = "Fields",   .description = "Editable tag pills & delimiter split",         .icon = guikit::Icon::Edit()},
-            {.label = "Go to ColorPicker HSV/HEX",                    .category = "Fields",   .description = "2D SV canvas, hue & alpha sliders",            .icon = guikit::Icon::Eye()},
-            {.label = "Go to LevelMeter / Segmented VU Meter",        .category = "Display",  .description = "LED dB meters, peak-hold & clip LED",          .icon = guikit::Icon::Play()},
-            {.label = "Go to Table / Virtualized Grid",               .category = "Views",    .description = "100,000 rows virtualized data grid",           .icon = guikit::Icon::Copy()},
-            {.label = "Toggle Preview Dark / Light Theme",            .category = "Style",    .description = "Switch stage palette mode (Theme Studio)",     .icon = guikit::Icon::Refresh()},
-            {.label = "Toggle Generated C++20 Code Panel",            .category = "View",     .description = "Show or hide bottom code generator",           .icon = guikit::Icon::Eye()},
-            {.label = "Toggle Docked / Floating Island Shell",        .category = "View",     .description = "Switch between flush IDE & floating island frame", .icon = guikit::Icon::Copy()}
+            {.text = "Go to Theme Studio (Palette × Chrome × Fill)", .category = "Style",    .description = "Presets, ChromeStyle, FillStyle, WCAG & JSON", .icon = guikit::Icon::Eye()},
+            {.text = "Go to Element Form-Field Wrapper",             .category = "Layout",   .description = "5 ElementLayout modes & composite slots",      .icon = guikit::Icon::Settings()},
+            {.text = "Go to SplitView Resizable Panes",              .category = "Layout",   .description = "Horizontal & Vertical splitters",              .icon = guikit::Icon::Copy()},
+            {.text = "Go to Modal Dialogs",                          .category = "Overlays", .description = "Backdrops, confirmation & form modals",        .icon = guikit::Icon::Copy()},
+            {.text = "Go to Popover Floating Card",                  .category = "Overlays", .description = "Anchored non-modal card & placements",         .icon = guikit::Icon::Flash()},
+            {.text = "Go to ContextMenu",                            .category = "Overlays", .description = "Right-click & cursor-anchored menus",          .icon = guikit::Icon::Settings()},
+            {.text = "Go to Toast Notifications",                    .category = "Overlays", .description = "Stacked notifications, variants & timers",     .icon = guikit::Icon::Info()},
+            {.text = "Go to CommandPalette",                         .category = "Overlays", .description = "Fuzzy search launcher (Ctrl+K)",               .icon = guikit::Icon::Search()},
+            {.text = "Go to Tooltip Hover Hints",                    .category = "Overlays", .description = "Declarative, rich text & cursor-tracking",     .icon = guikit::Icon::Eye()},
+            {.text = "Go to MenuButton Dropdown Trigger",            .category = "Actions",  .description = "Autonomous MenuScope & item-array button",     .icon = guikit::Icon::ChevronDown()},
+            {.text = "Go to SplitButton Primary + Menu",             .category = "Actions",  .description = "Dual-zone primary action & dropdown chevron",  .icon = guikit::Icon::Play()},
+            {.text = "Go to Breadcrumb Path Navigation",             .category = "Actions",  .description = "Hierarchical path trail & collapse",           .icon = guikit::Icon::Folder()},
+            {.text = "Go to Pagination Control",                     .category = "Actions",  .description = "Page numbers & smart ellipsis jump",           .icon = guikit::Icon::ArrowRight()},
+            {.text = "Go to Select / MultiSelect / ComboBox",        .category = "Fields",   .description = "Dropdown, live filter & tag chips",            .icon = guikit::Icon::Plus()},
+            {.text = "Go to DatePicker & TimePicker",                .category = "Fields",   .description = "Calendar grid & time stepper",                 .icon = guikit::Icon::Edit()},
+            {.text = "Go to SpinBox Numeric Stepper",                .category = "Fields",   .description = "Inline, Detached & Split steppers",            .icon = guikit::Icon::Plus()},
+            {.text = "Go to TagInput Editable Chips",                .category = "Fields",   .description = "Editable tag pills & delimiter split",         .icon = guikit::Icon::Edit()},
+            {.text = "Go to ColorPicker HSV/HEX",                    .category = "Fields",   .description = "2D SV canvas, hue & alpha sliders",            .icon = guikit::Icon::Eye()},
+            {.text = "Go to LevelMeter / Segmented VU Meter",        .category = "Display",  .description = "LED dB meters, peak-hold & clip LED",          .icon = guikit::Icon::Play()},
+            {.text = "Go to Table / Virtualized Grid",               .category = "Views",    .description = "100,000 rows virtualized data grid",           .icon = guikit::Icon::Copy()},
+            {.text = "Toggle Preview Dark / Light Theme",            .category = "Style",    .description = "Switch stage palette mode (Theme Studio)",     .icon = guikit::Icon::Refresh()},
+            {.text = "Toggle Generated C++20 Code Panel",            .category = "View",     .description = "Show or hide bottom code generator",           .icon = guikit::Icon::Eye()},
+            {.text = "Toggle Docked / Floating Island Shell",        .category = "View",     .description = "Switch between flush IDE & floating island frame", .icon = guikit::Icon::Copy()}
         }};
 
         const auto cmdResp = m_shellControls.RenderCommandPalette(*this, sb, kGlobalCommands);

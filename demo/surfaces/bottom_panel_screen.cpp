@@ -66,10 +66,10 @@ void RenderBottomPanelStage(guikit::Context& ui, DemoContext& /*ctx*/) {
     })) {
             // Main workspace area above the bottom panel (Card adapts seamlessly to Docked vs Floating shell)
             if (auto mainArea = guikit::Card(ui, {
-                .width = guikit::SizeMode::Stretch,
-                .height = guikit::SizeMode::Stretch,
                 .gap = 10.0f,
-                .padding = guikit::Padding::All(20.0f)
+                .padding = guikit::Padding::All(20.0f),
+                .width = guikit::SizeMode::Stretch,
+                .height = guikit::SizeMode::Stretch
             })) {
                 guikit::Heading(ui, {
                     .label = "Workspace Viewport",
@@ -104,9 +104,9 @@ void RenderBottomPanelStage(guikit::Context& ui, DemoContext& /*ctx*/) {
                     .size = guikit::UiSize::Sm
                 })) {
                     static const keel::StaticArray<guikit::TabItem, 3> kTabs = {{
-                        {.label = "Output",   .icon = guikit::Icon::Info()},
-                        {.label = "Problems", .icon = guikit::Icon::Warning(), .badge = "6"},
-                        {.label = "Terminal", .icon = guikit::Icon::Play()}
+                        {.text = "Output",   .icon = guikit::Icon::Info()},
+                        {.text = "Problems", .icon = guikit::Icon::Warning(), .badge = "6"},
+                        {.text = "Terminal", .icon = guikit::Icon::Play()}
                     }};
                     bar.Items(s_bp.activeTab, kTabs);
                     if (bar.Action({.tooltip = "Close Panel", .icon = guikit::Icon::Close(), .square = true}).clicked) {
@@ -143,9 +143,9 @@ void RenderBottomPanelStage(guikit::Context& ui, DemoContext& /*ctx*/) {
                                 .width = guikit::SizeMode::Stretch
                             })) {
                                 guikit::Tag(ui, kDiags[i].severity, {
-                                    .variant = kDiags[i].variant,
+                                    .size = guikit::UiSize::Xs,
                                     .style = guikit::TagStyle::Soft,
-                                    .size = guikit::UiSize::Xs
+                                    .variant = kDiags[i].variant
                                 });
                                 guikit::Text(ui, kDiags[i].location, {
                                     .role = guikit::TextRole::CodeSmall,

@@ -150,9 +150,9 @@ void RenderSystemDialogsStage(guikit::Context& ui, DemoContext& /*ctx*/) {
         });
 
         if (auto card = guikit::Card(ui, {
-            .width = guikit::SizeMode::Stretch,
             .gap = 12.0f,
-            .padding = guikit::Padding::All(16.0f)
+            .padding = guikit::Padding::All(16.0f),
+            .width = guikit::SizeMode::Stretch
         })) {
             const auto filters = ActiveFilters();
             if (auto row = guikit::Wrap(ui, {.gap = 8.0f})) {
@@ -226,9 +226,9 @@ void RenderSystemDialogsStage(guikit::Context& ui, DemoContext& /*ctx*/) {
         });
 
         if (auto card = guikit::Card(ui, {
-            .width = guikit::SizeMode::Stretch,
             .gap = 12.0f,
-            .padding = guikit::Padding::All(16.0f)
+            .padding = guikit::Padding::All(16.0f),
+            .width = guikit::SizeMode::Stretch
         })) {
             if (auto row = guikit::Wrap(ui, {.gap = 8.0f})) {
                 if (guikit::Button(ui, {

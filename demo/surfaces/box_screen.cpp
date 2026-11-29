@@ -119,9 +119,9 @@ void RenderBoxStage(guikit::Context& ui, DemoContext& ctx) {
     if (variant == 0u) {
         if (auto box = guikit::Box(ui, {
             .gap = s_box.gap,
+            .padding = guikit::Padding::All(s_box.padding),
             .width = s_box.fullWidth ? guikit::SizeMode::Stretch : guikit::SizeMode::Fit,
             .minWidth = s_box.fullWidth ? keel::Optional<keel::f32>{keel::kNullOpt} : keel::Optional<keel::f32>{s_box.minWidth},
-            .padding = guikit::Padding::All(s_box.padding),
             .background = BgPresetToStateColor(s_box.bgIdx),
             .border = {
                 .width = s_box.borderWidth,
@@ -139,8 +139,8 @@ void RenderBoxStage(guikit::Context& ui, DemoContext& ctx) {
 
             if (auto inner = guikit::Box(ui, {
                 .gap = 6.0f,
-                .width = guikit::SizeMode::Stretch,
                 .padding = guikit::Padding::All(10.0f),
+                .width = guikit::SizeMode::Stretch,
                 .background = {pal.background.WithAlphaF(0.6f)},
                 .border = {.width = 1.0f, .color = {pal.borderSubtle}},
                 .surface = guikit::SurfaceRole::Sunken,
@@ -174,17 +174,17 @@ void RenderBoxStage(guikit::Context& ui, DemoContext& ctx) {
                 if (auto cell = grid.Cell6()) {
                     if (auto box = guikit::Box(ui, {
                         .gap = s_box.gap,
+                        .padding = guikit::Padding::All(s_box.padding),
                         .width = guikit::SizeMode::Stretch,
                         .minHeight = 104.0f,
-                        .padding = guikit::Padding::All(s_box.padding),
                         .border = {.width = 1.0f},
                         .surface = kRoles[i],
                         .clipChildren = s_box.clipChildren
                     })) {
                         guikit::Tag(ui, kBoxSurfaceNames[i], {
-                            .variant = (i == 2u) ? guikit::UiVariant::Primary : ((i == 3u) ? guikit::UiVariant::Info : guikit::UiVariant::Secondary),
+                            .size = guikit::UiSize::Sm,
                             .style = guikit::TagStyle::Soft,
-                            .size = guikit::UiSize::Sm
+                            .variant = (i == 2u) ? guikit::UiVariant::Primary : ((i == 3u) ? guikit::UiVariant::Info : guikit::UiVariant::Secondary)
                         });
                         guikit::Text(ui, {kDescs[i], guikit::TextWrap::Word()}, {
                             .role = guikit::TextRole::BodySmall,

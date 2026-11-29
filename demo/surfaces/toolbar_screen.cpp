@@ -118,42 +118,42 @@ void RenderToolbarStage(guikit::Context& ui, DemoContext& ctx) {
         })) {
             tb.Option(s_tb.activeTool, 0, {
                 .text = "Select",
-                .tooltip = "Select Tool (V)",
                 .icon = guikit::Icon::Check(),
-                .variant = toolVar,
-                .square = isSq
+                .square = isSq,
+                .tooltip = "Select Tool (V)",
+                .variant = toolVar
             });
             tb.Option(s_tb.activeTool, 1, {
                 .text = "Pan",
-                .tooltip = "Pan Viewport (H)",
                 .icon = guikit::Icon::Folder(),
-                .variant = toolVar,
-                .square = isSq
+                .square = isSq,
+                .tooltip = "Pan Viewport (H)",
+                .variant = toolVar
             });
             tb.Option(s_tb.activeTool, 2, {
                 .text = "Measure",
-                .tooltip = "Measure Cursor (M)",
                 .icon = guikit::Icon::Search(),
-                .variant = toolVar,
-                .square = isSq
+                .square = isSq,
+                .tooltip = "Measure Cursor (M)",
+                .variant = toolVar
             });
 
             tb.Separator();
 
             tb.Toggle(s_tb.snapToGrid, {
                 .text = "Snap",
-                .tooltip = "Toggle Grid Snapping",
                 .icon = guikit::Icon::Settings(),
-                .variant = guikit::UiVariant::Info,
-                .square = isSq
+                .square = isSq,
+                .tooltip = "Toggle Grid Snapping",
+                .variant = guikit::UiVariant::Info
             });
             tb.Toggle(s_tb.livePreview, {
                 .text = s_tb.livePreview ? "Live" : "Preview",
-                .tooltip = "Toggle Live Preview",
                 .icon = s_tb.livePreview ? guikit::Icon::Pause() : guikit::Icon::Play(),
-                .variant = s_tb.livePreview ? guikit::UiVariant::Success : guikit::UiVariant::Warning,
                 .square = isSq,
-                .badge = (s_tb.showBadges && s_tb.livePreview) ? "LIVE" : ""
+                .badge = (s_tb.showBadges && s_tb.livePreview) ? "LIVE" : "",
+                .tooltip = "Toggle Live Preview",
+                .variant = s_tb.livePreview ? guikit::UiVariant::Success : guikit::UiVariant::Warning
             });
 
             static constexpr keel::StaticArray<keel::StringRef, 3> kSyncModes = {
@@ -161,23 +161,23 @@ void RenderToolbarStage(guikit::Context& ui, DemoContext& ctx) {
             };
             tb.SplitToggle(s_tb.syncEnabled, s_tb.syncMode, kSyncModes, {
                 .text = kSyncModes[keel::as<keel::usize>(keel::clamp(s_tb.syncMode, 0, 2))],
-                .tooltip = "Toggle Sync & Select Mode",
                 .icon = guikit::Icon::Flash(),
-                .square = isSq
+                .square = isSq,
+                .tooltip = "Toggle Sync & Select Mode"
             });
 
             tb.Separator();
 
             tb.Dropdown({
                 .text = "Export",
-                .tooltip = "Export Snapshot",
                 .icon = guikit::Icon::Save(),
                 .square = isSq,
-                .badge = s_tb.showBadges ? "3" : ""
+                .badge = s_tb.showBadges ? "3" : "",
+                .tooltip = "Export Snapshot"
             }, {
-                {.label = "Export Vector SVG...",   .shortcut = "Ctrl+E",       .icon = guikit::Icon::Folder()},
-                {.label = "Export JSON Data...",    .shortcut = "Ctrl+Shift+E", .icon = guikit::Icon::Copy(), .separatorAfter = true},
-                {.label = "Copy Clipboard Summary", .shortcut = "Ctrl+C",       .icon = guikit::Icon::Check()}
+                {.text = "Export Vector SVG...",   .shortcut = "Ctrl+E",       .icon = guikit::Icon::Folder()},
+                {.text = "Export JSON Data...",    .shortcut = "Ctrl+Shift+E", .icon = guikit::Icon::Copy(), .separatorAfter = true},
+                {.text = "Copy Clipboard Summary", .shortcut = "Ctrl+C",       .icon = guikit::Icon::Check()}
             });
 
             if (isFloating) {
@@ -187,9 +187,9 @@ void RenderToolbarStage(guikit::Context& ui, DemoContext& ctx) {
             }
             if (tb.Action({
                 .text = "Reset",
-                .tooltip = "Reset Toolbar State",
                 .icon = guikit::Icon::Refresh(),
-                .square = isSq
+                .square = isSq,
+                .tooltip = "Reset Toolbar State"
             }).clicked) {
                 s_tb.activeTool = 0;
                 s_tb.snapToGrid = true;
@@ -233,20 +233,20 @@ void RenderToolbarStage(guikit::Context& ui, DemoContext& ctx) {
             // Standalone shell panel: separate from workspace Card in Floating, flush in Docked
             renderToolbarWidget();
             if (auto workspace = guikit::Card(ui, {
-                .width = guikit::SizeMode::Stretch,
-                .height = guikit::SizeMode::Stretch,
                 .gap = 0.0f,
-                .padding = guikit::Padding{}
+                .padding = guikit::Padding{},
+                .width = guikit::SizeMode::Stretch,
+                .height = guikit::SizeMode::Stretch
             })) {
                 renderStatusBody();
             }
         } else if (isFloating) {
             // Compact floating tool palette hovering inside the workspace Card
             if (auto workspace = guikit::Card(ui, {
-                .width = guikit::SizeMode::Stretch,
-                .height = guikit::SizeMode::Stretch,
                 .gap = 0.0f,
-                .padding = guikit::Padding::All(12.0f)
+                .padding = guikit::Padding::All(12.0f),
+                .width = guikit::SizeMode::Stretch,
+                .height = guikit::SizeMode::Stretch
             })) {
                 if (isVert) {
                     if (auto stage = guikit::Row(ui, {
@@ -273,10 +273,10 @@ void RenderToolbarStage(guikit::Context& ui, DemoContext& ctx) {
         } else {
             // Integrated flush header strip docked inside the workspace Card
             if (auto workspace = guikit::Card(ui, {
-                .width = guikit::SizeMode::Stretch,
-                .height = guikit::SizeMode::Stretch,
                 .gap = 0.0f,
                 .padding = guikit::Padding{},
+                .width = guikit::SizeMode::Stretch,
+                .height = guikit::SizeMode::Stretch,
                 .clipChildren = true
             })) {
                 if (isVert) {
@@ -354,8 +354,8 @@ keel::String GenerateToolbarCode(const DemoContext& ctx) {
         "{}    }});\n"
         "{}    tb.Separator();\n"
         "{}    auto menu = tb.Dropdown({{.text = \"Export\"{}}}, {{\n"
-        "{}        {{.label = \"Export Vector SVG...\", .shortcut = \"Ctrl+E\", .icon = guikit::Icon::Folder()}},\n"
-        "{}        {{.label = \"Copy Summary\",         .shortcut = \"Ctrl+C\", .icon = guikit::Icon::Check()}}\n"
+        "{}        {{.text = \"Export Vector SVG...\", .shortcut = \"Ctrl+E\", .icon = guikit::Icon::Folder()}},\n"
+        "{}        {{.text = \"Copy Summary\",         .shortcut = \"Ctrl+C\", .icon = guikit::Icon::Check()}}\n"
         "{}    }});\n"
         "{}    {}\n"
         "{}    if (tb.Action({{.text = \"Reset\", .icon = guikit::Icon::Refresh(), .square = {}}}).clicked) {{ /* ... */ }}\n"

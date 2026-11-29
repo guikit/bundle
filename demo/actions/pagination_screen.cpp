@@ -94,8 +94,8 @@ void RenderPaginationStage(guikit::Context& ui, DemoContext& ctx) {
 
     if (s_pg.showSurfaceBox) {
         if (auto well = guikit::Box(ui, {
-            .width = guikit::SizeMode::Fit,
             .padding = guikit::Padding::Symmetric(10.0f, 6.0f),
+            .width = guikit::SizeMode::Fit,
             .border = {.width = 1.0f},
             .surface = guikit::SurfaceRole::Flat
         })) {

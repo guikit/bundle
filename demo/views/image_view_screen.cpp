@@ -25,7 +25,6 @@ struct ImageViewDemoState {
     ImageViewParams paramsMono{};
     ImageViewParams paramsRgb{};
     ImageViewOptions viewOpts{
-        .height = SizeMode::Stretch,
         .showSidebar = true,
         .sidebarOnRight = false,
         .sidebarWidth = 300.0f,
@@ -33,7 +32,8 @@ struct ImageViewDemoState {
         .showStatusBar = true,
         .showPixelGridAtHighZoom = true,
         .enableLineProfile = true,
-        .enableCtrlWlDrag = true
+        .enableCtrlWlDrag = true,
+        .height = SizeMode::Stretch
     };
     ImageViewResponse lastResp{};
 

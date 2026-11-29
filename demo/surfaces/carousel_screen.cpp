@@ -87,8 +87,8 @@ void RenderCarouselStage(guikit::Context& ui, DemoContext& ctx) {
             };
 
             if (auto frame = guikit::Box(ui, {
-                .width = guikit::SizeMode::Stretch,
                 .padding = guikit::Padding::All(6.0f),
+                .width = guikit::SizeMode::Stretch,
                 .background = {pal.background.WithAlphaF(0.45f)},
                 .border = {.width = 1.0f, .radius = ui.GetTheme().GetRadius(guikit::UiSize::Md), .color = {pal.borderSubtle}},
                 .clipChildren = true
@@ -108,19 +108,19 @@ void RenderCarouselStage(guikit::Context& ui, DemoContext& ctx) {
                             : guikit::AxisSize::Fixed(kCardHeights[i % kCardHeights.size()]);
 
                         if (auto card = guikit::Card(ui, {
-                            .width = 164.0f,
-                            .height = cardH,
                             .gap = 8.0f,
                             .padding = guikit::Padding::All(12.0f),
+                            .width = 164.0f,
+                            .height = cardH,
                             .border = {
                                 .width = isSelected ? 2.0f : 1.0f,
                                 .color = isSelected ? guikit::StateColor::Primary() : guikit::StateColor{}
                             }
                         })) {
                             guikit::Tag(ui, kTags[i % kTags.size()], {
-                                .variant = isSelected ? guikit::UiVariant::Primary : guikit::UiVariant::Secondary,
+                                .size = guikit::UiSize::Xs,
                                 .style = guikit::TagStyle::Soft,
-                                .size = guikit::UiSize::Xs
+                                .variant = isSelected ? guikit::UiVariant::Primary : guikit::UiVariant::Secondary
                             });
                             guikit::Text(ui, kTitles[i % kTitles.size()], {.role = guikit::TextRole::LabelLarge});
                             guikit::Spacer(ui);
@@ -151,8 +151,8 @@ void RenderCarouselStage(guikit::Context& ui, DemoContext& ctx) {
             };
 
             if (auto frame = guikit::Box(ui, {
-                .width = guikit::SizeMode::Stretch,
                 .padding = guikit::Padding::Symmetric(6.0f, 4.0f),
+                .width = guikit::SizeMode::Stretch,
                 .background = {pal.background.WithAlphaF(0.45f)},
                 .border = {.width = 1.0f, .radius = ui.GetTheme().GetRadius(guikit::UiSize::Md), .color = {pal.borderSubtle}},
                 .clipChildren = true

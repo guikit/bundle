@@ -73,9 +73,9 @@ void RenderModalStage(guikit::Context& ui, DemoContext&) {
         .padding = guikit::Padding::All(16.0f)
     })) {
         if (auto card = guikit::Card(ui, {
-            .width = s_modal.modalWidth,
             .gap = 12.0f,
             .padding = guikit::Padding::All(18.0f),
+            .width = s_modal.modalWidth,
             .surface = guikit::SurfaceRole::Raised
         })) {
             if (auto hdr = guikit::Row(ui, {.gap = 8.0f, .align = guikit::Alignment::Center})) {

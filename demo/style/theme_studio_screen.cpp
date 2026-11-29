@@ -105,8 +105,8 @@ namespace {
 void RenderColorSwatchCard(guikit::Context& ui, keel::StringRef name, guikit::Color color, guikit::Color borderCol, keel::f32 radius) {
     const guikit::Color ink = guikit::Color::BestTextColor(color, guikit::Color::Hex(0x0F172AFF), guikit::Color::Hex(0xFFFFFFFF));
     if (auto tile = guikit::Box(ui, {
-        .width = 114.0f,
         .padding = guikit::Padding::Symmetric(9.0f, 7.0f),
+        .width = 114.0f,
         .background = guikit::StateColor{color},
         .border = {.width = 1.0f, .radius = radius, .color = guikit::StateColor{borderCol}}
     })) {
@@ -177,8 +177,8 @@ void RenderTokensTab(guikit::Context& ui, const guikit::UiTheme& built) {
                         guikit::Text(ui, ui.Format("{:.1f}:1", ratio), {.role = guikit::TextRole::TitleSmall});
                         guikit::Spacer(ui);
                         guikit::Tag(ui, ContrastGradeLabel(ratio), {
-                            .variant = ContrastBadgeVariant(ratio),
-                            .size = guikit::UiSize::Xs
+                            .size = guikit::UiSize::Xs,
+                            .variant = ContrastBadgeVariant(ratio)
                         });
                     }
                 }
@@ -464,14 +464,14 @@ void RenderSurfacesTab(guikit::Context& ui, const guikit::UiTheme& built, ThemeS
             guikit::Spacer(ui);
             const bool gpuBlur = (ui.GetCanvas() != nullptr && ui.GetCanvas()->SupportsBackdropBlur());
             guikit::Tag(ui, gpuBlur ? "GPU Backdrop Blur" : "Software Fallback", {
-                .variant = gpuBlur ? guikit::UiVariant::Success : guikit::UiVariant::Info,
-                .size = guikit::UiSize::Xs
+                .size = guikit::UiSize::Xs,
+                .variant = gpuBlur ? guikit::UiVariant::Success : guikit::UiVariant::Info
             });
         }
         const keel::f32 stageRadius = built.GetRadius(guikit::UiSize::Md);
         if (auto stage = guikit::Box(ui, {
-            .width = guikit::SizeMode::Stretch,
             .padding = guikit::Padding::All(16.0f),
+            .width = guikit::SizeMode::Stretch,
             .border = {.width = 1.0f, .radius = stageRadius, .color = guikit::StateColor{built.palette.border}},
             .clipChildren = true
         })) {
@@ -506,9 +506,9 @@ void RenderSurfacesTab(guikit::Context& ui, const guikit::UiTheme& built, ThemeS
                         .variant = guikit::UiVariant::Secondary
                     });
                     if (auto tags = guikit::Wrap(ui, {.gap = 6.0f, .runGap = 6.0f})) {
-                        guikit::Tag(ui, "Refraction", {.variant = guikit::UiVariant::Primary, .size = guikit::UiSize::Xs});
-                        guikit::Tag(ui, "Dual-Kawase", {.variant = guikit::UiVariant::Info, .size = guikit::UiSize::Xs});
-                        guikit::Tag(ui, "WCAG Ink", {.variant = guikit::UiVariant::Success, .size = guikit::UiSize::Xs});
+                        guikit::Tag(ui, "Refraction", {.size = guikit::UiSize::Xs, .variant = guikit::UiVariant::Primary});
+                        guikit::Tag(ui, "Dual-Kawase", {.size = guikit::UiSize::Xs, .variant = guikit::UiVariant::Info});
+                        guikit::Tag(ui, "WCAG Ink", {.size = guikit::UiSize::Xs, .variant = guikit::UiVariant::Success});
                     }
                     guikit::Button(ui, {.text = "Confirm", .icon = guikit::Icon::Check(), .size = guikit::UiSize::Sm, .variant = guikit::UiVariant::Success});
                 }
@@ -697,9 +697,9 @@ void RenderActionsTab(guikit::Context& ui, ThemeStudioState& st) {
     if (auto card = guikit::Card(ui, {.gap = 10.0f, .padding = guikit::Padding::All(14.0f)})) {
         guikit::Heading(ui, {.label = "Dropdown Triggers", .level = guikit::HeadingLevel::H6});
         static constexpr keel::StaticArray<guikit::ContextMenuItem, 3> kDropItems = {{
-            {.label = "Export PNG", .icon = guikit::Icon::Save()},
-            {.label = "Export SVG", .icon = guikit::Icon::Copy()},
-            {.label = "Copy JSON",  .icon = guikit::Icon::Edit()}
+            {.text = "Export PNG", .icon = guikit::Icon::Save()},
+            {.text = "Export SVG", .icon = guikit::Icon::Copy()},
+            {.text = "Copy JSON",  .icon = guikit::Icon::Edit()}
         }};
         if (auto w = guikit::Wrap(ui, {.gap = 10.0f, .runGap = 8.0f})) {
             guikit::MenuButton(ui, kDropItems, {.text = "MenuButton", .icon = guikit::Icon::Settings()});
@@ -722,9 +722,9 @@ void RenderActionsTab(guikit::Context& ui, ThemeStudioState& st) {
         }
 
         static constexpr keel::StaticArray<guikit::TabItem, 3> kSubTabs = {{
-            {.label = "General"},
-            {.label = "Appearance"},
-            {.label = "Shortcuts"}
+            {.text = "General"},
+            {.text = "Appearance"},
+            {.text = "Shortcuts"}
         }};
         if (auto el = guikit::Element(ui, {.label = "TabBar"})) {
             guikit::TabBar(ui, st.sampleSubTabIdx, kSubTabs);
@@ -901,12 +901,12 @@ void RenderDisplayTab(guikit::Context& ui, ThemeStudioState& st) {
                     guikit::Text(ui, styleLabel, {.role = guikit::TextRole::CodeSmall, .variant = guikit::UiVariant::Muted});
                 }
                 if (auto w = guikit::Wrap(ui, {.gap = 6.0f, .runGap = 6.0f})) {
-                    guikit::Tag(ui, "Default", {.variant = guikit::UiVariant::Default, .style = ts, .size = guikit::UiSize::Sm});
-                    guikit::Tag(ui, "Primary", {.variant = guikit::UiVariant::Primary, .style = ts, .size = guikit::UiSize::Sm});
-                    guikit::Tag(ui, "Success", {.variant = guikit::UiVariant::Success, .style = ts, .size = guikit::UiSize::Sm});
-                    guikit::Tag(ui, "Warning", {.variant = guikit::UiVariant::Warning, .style = ts, .size = guikit::UiSize::Sm});
-                    guikit::Tag(ui, "Danger",  {.variant = guikit::UiVariant::Danger,  .style = ts, .size = guikit::UiSize::Sm});
-                    guikit::Tag(ui, "Info",    {.variant = guikit::UiVariant::Info,    .style = ts, .size = guikit::UiSize::Sm});
+                    guikit::Tag(ui, "Default", {.size = guikit::UiSize::Sm, .style = ts, .variant = guikit::UiVariant::Default});
+                    guikit::Tag(ui, "Primary", {.size = guikit::UiSize::Sm, .style = ts, .variant = guikit::UiVariant::Primary});
+                    guikit::Tag(ui, "Success", {.size = guikit::UiSize::Sm, .style = ts, .variant = guikit::UiVariant::Success});
+                    guikit::Tag(ui, "Warning", {.size = guikit::UiSize::Sm, .style = ts, .variant = guikit::UiVariant::Warning});
+                    guikit::Tag(ui, "Danger",  {.size = guikit::UiSize::Sm, .style = ts, .variant = guikit::UiVariant::Danger});
+                    guikit::Tag(ui, "Info",    {.size = guikit::UiSize::Sm, .style = ts, .variant = guikit::UiVariant::Info});
                 }
             }
         };
@@ -1475,9 +1475,9 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
             }
         }
         if (st.jsonImportStatus == 1) {
-            guikit::Tag(ui, "JSON Applied", {.variant = guikit::UiVariant::Success, .size = guikit::UiSize::Xs});
+            guikit::Tag(ui, "JSON Applied", {.size = guikit::UiSize::Xs, .variant = guikit::UiVariant::Success});
         } else if (st.jsonImportStatus == -1) {
-            guikit::Tag(ui, "Invalid JSON syntax", {.variant = guikit::UiVariant::Danger, .size = guikit::UiSize::Xs});
+            guikit::Tag(ui, "Invalid JSON syntax", {.size = guikit::UiSize::Xs, .variant = guikit::UiVariant::Danger});
         }
         guikit::TextArea(ui, st.jsonDraft, {
             .autoHeight = false,
@@ -1593,8 +1593,8 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
             if (auto tb = guikit::Toolbar(ui, {.size = guikit::UiSize::Sm})) {
                 if (tb.Action({
                     .text = "Randomize",
-                    .tooltip = "Generate a harmonic color scheme",
                     .icon = guikit::Icon::Refresh(),
+                    .tooltip = "Generate a harmonic color scheme",
                     .style = guikit::ButtonStyle::Solid,
                     .variant = guikit::UiVariant::Primary
                 }).clicked) {
@@ -1603,8 +1603,8 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
                 }
                 if (tb.Action({
                     .text = "Reset",
-                    .tooltip = "Reset all theme studio overrides",
                     .icon = guikit::Icon::Close(),
+                    .tooltip = "Reset all theme studio overrides",
                     .style = guikit::ButtonStyle::Default,
                     .variant = guikit::UiVariant::Secondary
                 }).clicked) {
@@ -1625,8 +1625,8 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
                 }
                 if (tb.Toggle(st.enableLerp, {
                     .text = "Morph",
-                    .tooltip = "Toggle UiTheme::LerpColors color morphing",
                     .icon = guikit::Icon::Flash(),
+                    .tooltip = "Toggle UiTheme::LerpColors color morphing",
                     .variant = guikit::UiVariant::Warning
                 }).changed) {
                     ctx.RebuildPreviewTheme();
@@ -1642,13 +1642,13 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
             })) {
                 // Pinned taxonomy TabBar at top of workspace
                 static constexpr keel::StaticArray<guikit::TabItem, 7> kStageTabs = {{
-                    {.label = "Tokens"},
-                    {.label = "Typography"},
-                    {.label = "Surfaces"},
-                    {.label = "Actions"},
-                    {.label = "Fields"},
-                    {.label = "Controls"},
-                    {.label = "Display"}
+                    {.text = "Tokens"},
+                    {.text = "Typography"},
+                    {.text = "Surfaces"},
+                    {.text = "Actions"},
+                    {.text = "Fields"},
+                    {.text = "Controls"},
+                    {.text = "Display"}
                 }};
                 if (st.activeStageTab >= kStageTabs.size()) {
                     st.activeStageTab = 0u;

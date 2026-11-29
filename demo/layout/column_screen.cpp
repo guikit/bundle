@@ -36,9 +36,9 @@ void RenderColumnTile(
     guikit::AxisSize height
 ) {
     if (auto card = guikit::Card(ui, {
+        .padding = guikit::Padding::All(12.0f),
         .width = width,
-        .height = height,
-        .padding = guikit::Padding::All(12.0f)
+        .height = height
     })) {
         guikit::Text(ui, title);
     }

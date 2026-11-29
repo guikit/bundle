@@ -86,9 +86,9 @@ void RenderStatusBarStage(guikit::Context& ui, DemoContext& /*ctx*/) {
             });
 
             if (auto info = guikit::Card(ui, {
-                .width = guikit::SizeMode::Stretch,
                 .gap = 6.0f,
-                .padding = guikit::Padding::All(14.0f)
+                .padding = guikit::Padding::All(14.0f),
+                .width = guikit::SizeMode::Stretch
             })) {
                 guikit::Text(ui, "Last StatusBar Interaction", {.role = guikit::TextRole::LabelMedium, .variant = guikit::UiVariant::Secondary});
                 guikit::Text(ui, s_sb.lastEvent.as_ref(), {.role = guikit::TextRole::BodyMedium});

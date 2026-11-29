@@ -34,12 +34,12 @@ void RenderContextMenuInspector(guikit::Context& ui, DemoContext& ctx) {
 
 void RenderContextMenuStage(guikit::Context& ui, DemoContext& ctx) {
     const keel::StaticArray<guikit::ContextMenuItem, 6> menuItems = {{
-        {.label = "Edit Properties", .shortcut = "Enter",  .icon = guikit::Icon::Edit()},
-        {.label = "Copy Settings",   .shortcut = "Ctrl+C", .icon = guikit::Icon::Copy(), .separatorAfter = true},
-        {.label = "Add Bookmark",    .shortcut = "Ctrl+B", .checked = s_cm.itemBookmarked, .hasCheck = true},
-        {.label = "Snap to Grid",    .shortcut = "Ctrl+G", .checked = s_cm.itemGridSnap,   .hasCheck = true},
-        {.label = "Lock Position",   .shortcut = "Ctrl+L", .separatorAfter = true, .checked = s_cm.itemLocked, .hasCheck = true},
-        {.label = "Delete Item",     .shortcut = "Del",    .icon = guikit::Icon::Trash(), .variant = guikit::UiVariant::Danger}
+        {.text = "Edit Properties", .shortcut = "Enter",  .icon = guikit::Icon::Edit()},
+        {.text = "Copy Settings",   .shortcut = "Ctrl+C", .icon = guikit::Icon::Copy(), .separatorAfter = true},
+        {.text = "Add Bookmark",    .shortcut = "Ctrl+B", .checked = s_cm.itemBookmarked, .hasCheck = true},
+        {.text = "Snap to Grid",    .shortcut = "Ctrl+G", .checked = s_cm.itemGridSnap,   .hasCheck = true},
+        {.text = "Lock Position",   .shortcut = "Ctrl+L", .separatorAfter = true, .checked = s_cm.itemLocked, .hasCheck = true},
+        {.text = "Delete Item",     .shortcut = "Del",    .icon = guikit::Icon::Trash(), .variant = guikit::UiVariant::Danger}
     }};
 
     const auto zoneTrigger = (s_cm.triggerModeIdx == 0)
@@ -52,10 +52,10 @@ void RenderContextMenuStage(guikit::Context& ui, DemoContext& ctx) {
         .justify = guikit::Justify::Center
     })) {
         if (auto zone = guikit::Card(ui, {
-            .minWidth = 360.0f,
+            .padding = guikit::Padding::Symmetric(36.0f, 20.0f),
             .width = guikit::SizeMode::Fit,
             .height = 116.0f,
-            .padding = guikit::Padding::Symmetric(36.0f, 20.0f),
+            .minWidth = 360.0f,
             .surface = guikit::SurfaceRole::Sunken
         })) {
             if (auto inner = guikit::Column(ui, {
@@ -122,18 +122,18 @@ keel::String GenerateContextMenuCode(const DemoContext& ctx) {
     const keel::StringRef trigName = (s_cm.triggerModeIdx == 0) ? "RightClick" : "Click";
     return keel::format(
         "const keel::StaticArray<guikit::ContextMenuItem, 6> menuItems = {{{{\n"
-        "    {{.label = \"Edit Properties\", .shortcut = \"Enter\",  .icon = guikit::Icon::Edit()}},\n"
-        "    {{.label = \"Copy Settings\",   .shortcut = \"Ctrl+C\", .icon = guikit::Icon::Copy(), .separatorAfter = true}},\n"
-        "    {{.label = \"Add Bookmark\",    .shortcut = \"Ctrl+B\", .checked = itemBookmarked, .hasCheck = true}},\n"
-        "    {{.label = \"Snap to Grid\",    .shortcut = \"Ctrl+G\", .checked = itemGridSnap,   .hasCheck = true}},\n"
-        "    {{.label = \"Lock Position\",   .shortcut = \"Ctrl+L\", .separatorAfter = true, .checked = itemLocked, .hasCheck = true}},\n"
-        "    {{.label = \"Delete Item\",     .shortcut = \"Del\",    .icon = guikit::Icon::Trash(), .variant = guikit::UiVariant::Danger}}\n"
+        "    {{.text = \"Edit Properties\", .shortcut = \"Enter\",  .icon = guikit::Icon::Edit()}},\n"
+        "    {{.text = \"Copy Settings\",   .shortcut = \"Ctrl+C\", .icon = guikit::Icon::Copy(), .separatorAfter = true}},\n"
+        "    {{.text = \"Add Bookmark\",    .shortcut = \"Ctrl+B\", .checked = itemBookmarked, .hasCheck = true}},\n"
+        "    {{.text = \"Snap to Grid\",    .shortcut = \"Ctrl+G\", .checked = itemGridSnap,   .hasCheck = true}},\n"
+        "    {{.text = \"Lock Position\",   .shortcut = \"Ctrl+L\", .separatorAfter = true, .checked = itemLocked, .hasCheck = true}},\n"
+        "    {{.text = \"Delete Item\",     .shortcut = \"Del\",    .icon = guikit::Icon::Trash(), .variant = guikit::UiVariant::Danger}}\n"
         "}}}};\n\n"
         "if (auto zone = guikit::Card(ui, {{\n"
-        "    .minWidth = 360.0f,\n"
+        "    .padding = guikit::Padding::Symmetric(36.0f, 20.0f),\n"
         "    .width = guikit::SizeMode::Fit,\n"
         "    .height = 116.0f,\n"
-        "    .padding = guikit::Padding::Symmetric(36.0f, 20.0f),\n"
+        "    .minWidth = 360.0f,\n"
         "    .surface = guikit::SurfaceRole::Sunken\n"
         "}})) {{\n"
         "    if (zone.GetResponse().IsTriggered(guikit::InteractionTrigger::{})) {{\n"

@@ -194,39 +194,39 @@ void RenderDockAreaStage(guikit::Context& ui, DemoContext& /*ctx*/) {
         if (auto p = dock.Panel("files", {
             .title = "Explorer",
             .icon = guikit::Icon::Folder(),
-            .tooltip = "Project files (drag tab to move or detach)",
             .closable = false,
-            .padding = guikit::Padding::All(4.0f)
+            .padding = guikit::Padding::All(4.0f),
+            .tooltip = "Project files (drag tab to move or detach)"
         })) {
             if (auto tree = guikit::TreeView(ui, {
+                .size = guikit::UiSize::Sm,
                 .width = guikit::SizeMode::Stretch,
-                .height = guikit::SizeMode::Stretch,
-                .size = guikit::UiSize::Sm
+                .height = guikit::SizeMode::Stretch
             })) {
-                if (auto root = tree.Item({.label = "guikit", .icon = guikit::Icon::Folder(), .defaultOpen = true})) {
-                    if (auto surf = tree.Item({.label = "surfaces", .icon = guikit::Icon::Folder(), .defaultOpen = true})) {
-                        if (tree.Leaf({.label = "dock_area.hpp", .icon = guikit::Icon::Edit(), .selected = s_dock.selectedFile == 0})->clicked) {
+                if (auto root = tree.Item({.text = "guikit", .icon = guikit::Icon::Folder(), .defaultOpen = true})) {
+                    if (auto surf = tree.Item({.text = "surfaces", .icon = guikit::Icon::Folder(), .defaultOpen = true})) {
+                        if (tree.Leaf({.text = "dock_area.hpp", .icon = guikit::Icon::Edit(), .selected = s_dock.selectedFile == 0})->clicked) {
                             s_dock.selectedFile = 0;
                             s_dock.layout.SetActivePanel("editor");
                         }
-                        if (tree.Leaf({.label = "dock_area.cpp", .icon = guikit::Icon::Edit(), .selected = s_dock.selectedFile == 1})->clicked) {
+                        if (tree.Leaf({.text = "dock_area.cpp", .icon = guikit::Icon::Edit(), .selected = s_dock.selectedFile == 1})->clicked) {
                             s_dock.selectedFile = 1;
                             s_dock.layout.SetActivePanel("editor");
                         }
-                        if (tree.Leaf({.label = "bottom_panel.cpp", .icon = guikit::Icon::Edit(), .selected = s_dock.selectedFile == 2})->clicked) {
+                        if (tree.Leaf({.text = "bottom_panel.cpp", .icon = guikit::Icon::Edit(), .selected = s_dock.selectedFile == 2})->clicked) {
                             s_dock.selectedFile = 2;
                             s_dock.layout.SetActivePanel("editor");
                         }
                     }
-                    if (auto style = tree.Item({.label = "style", .icon = guikit::Icon::Folder(), .defaultOpen = true})) {
-                        if (tree.Leaf({.label = "theme.cpp", .icon = guikit::Icon::Settings(), .selected = s_dock.selectedFile == 3})->clicked) {
+                    if (auto style = tree.Item({.text = "style", .icon = guikit::Icon::Folder(), .defaultOpen = true})) {
+                        if (tree.Leaf({.text = "theme.cpp", .icon = guikit::Icon::Settings(), .selected = s_dock.selectedFile == 3})->clicked) {
                             s_dock.selectedFile = 3;
                         }
-                        if (tree.Leaf({.label = "style_painter.cpp", .icon = guikit::Icon::Eye(), .selected = s_dock.selectedFile == 4})->clicked) {
+                        if (tree.Leaf({.text = "style_painter.cpp", .icon = guikit::Icon::Eye(), .selected = s_dock.selectedFile == 4})->clicked) {
                             s_dock.selectedFile = 4;
                         }
                     }
-                    if (tree.Leaf({.label = "CMakeLists.txt", .icon = guikit::Icon::Info(), .selected = s_dock.selectedFile == 5})->clicked) {
+                    if (tree.Leaf({.text = "CMakeLists.txt", .icon = guikit::Icon::Info(), .selected = s_dock.selectedFile == 5})->clicked) {
                         s_dock.selectedFile = 5;
                     }
                 }
@@ -241,9 +241,9 @@ void RenderDockAreaStage(guikit::Context& ui, DemoContext& /*ctx*/) {
         if (auto p = dock.Panel("editor", {
             .title = kFileNames[fi],
             .icon = guikit::Icon::Edit(),
-            .tooltip = "Main code editor tab",
             .closable = true,
-            .padding = guikit::Padding::All(4.0f)
+            .padding = guikit::Padding::All(4.0f),
+            .tooltip = "Main code editor tab"
         })) {
             guikit::TextAreaOptions edOpts{};
             edOpts.showLineNumbers = true;
@@ -261,8 +261,8 @@ void RenderDockAreaStage(guikit::Context& ui, DemoContext& /*ctx*/) {
             .icon = guikit::Icon::Eye(),
             .badge = "Live",
             .closable = true,
-            .padding = guikit::Padding::All(14.0f),
             .gap = 10.0f,
+            .padding = guikit::Padding::All(14.0f),
             .scrollable = true
         })) {
             guikit::Heading(ui, {
@@ -299,8 +299,8 @@ void RenderDockAreaStage(guikit::Context& ui, DemoContext& /*ctx*/) {
             .title = "Inspector",
             .icon = guikit::Icon::Settings(),
             .closable = true,
-            .padding = guikit::Padding::All(12.0f),
             .gap = 8.0f,
+            .padding = guikit::Padding::All(12.0f),
             .scrollable = true
         })) {
             if (auto el = guikit::Element(ui, {.label = "Output Gain"})) {
@@ -355,8 +355,8 @@ void RenderDockAreaStage(guikit::Context& ui, DemoContext& /*ctx*/) {
             .icon = guikit::Icon::Warning(),
             .badge = "3",
             .closable = true,
-            .padding = guikit::Padding::All(10.0f),
             .gap = 6.0f,
+            .padding = guikit::Padding::All(10.0f),
             .scrollable = true
         })) {
             struct Diag { keel::StringRef tag; guikit::UiVariant var; keel::StringRef loc; keel::StringRef msg; };
@@ -368,7 +368,7 @@ void RenderDockAreaStage(guikit::Context& ui, DemoContext& /*ctx*/) {
             for (keel::usize i = 0; i < kDiags.size(); ++i) {
                 auto sc = ui.IdScope(i);
                 if (auto row = guikit::Row(ui, {.gap = 8.0f, .align = guikit::Alignment::Center})) {
-                    guikit::Tag(ui, kDiags[i].tag, {.variant = kDiags[i].var, .style = guikit::TagStyle::Soft, .size = guikit::UiSize::Xs});
+                    guikit::Tag(ui, kDiags[i].tag, {.size = guikit::UiSize::Xs, .style = guikit::TagStyle::Soft, .variant = kDiags[i].var});
                     guikit::Text(ui, kDiags[i].loc, {.role = guikit::TextRole::CodeSmall, .variant = guikit::UiVariant::Secondary});
                     guikit::Text(ui, kDiags[i].msg, {.role = guikit::TextRole::BodySmall});
                 }

@@ -113,10 +113,10 @@ void RenderCardInspector(guikit::Context& ui, DemoContext& ctx) {
 
 void RenderCardStage(guikit::Context& ui, DemoContext& ctx) {
     if (auto card = guikit::Card(ui, {
-        .minWidth = s_card.fullWidth ? keel::Optional<keel::f32>{keel::kNullOpt} : keel::Optional<keel::f32>{s_card.minWidth},
-        .width = s_card.fullWidth ? guikit::SizeMode::Stretch : guikit::SizeMode::Fit,
         .gap = ctx.cardGap,
         .padding = guikit::Padding::All(ctx.cardPadding),
+        .width = s_card.fullWidth ? guikit::SizeMode::Stretch : guikit::SizeMode::Fit,
+        .minWidth = s_card.fullWidth ? keel::Optional<keel::f32>{keel::kNullOpt} : keel::Optional<keel::f32>{s_card.minWidth},
         .background = ResolveCardBg(),
         .border = {
             .width = ctx.cardBorderWidth,

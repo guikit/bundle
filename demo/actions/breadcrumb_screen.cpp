@@ -79,11 +79,11 @@ void RenderBreadcrumbStage(guikit::Context& ui, DemoContext& ctx) {
     const keel::u32 maxVis = (s_bc.maxVisibleItems >= 2) ? keel::as<keel::u32>(s_bc.maxVisibleItems) : 0u;
 
     const keel::StaticArray<guikit::BreadcrumbItem, 5> crumbs = {{
-        {.label = "Workspace", .icon = s_bc.showCrumbIcons ? guikit::Icon::Folder()   : guikit::Icon{}},
-        {.label = "Projects",  .icon = s_bc.showCrumbIcons ? guikit::Icon::Settings() : guikit::Icon{}, .badge = s_bc.showCrumbBadges ? "Team" : ""},
-        {.label = "WebApp",    .icon = s_bc.showCrumbIcons ? guikit::Icon::Flash()    : guikit::Icon{}},
-        {.label = "Releases",  .icon = s_bc.showCrumbIcons ? guikit::Icon::Search()   : guikit::Icon{}, .badge = s_bc.showCrumbBadges ? "v2.4" : ""},
-        {.label = "Overview",  .icon = s_bc.showCrumbIcons ? guikit::Icon::Play()     : guikit::Icon{}}
+        {.text = "Workspace", .icon = s_bc.showCrumbIcons ? guikit::Icon::Folder()   : guikit::Icon{}},
+        {.text = "Projects",  .icon = s_bc.showCrumbIcons ? guikit::Icon::Settings() : guikit::Icon{}, .badge = s_bc.showCrumbBadges ? "Team" : ""},
+        {.text = "WebApp",    .icon = s_bc.showCrumbIcons ? guikit::Icon::Flash()    : guikit::Icon{}},
+        {.text = "Releases",  .icon = s_bc.showCrumbIcons ? guikit::Icon::Search()   : guikit::Icon{}, .badge = s_bc.showCrumbBadges ? "v2.4" : ""},
+        {.text = "Overview",  .icon = s_bc.showCrumbIcons ? guikit::Icon::Play()     : guikit::Icon{}}
     }};
 
     auto renderTrail = [&]() {
@@ -98,8 +98,8 @@ void RenderBreadcrumbStage(guikit::Context& ui, DemoContext& ctx) {
 
     if (s_bc.showSurfaceBox) {
         if (auto well = guikit::Box(ui, {
-            .width = guikit::SizeMode::Fit,
             .padding = guikit::Padding::Symmetric(10.0f, 6.0f),
+            .width = guikit::SizeMode::Fit,
             .border = {.width = 1.0f},
             .surface = guikit::SurfaceRole::Flat
         })) {
@@ -123,11 +123,11 @@ keel::String GenerateBreadcrumbCode(const DemoContext& ctx) {
 
     const keel::String crumbsDecl = keel::format(
         "static const keel::StaticArray<guikit::BreadcrumbItem, 5> crumbs = {{{{\n"
-        "    {{.label = \"Workspace\"{}}},\n"
-        "    {{.label = \"Projects\"{}{}}},\n"
-        "    {{.label = \"WebApp\"{}}},\n"
-        "    {{.label = \"Releases\"{}{}}},\n"
-        "    {{.label = \"Overview\"{}}}\n"
+        "    {{.text = \"Workspace\"{}}},\n"
+        "    {{.text = \"Projects\"{}{}}},\n"
+        "    {{.text = \"WebApp\"{}}},\n"
+        "    {{.text = \"Releases\"{}{}}},\n"
+        "    {{.text = \"Overview\"{}}}\n"
         "}}}};\n",
         s_bc.showCrumbIcons ? ", .icon = guikit::Icon::Folder()" : "",
         s_bc.showCrumbIcons ? ", .icon = guikit::Icon::Settings()" : "",

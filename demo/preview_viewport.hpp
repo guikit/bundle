@@ -292,9 +292,9 @@ inline void RenderPreviewViewport(
     if (auto backdropBox = guikit::ScrollArea(ui, {
         .orientation = guikit::Orientation::Both,
         .scrollbar = useCenteredScrollCanvas ? guikit::VisibilityPolicy::Auto : guikit::VisibilityPolicy::Never,
+        .padding = guikit::Padding::All(18.0f),
         .align = useCenteredScrollCanvas ? guikit::Alignment::Center : guikit::Alignment::Stretch,
         .justify = useCenteredScrollCanvas ? guikit::Justify::Center : guikit::Justify::Start,
-        .padding = guikit::Padding::All(18.0f),
         .background = {backdropBgCol}
     })) {
         const guikit::Rect backdropBounds = backdropBox.GetBounds();
@@ -598,9 +598,9 @@ inline void RenderPreviewViewport(
                             : keel::max(1.0f, pt.shell.panelBorderWidth);
                         if (auto windowFrame = guikit::Box(ui, {
                             .gap = 0.0f,
+                            .padding = guikit::Padding::All(frameInset),
                             .width = guikit::SizeMode::Stretch,
                             .height = guikit::SizeMode::Stretch,
-                            .padding = guikit::Padding::All(frameInset),
                             .background = {pt.palette.surface},
                             .border = {.width = borderW, .radius = winRadius, .color = {winBorderCol}},
                             .surface = guikit::SurfaceRole::Raised,
@@ -639,9 +639,9 @@ inline void RenderPreviewViewport(
 
                             if (auto inspectZoneScope = ui.Zone(inspectOpts)) {
                                 if (auto clientBox = guikit::Box(ui, {
+                                    .padding = guikit::Padding::All(clientPad),
                                     .width = guikit::SizeMode::Stretch,
                                     .height = guikit::SizeMode::Stretch,
-                                    .padding = guikit::Padding::All(clientPad),
                                     .clipChildren = true
                                 })) {
                                     invokeStageInsideClient();
@@ -657,9 +657,9 @@ inline void RenderPreviewViewport(
                 if (auto previewZoneScope = ui.Zone(previewZone)) {
                     if (auto chassisBox = guikit::Box(ui, {
                         .gap = 0.0f,
+                        .padding = guikit::Padding::All(10.0f),
                         .width = targetW,
                         .height = targetH,
-                        .padding = guikit::Padding::All(10.0f),
                         .background = {guikit::Color(15, 20, 28, 255)},
                         .border = {
                             .width = 2.0f,
@@ -677,9 +677,9 @@ inline void RenderPreviewViewport(
 
                         if (auto screenBox = guikit::Box(ui, {
                             .gap = 0.0f,
+                            .padding = guikit::Padding::All(0.0f),
                             .width = guikit::SizeMode::Stretch,
                             .height = guikit::SizeMode::Stretch,
-                            .padding = guikit::Padding::All(0.0f),
                             .background = {ui.GetThemePalette().surface},
                             .border = {
                                 .width = 1.0f,
@@ -696,9 +696,9 @@ inline void RenderPreviewViewport(
 
                             // 1. Top Safe Area (9:41 Clock + Signal/Battery) via public CanvasWidget
                             guikit::CanvasWidget(ui, {
+                                .contentHash = isPhone ? 1u : 0u,
                                 .width = guikit::SizeMode::Stretch,
-                                .height = (isPhone && !isLandscape) ? 36.0f : 24.0f,
-                                .contentHash = isPhone ? 1u : 0u
+                                .height = (isPhone && !isLandscape) ? 36.0f : 24.0f
                             }, [isPhone](guikit::ICanvas& c, guikit::Rect r, const guikit::Response&, const guikit::UiTheme& th) {
                                 if (isPhone) {
                                     detail::RenderDeviceStatusSafeArea<true>(c, r, th);
@@ -713,9 +713,9 @@ inline void RenderPreviewViewport(
                                 : guikit::Padding::All(devicePad);
                             if (auto inspectZoneScope = ui.Zone(inspectOpts)) {
                                 if (auto clientBox = guikit::Box(ui, {
+                                    .padding = clientSafePad,
                                     .width = guikit::SizeMode::Stretch,
                                     .height = guikit::SizeMode::Stretch,
-                                    .padding = clientSafePad,
                                     .clipChildren = true
                                 })) {
                                     invokeStageInsideClient();
@@ -749,9 +749,9 @@ inline void RenderPreviewViewport(
                     })) {
                         if (auto inspectZoneScope = ui.Zone(inspectOpts)) {
                             if (auto clientBox = guikit::Box(ui, {
+                                .padding = guikit::Padding::All(clientPad),
                                 .width = guikit::SizeMode::Stretch,
-                                .height = guikit::SizeMode::Stretch,
-                                .padding = guikit::Padding::All(clientPad)
+                                .height = guikit::SizeMode::Stretch
                             })) {
                                 invokeStageInsideClient();
                             }

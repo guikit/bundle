@@ -290,9 +290,9 @@ void RenderTableStage(guikit::Context& ui, DemoContext& ctx) {
 
         char footerBuf[128];
         if (!g_tableDemo.lastAction.empty()) {
-            keel::format_buf(footerBuf, sizeof(footerBuf), "{}", g_tableDemo.lastAction.as_ref());
+            (void)keel::format_buf(footerBuf, sizeof(footerBuf), "{}", g_tableDemo.lastAction.as_ref());
         } else if (g_tableDemo.multiSelect && g_tableDemo.selectedRows.size() > 1) {
-            keel::format_buf(
+            (void)keel::format_buf(
                 footerBuf, sizeof(footerBuf),
                 "{} tasks selected | Ctrl+Click toggle, Shift+Click range, Ctrl+A all",
                 g_tableDemo.selectedRows.size()
@@ -302,7 +302,7 @@ void RenderTableStage(guikit::Context& ui, DemoContext& ctx) {
                 (g_tableDemo.selectedRow >= 0 && keel::as<keel::usize>(g_tableDemo.selectedRow) < filteredIndices.size())
                     ? g_tableDemo.rows[filteredIndices[keel::as<keel::usize>(g_tableDemo.selectedRow)]].title.as_ref()
                     : keel::StringRef("None");
-            keel::format_buf(
+            (void)keel::format_buf(
                 footerBuf, sizeof(footerBuf),
                 "Selected: {} | Double-click divider to reset widths",
                 selTitle
@@ -451,7 +451,7 @@ void RenderTableStage(guikit::Context& ui, DemoContext& ctx) {
         }};
 
         char ftrBuf[128];
-        keel::format_buf(
+        (void)keel::format_buf(
             ftrBuf, sizeof(ftrBuf),
             "O(1) Virtualized: Materialized {} rows out of 100,000",
             g_tableDemo.lastVisibleCount
@@ -558,7 +558,7 @@ void RenderTableStage(guikit::Context& ui, DemoContext& ctx) {
         }};
 
         char ftrBuf[128];
-        keel::format_buf(
+        (void)keel::format_buf(
             ftrBuf, sizeof(ftrBuf),
             "24 Cols (O(1) CellAt) | Frozen: {} | Scroll cols {}..{}",
             g_tableDemo.wideFrozenColumns,

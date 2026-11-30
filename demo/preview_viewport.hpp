@@ -88,6 +88,11 @@ struct PreviewHeaderHeightState {
     keel::f32 heightLogical{0.0f};
 };
 
+struct PreviewBackdropLayoutState {
+    keel::f32 lastW{0.0f};
+    keel::f32 lastH{0.0f};
+};
+
 inline void RenderWindowResizeGrip(
     guikit::ICanvas& canvas,
     const guikit::Rect& r,
@@ -259,6 +264,546 @@ inline void RenderDeviceHomeIndicatorSafeArea(guikit::ICanvas& canvas, const gui
     );
 }
 
+struct PreviewViewportMetrics {
+    PreviewFormFactor formFactor{PreviewFormFactor::Window};
+    bool isPhone{false};
+    bool isTablet{false};
+    bool isDeviceMode{false};
+    bool isLandscape{false};
+    bool isResizableWindow{false};
+    bool useCenteredScrollCanvas{false};
+    keel::f32 availPxW{860.0f};
+    keel::f32 availPxH{560.0f};
+    keel::f32 targetW{860.0f};
+    keel::f32 targetH{560.0f};
+    keel::f32 effectiveZoom{1.0f};
+    keel::f32 relScale{1.0f};
+    keel::i32 zoomPct{100};
+    guikit::Vec2 scrollContent{0.0f, 0.0f};
+    keel::StringRef hudText{};
+    keel::u64 backdropHash{0u};
+};
+
+inline PreviewViewportMetrics ComputePreviewViewportMetrics(
+    guikit::Context& ui,
+    DemoContext& demoCtx,
+    const guikit::ContainerScope& backdropBox,
+    PreviewFormFactor formFactor,
+    bool useCenteredScrollCanvas
+) {
+    PreviewViewportMetrics m{};
+    m.formFactor = formFactor;
+    m.isPhone = (formFactor == PreviewFormFactor::PhonePortrait || formFactor == PreviewFormFactor::PhoneLandscape);
+    m.isTablet = (formFactor == PreviewFormFactor::TabletLandscape || formFactor == PreviewFormFactor::TabletPortrait);
+    m.isDeviceMode = m.isPhone || m.isTablet;
+    m.isLandscape = (formFactor == PreviewFormFactor::TabletLandscape || formFactor == PreviewFormFactor::PhoneLandscape);
+    m.isResizableWindow = (formFactor == PreviewFormFactor::Window);
+    m.useCenteredScrollCanvas = useCenteredScrollCanvas;
+
+    const guikit::Rect backdropBounds = backdropBox.GetBounds();
+    const bool hasBackdropBounds = (backdropBounds.w > 1.0f && backdropBounds.h > 1.0f);
+    auto& backdropLayoutState = ui.GetOrCreateState<PreviewBackdropLayoutState>(backdropBox.GetId());
+    if (!hasBackdropBounds ||
+        keel::abs(backdropBounds.w - backdropLayoutState.lastW) > 0.5f ||
+        keel::abs(backdropBounds.h - backdropLayoutState.lastH) > 0.5f) {
+        backdropLayoutState.lastW = backdropBounds.w;
+        backdropLayoutState.lastH = backdropBounds.h;
+        ui.RequestRepaint(1);
+    }
+
+    // Sizes here are in the studio chrome's dp. The user's shell zoom is part of the frame factor (the root
+    // zoom); the preview below is a container scaled relative to the *display* scale and does not follow it.
+    const keel::f32 rootZoom = ui.GetRootZoom();
+    const keel::f32 padPx = 36.0f * ui.GetZone()->density;
+    m.availPxW = hasBackdropBounds ? keel::max(1.0f, backdropBounds.w - padPx) : 860.0f;
+    m.availPxH = hasBackdropBounds ? keel::max(1.0f, backdropBounds.h - padPx) : 560.0f;
+
+    // Hardware device specifications:
+    // - Phone (6.3" iPhone 16 Pro class): 375 x 784 dp  |  71.5 x 149.6 mm
+    // - Tablet (8.3" iPad mini / Touch Panel class): 540 x 782 dp  |  134.8 x 195.4 mm
+    const keel::f32 rawPxPerMm    = (demoCtx.displayPxPerMm > 0.5f) ? demoCtx.displayPxPerMm : (96.0f / 25.4f);
+    const keel::f32 pxPerMm       = rawPxPerMm / keel::max(0.1f, ui.GetDisplayScale());
+    const keel::f32 basePortraitW = m.isPhone ? 375.0f : 540.0f;
+    const keel::f32 basePortraitH = m.isPhone ? 784.0f : 782.0f;
+    const keel::f32 baseMmW       = m.isPhone ? 71.5f  : 134.8f;
+    const keel::f32 baseMmH       = m.isPhone ? 149.6f : 195.4f;
+    m.targetW = m.isDeviceMode ? (m.isLandscape ? basePortraitH : basePortraitW) : demoCtx.previewWindowW;
+    m.targetH = m.isDeviceMode ? (m.isLandscape ? basePortraitW : basePortraitH) : demoCtx.previewWindowH;
+
+    const PreviewZoomMode zoomMode = keel::from_underlying<PreviewZoomMode>(
+        keel::min<keel::usize>(demoCtx.previewZoomModeIdx, keel::as<keel::usize>(PreviewZoomMode::Custom))
+    );
+
+    keel::f32 effectiveZoom = 1.0f;
+    switch (zoomMode) {
+        case PreviewZoomMode::Fit:
+            if (m.isDeviceMode) {
+                effectiveZoom = keel::clamp(keel::min(m.availPxW / m.targetW, m.availPxH / m.targetH) * rootZoom, 0.35f, 2.50f);
+            } else if (m.isResizableWindow && demoCtx.previewWindowCustomSize) {
+                effectiveZoom = keel::clamp(keel::min(1.0f, keel::min(m.availPxW / m.targetW, m.availPxH / m.targetH) * rootZoom), 0.35f, 1.0f);
+            } else {
+                effectiveZoom = 1.0f;
+            }
+            break;
+        case PreviewZoomMode::Real1To1:
+            if (m.isDeviceMode) {
+                const keel::f32 devMmW = m.isLandscape ? baseMmH : baseMmW;
+                effectiveZoom = keel::clamp((devMmW * pxPerMm) / m.targetW, 0.35f, 2.50f);
+            } else {
+                effectiveZoom = 1.0f;
+            }
+            break;
+        case PreviewZoomMode::Zoom75:  effectiveZoom = 0.75f; break;
+        case PreviewZoomMode::Zoom100: effectiveZoom = 1.00f; break;
+        case PreviewZoomMode::Zoom125: effectiveZoom = 1.25f; break;
+        case PreviewZoomMode::Zoom150: effectiveZoom = 1.50f; break;
+        case PreviewZoomMode::Zoom175: effectiveZoom = 1.75f; break;
+        case PreviewZoomMode::Zoom200: effectiveZoom = 2.00f; break;
+        case PreviewZoomMode::Custom:
+            effectiveZoom = keel::clamp(demoCtx.previewCustomZoom, 0.35f, 2.50f);
+            break;
+    }
+
+    // Interactive Ctrl + MouseWheel zoom over the preview viewport
+    if (backdropBounds.w > 0.0f && backdropBounds.Contains(ui.GetMousePos()) && ui.GetKeyModifiers().ctrl) {
+        const keel::f32 wheelY = ui.GetMouseWheel().y;
+        if (keel::abs(wheelY) > 0.001f) {
+            const keel::f32 snappedBase = keel::round(effectiveZoom * 20.0f) / 20.0f;
+            const keel::f32 step = (wheelY > 0.0f ? 0.05f : -0.05f) * keel::max(1.0f, keel::round(keel::abs(wheelY)));
+            effectiveZoom = keel::clamp(snappedBase + step, 0.35f, 2.50f);
+            demoCtx.previewCustomZoom = effectiveZoom;
+            demoCtx.previewZoomModeIdx = keel::as<keel::usize>(PreviewZoomMode::Custom);
+            ui.ConsumeMouseWheel();
+            ui.InvalidateAll();
+        }
+    }
+
+    demoCtx.previewEffectiveZoom = effectiveZoom;
+    m.effectiveZoom = effectiveZoom;
+    m.relScale = ui.ScaleForZoom(effectiveZoom); // one preview dp, in chrome dp: the preview's `.scale`
+    m.zoomPct = keel::round_i32(effectiveZoom * 100.0f);
+    m.scrollContent = backdropBox.GetScrollContentSize();
+
+    if (useCenteredScrollCanvas) {
+        const keel::f32 realMmW = m.isDeviceMode
+            ? (m.isLandscape ? baseMmH : baseMmW)
+            : ((m.targetW * effectiveZoom) / pxPerMm);
+        const keel::f32 realMmH = m.isDeviceMode
+            ? (m.isLandscape ? baseMmW : baseMmH)
+            : ((m.targetH * effectiveZoom) / pxPerMm);
+        const keel::StringRef modeTag = (zoomMode == PreviewZoomMode::Real1To1)
+            ? "1:1 Physical"
+            : (zoomMode == PreviewZoomMode::Fit ? "Fit" : "Zoom");
+        m.hudText = ui.AllocString(ui.Format(
+            "{}x{} dp  |  {:.1f}x{:.1f} mm  |  {} ({}%)",
+            keel::round_i32(m.targetW),
+            keel::round_i32(m.targetH),
+            realMmW,
+            realMmH,
+            modeTag,
+            m.zoomPct
+        ));
+    }
+
+    const bool showScrollX = useCenteredScrollCanvas && (m.scrollContent.x > backdropBounds.w + 0.5f);
+    const bool showScrollY = useCenteredScrollCanvas && (m.scrollContent.y > backdropBounds.h + 0.5f);
+    m.backdropHash = guikit::detail::HashArgs(
+        keel::as<keel::u8>(demoCtx.shellTheme.mode),
+        keel::as<keel::u8>(formFactor),
+        demoCtx.previewZoomModeIdx,
+        m.zoomPct,
+        demoCtx.previewWindowCustomSize,
+        keel::as<keel::i32>(demoCtx.previewWindowW),
+        keel::as<keel::i32>(demoCtx.previewWindowH),
+        showScrollX,
+        showScrollY
+    );
+    return m;
+}
+
+inline void TogglePreviewWindowMaximizeRestore(
+    guikit::Context& ui,
+    DemoContext& demoCtx,
+    keel::f32 maxFitW,
+    keel::f32 maxFitH
+) {
+    if (demoCtx.previewWindowCustomSize) {
+        demoCtx.previewWindowCustomSize = false;
+    } else {
+        demoCtx.previewWindowCustomSize = true;
+        demoCtx.previewWindowW = keel::clamp(keel::round(maxFitW * 0.78f), 320.0f, maxFitW);
+        demoCtx.previewWindowH = keel::clamp(keel::round(maxFitH * 0.78f), 220.0f, maxFitH);
+    }
+    ui.InvalidateAll();
+}
+
+inline void UpdatePreviewWindowResize(
+    guikit::Context& ui,
+    DemoContext& demoCtx,
+    guikit::Id winId,
+    const guikit::Rect& winBounds,
+    keel::f32 titleHLogical,
+    keel::f32 frameInset,
+    const guikit::HeaderBarChromeMetrics& hdrMetrics,
+    const PreviewViewportMetrics& m,
+    keel::f32 maxFitW,
+    keel::f32 maxFitH
+) {
+    if (winBounds.w <= 40.0f || winBounds.h <= 40.0f) return;
+
+    const guikit::Id winResizeId(guikit::detail::HashArgs(winId.value, keel::u64(0x57494E5F52535Aull)));
+    const guikit::Vec2 mouse = ui.GetMousePos();
+    const guikit::Vec2 pressPos = ui.GetMousePressPos();
+    const keel::f32 titleH = (titleHLogical + frameInset) * m.relScale;
+    const keel::f32 innerGrip = 6.0f;
+    const keel::f32 outerGrip = 10.0f;
+    const keel::f32 cornerSpan = 16.0f;
+
+    const guikit::Rect brCorner(winBounds.Right() - cornerSpan, winBounds.Bottom() - cornerSpan, cornerSpan + outerGrip, cornerSpan + outerGrip);
+    const guikit::Rect blCorner(winBounds.x - outerGrip, winBounds.Bottom() - cornerSpan, cornerSpan + outerGrip, cornerSpan + outerGrip);
+    const guikit::Rect rEdge(winBounds.Right() - innerGrip, winBounds.y + titleH, innerGrip + outerGrip, keel::max(0.0f, winBounds.h - titleH - cornerSpan));
+    const guikit::Rect lEdge(winBounds.x - outerGrip, winBounds.y + titleH, innerGrip + outerGrip, keel::max(0.0f, winBounds.h - titleH - cornerSpan));
+    const guikit::Rect bEdge(winBounds.x + cornerSpan, winBounds.Bottom() - innerGrip, keel::max(0.0f, winBounds.w - cornerSpan * 2.0f), innerGrip + outerGrip);
+
+    auto hitEdgeAt = [&](const guikit::Vec2& pt) noexcept -> keel::u8 {
+        if (brCorner.Contains(pt)) return 2 | 4;
+        if (blCorner.Contains(pt)) return 1 | 4;
+        if (rEdge.Contains(pt))    return 2;
+        if (lEdge.Contains(pt))    return 1;
+        if (bEdge.Contains(pt))    return 4;
+        return 0;
+    };
+
+    // Caption area excluding trailing/leading window controls for double-click Maximize / Restore
+    const keel::f32 ctrlSpan = (hdrMetrics.controlBtnWidth * 3.0f + hdrMetrics.controlGap * 2.0f + hdrMetrics.closeExtraGap + hdrMetrics.rightEdgePadding + 8.0f) * m.relScale;
+#if defined(__APPLE__)
+    const guikit::Rect captionDblClickRect(winBounds.x + ctrlSpan, winBounds.y, keel::max(0.0f, winBounds.w - ctrlSpan), titleH);
+#else
+    const guikit::Rect captionDblClickRect(winBounds.x, winBounds.y, keel::max(0.0f, winBounds.w - ctrlSpan), titleH);
+#endif
+
+    const bool occluded = ui.IsMouseOccluded(winId, mouse);
+    const bool otherActive = ui.GetActiveId().IsValid() && ui.GetActiveId() != winResizeId;
+
+    // Never advertise a false hover/grab highlight while the mouse button is already held elsewhere
+    const bool canHoverEdge = !occluded && !otherActive && (!ui.IsMouseDown() || ui.IsMouseClicked());
+    const keel::u8 hovEdge = canHoverEdge ? hitEdgeAt(mouse) : 0;
+    if (hovEdge != demoCtx.previewWindowHoverEdge) {
+        demoCtx.previewWindowHoverEdge = hovEdge;
+        ui.InvalidateAll();
+    }
+
+    auto applyEdgeCursor = [&](keel::u8 edge) {
+        if (edge == (2 | 4))      ui.SetCursor(guikit::CursorType::ResizeNWSE);
+        else if (edge == (1 | 4)) ui.SetCursor(guikit::CursorType::ResizeNESW);
+        else if (edge & (1 | 2))  ui.SetCursor(guikit::CursorType::ResizeEW);
+        else if (edge & 4)        ui.SetCursor(guikit::CursorType::ResizeNS);
+    };
+
+    if (demoCtx.previewWindowResizeEdge == 0 && !occluded && !otherActive) {
+        if (hovEdge != 0) {
+            applyEdgeCursor(hovEdge);
+        }
+        if (ui.IsMouseClicked()) {
+            // Hit-test exact press coordinate first so fast click+drag in one frame never misses
+            const keel::u8 pressEdge = hitEdgeAt(pressPos);
+            const keel::u8 grabEdge = (pressEdge != 0) ? pressEdge : hovEdge;
+            if (grabEdge != 0) {
+                applyEdgeCursor(grabEdge);
+                demoCtx.previewWindowResizeEdge = grabEdge;
+                demoCtx.previewWindowHoverEdge = grabEdge;
+                demoCtx.previewWindowDragStartMouse = (pressEdge != 0) ? pressPos : mouse;
+                // Always anchor drag start to actual rendered bounds so shrinking never hits a deadzone
+                demoCtx.previewWindowDragStartW = keel::clamp(keel::round(winBounds.w / m.relScale), 320.0f, maxFitW);
+                demoCtx.previewWindowDragStartH = keel::clamp(keel::round(winBounds.h / m.relScale), 220.0f, maxFitH);
+                ui.SetActiveId(winResizeId);
+                ui.ConsumeMouseClick();
+                ui.InvalidateAll();
+            } else if (captionDblClickRect.Contains(pressPos) && ui.IsMouseDoubleClicked()) {
+                TogglePreviewWindowMaximizeRestore(ui, demoCtx, maxFitW, maxFitH);
+                ui.ConsumeMouseClick();
+            }
+        }
+    }
+
+    if (demoCtx.previewWindowResizeEdge != 0) {
+        if (ui.IsMouseDown()) {
+            ui.SetActiveId(winResizeId);
+            applyEdgeCursor(demoCtx.previewWindowResizeEdge);
+            const keel::u8 edge = demoCtx.previewWindowResizeEdge;
+            const keel::f32 rawDx = mouse.x - demoCtx.previewWindowDragStartMouse.x;
+            const keel::f32 rawDy = mouse.y - demoCtx.previewWindowDragStartMouse.y;
+            if (demoCtx.previewWindowCustomSize || keel::abs(rawDx) > 1.0f || keel::abs(rawDy) > 1.0f) {
+                demoCtx.previewWindowCustomSize = true;
+                // Symmetric 2x delta keeps the dragged edge locked 1:1 under the cursor while centered
+                if (edge & 2) {
+                    const keel::f32 dx = rawDx * 2.0f / m.relScale;
+                    demoCtx.previewWindowW = keel::clamp(keel::round(demoCtx.previewWindowDragStartW + dx), 320.0f, maxFitW);
+                } else if (edge & 1) {
+                    const keel::f32 dx = -rawDx * 2.0f / m.relScale;
+                    demoCtx.previewWindowW = keel::clamp(keel::round(demoCtx.previewWindowDragStartW + dx), 320.0f, maxFitW);
+                } else {
+                    demoCtx.previewWindowW = keel::clamp(demoCtx.previewWindowDragStartW, 320.0f, maxFitW);
+                }
+                if (edge & 4) {
+                    const keel::f32 dy = rawDy * 2.0f / m.relScale;
+                    demoCtx.previewWindowH = keel::clamp(keel::round(demoCtx.previewWindowDragStartH + dy), 220.0f, maxFitH);
+                } else {
+                    demoCtx.previewWindowH = keel::clamp(demoCtx.previewWindowDragStartH, 220.0f, maxFitH);
+                }
+                ui.InvalidateAll();
+                ui.RequestRepaint(2);
+            }
+        } else {
+            demoCtx.previewWindowResizeEdge = 0;
+            if (demoCtx.previewWindowW >= maxFitW - 1.5f && demoCtx.previewWindowH >= maxFitH - 1.5f) {
+                demoCtx.previewWindowCustomSize = false;
+            }
+            if (ui.GetActiveId() == winResizeId) {
+                ui.SetActiveId(guikit::Id::Null());
+            }
+            ui.InvalidateAll();
+        }
+    }
+}
+
+template <typename StageFn>
+inline void RenderPreviewWindowShell(
+    guikit::Context& ui,
+    DemoContext& demoCtx,
+    const PreviewViewportMetrics& m,
+    const guikit::ZoneOptions& previewZone,
+    const guikit::ZoneOptions& inspectOpts,
+    keel::f32 clientPad,
+    keel::StringRef displayTitle,
+    StageFn&& invokeStageInsideClient
+) {
+    // Theme-authentic Desktop OS Window Frame (real HeaderBar + theme WindowCornerStyle + Interactive Edge/Corner Resize)
+    const guikit::UiTheme& pt = demoCtx.previewTheme;
+    const guikit::HeaderBarChromeMetrics hdrMetrics = pt.Painter().GetHeaderBarMetrics(pt, true);
+    const keel::f32 frameInset = pt.Painter().GetChromeMetrics(pt).frameBevelInset;
+    const keel::f32 winRadius = pt.GetWindowCornerRadius();
+
+    // The slot is the area the window occupies, in studio units: edge / corner resizing is hit-tested here,
+    // so the drag stays stable while the centered window moves. Kept unclipped so SurfaceRole::Raised drop
+    // shadow extends cleanly into the studio margin.
+    if (auto windowSlot = guikit::Box(ui, {
+        .width = demoCtx.previewWindowCustomSize
+            ? guikit::AxisSize::Fixed(demoCtx.previewWindowW * m.relScale)
+            : guikit::AxisSize::Stretch(),
+        .height = demoCtx.previewWindowCustomSize
+            ? guikit::AxisSize::Fixed(demoCtx.previewWindowH * m.relScale)
+            : guikit::AxisSize::Stretch()
+    })) {
+        const guikit::Id winId = windowSlot.GetId();
+        auto& headerHState = ui.GetOrCreateState<PreviewHeaderHeightState>(winId);
+        const keel::f32 titleHLogical = (headerHState.heightLogical > 0.5f)
+            ? headerHState.heightLogical
+            : keel::max(24.0f, 34.0f + hdrMetrics.defaultHeightDelta);
+        const guikit::Rect winBounds = ui.GetPrevFrameBounds(winId);
+        const keel::f32 maxFitW = keel::max(320.0f, keel::floor(m.availPxW / m.relScale));
+        const keel::f32 maxFitH = keel::max(220.0f, keel::floor(m.availPxH / m.relScale));
+
+        UpdatePreviewWindowResize(ui, demoCtx, winId, winBounds, titleHLogical, frameInset, hdrMetrics, m, maxFitW, maxFitH);
+
+        const bool resizeActiveOrHovered = (demoCtx.previewWindowResizeEdge != 0 || demoCtx.previewWindowHoverEdge != 0);
+        const guikit::Color winBorderCol = resizeActiveOrHovered
+            ? pt.GetSemanticAccent(guikit::UiVariant::Primary)
+            : pt.palette.border;
+
+        if (auto previewZoneScope = ui.Zone(previewZone)) {
+            const keel::f32 borderW = resizeActiveOrHovered
+                ? 2.0f
+                : keel::max(1.0f, pt.shell.panelBorderWidth);
+            if (auto windowFrame = guikit::Box(ui, {
+                .gap = 0.0f,
+                .padding = guikit::Padding::All(frameInset),
+                .width = guikit::SizeMode::Stretch,
+                .height = guikit::SizeMode::Stretch,
+                .background = {pt.palette.surface},
+                .border = {.width = borderW, .radius = winRadius, .color = {winBorderCol}},
+                .surface = guikit::SurfaceRole::Raised,
+                .clipChildren = true
+            })) {
+                guikit::CanvasOverlay(ui, [resizeActiveOrHovered](guikit::ICanvas& c, guikit::Rect r, const guikit::UiTheme& th) {
+                    RenderWindowResizeGrip(c, r, th, resizeActiveOrHovered);
+                }, resizeActiveOrHovered ? 1u : 0u);
+
+                const keel::f32 slotWLogical = demoCtx.previewWindowCustomSize
+                    ? demoCtx.previewWindowW
+                    : ((winBounds.w > 1.0f) ? (winBounds.w / m.relScale) : (m.availPxW / m.relScale));
+                const keel::f32 slotHLogical = demoCtx.previewWindowCustomSize
+                    ? demoCtx.previewWindowH
+                    : ((winBounds.h > 1.0f) ? (winBounds.h / m.relScale) : (m.availPxH / m.relScale));
+                const keel::i32 clientW = keel::max(0, keel::round_i32(slotWLogical - frameInset * 2.0f));
+                const keel::i32 clientH = keel::max(0, keel::round_i32(slotHLogical - titleHLogical - frameInset * 2.0f));
+
+                if (auto hb = guikit::HeaderBar(ui, {
+                    .title = displayTitle,
+                    .subtitle = ui.Format("{} x {}", clientW, clientH),
+                    .bindToWindow = false,
+                    .maximizedOverride = !demoCtx.previewWindowCustomSize,
+                    .focusedOverride = true,
+                    .size = guikit::UiSize::Sm
+                })) {
+                    const keel::f32 measuredH = (hb.response.rect.h > 0.5f)
+                        ? hb.response.rect.h
+                        : keel::max(24.0f, 34.0f + hdrMetrics.defaultHeightDelta);
+                    if (measuredH > 0.5f && keel::abs(measuredH - headerHState.heightLogical) > 0.5f) {
+                        headerHState.heightLogical = measuredH;
+                        ui.RequestRepaint(1);
+                    }
+                    if (hb.maximizeClicked) {
+                        TogglePreviewWindowMaximizeRestore(ui, demoCtx, maxFitW, maxFitH);
+                    }
+                }
+
+                if (auto inspectZoneScope = ui.Zone(inspectOpts)) {
+                    if (auto clientBox = guikit::Box(ui, {
+                        .padding = guikit::Padding::All(clientPad),
+                        .width = guikit::SizeMode::Stretch,
+                        .height = guikit::SizeMode::Stretch,
+                        .clipChildren = true
+                    })) {
+                        invokeStageInsideClient();
+                    }
+                }
+            }
+        }
+    }
+}
+
+template <typename StageFn>
+inline void RenderPreviewDeviceShell(
+    guikit::Context& ui,
+    const PreviewViewportMetrics& m,
+    const guikit::ZoneOptions& previewZone,
+    const guikit::ZoneOptions& inspectOpts,
+    bool isFullStage,
+    bool isShellScreen,
+    StageFn&& invokeStageInsideClient
+) {
+    // Hardware Device Chassis (Tablet or Smartphone with Safe-Area Top & Bottom Bars)
+    const keel::f32 devicePad = isShellScreen ? 0.0f : (isFullStage ? 6.0f : 16.0f);
+    const bool isPhone = m.isPhone;
+
+    if (auto previewZoneScope = ui.Zone(previewZone)) {
+        if (auto chassisBox = guikit::Box(ui, {
+            .gap = 0.0f,
+            .padding = guikit::Padding::All(10.0f),
+            .width = m.targetW,
+            .height = m.targetH,
+            .background = {guikit::Color(15, 20, 28, 255)},
+            .border = {
+                .width = 2.0f,
+                .radius = isPhone ? 38.0f : 24.0f,
+                .color = {guikit::Color(100, 116, 139, 255)}
+            }
+        })) {
+            guikit::CanvasOverlay(ui, [isPhone](guikit::ICanvas& c, guikit::Rect r, const guikit::UiTheme& th) {
+                if (isPhone) {
+                    RenderDeviceChassisButtons<true>(c, r, th);
+                } else {
+                    RenderDeviceChassisButtons<false>(c, r, th);
+                }
+            }, isPhone ? 1u : 0u);
+
+            if (auto screenBox = guikit::Box(ui, {
+                .gap = 0.0f,
+                .padding = guikit::Padding::All(0.0f),
+                .width = guikit::SizeMode::Stretch,
+                .height = guikit::SizeMode::Stretch,
+                .background = {ui.GetThemePalette().surface},
+                .border = {
+                    .width = 1.0f,
+                    .radius = isPhone ? 28.0f : 14.0f,
+                    .color = {guikit::Color(51, 65, 85, 190)}
+                },
+                .clipChildren = true
+            })) {
+                if (isPhone) {
+                    guikit::CanvasOverlay(ui, [](guikit::ICanvas& c, guikit::Rect r, const guikit::UiTheme& th) {
+                        RenderPhoneDynamicIsland(c, r, th);
+                    });
+                }
+
+                // 1. Top Safe Area (9:41 Clock + Signal/Battery)
+                guikit::CanvasWidget(ui, {
+                    .contentHash = isPhone ? 1u : 0u,
+                    .width = guikit::SizeMode::Stretch,
+                    .height = (isPhone && !m.isLandscape) ? 36.0f : 24.0f
+                }, [isPhone](guikit::ICanvas& c, guikit::Rect r, const guikit::Response&, const guikit::UiTheme& th) {
+                    if (isPhone) {
+                        RenderDeviceStatusSafeArea<true>(c, r, th);
+                    } else {
+                        RenderDeviceStatusSafeArea<false>(c, r, th);
+                    }
+                });
+
+                // 2. Isolated Application Client Area (includes left safe-area clearance in Phone Landscape)
+                const guikit::Padding clientSafePad = (isPhone && m.isLandscape)
+                    ? guikit::Padding{devicePad + 26.0f, devicePad, devicePad, devicePad}
+                    : guikit::Padding::All(devicePad);
+                if (auto inspectZoneScope = ui.Zone(inspectOpts)) {
+                    if (auto clientBox = guikit::Box(ui, {
+                        .padding = clientSafePad,
+                        .width = guikit::SizeMode::Stretch,
+                        .height = guikit::SizeMode::Stretch,
+                        .clipChildren = true
+                    })) {
+                        invokeStageInsideClient();
+                    }
+                }
+
+                // 3. Bottom Safe Area (Home Indicator Bar)
+                guikit::CanvasWidget(ui, {
+                    .width = guikit::SizeMode::Stretch,
+                    .height = 16.0f
+                }, [](guikit::ICanvas& c, guikit::Rect r, const guikit::Response&, const guikit::UiTheme& th) {
+                    RenderDeviceHomeIndicatorSafeArea(c, r, th);
+                });
+            }
+        }
+    }
+}
+
+template <typename StageFn>
+inline void RenderPreviewFullShell(
+    guikit::Context& ui,
+    const DemoContext& demoCtx,
+    const guikit::ZoneOptions& previewZone,
+    const guikit::ZoneOptions& inspectOpts,
+    keel::f32 clientPad,
+    StageFn&& invokeStageInsideClient
+) {
+    // Full Artboard Mode (clean theme-aware bordered surface on the recessed backdrop)
+    if (auto previewZoneScope = ui.Zone(previewZone)) {
+        const guikit::UiTheme& pt = demoCtx.previewTheme;
+        if (auto artboard = guikit::Box(ui, {
+            .width = guikit::SizeMode::Stretch,
+            .height = guikit::SizeMode::Stretch,
+            .background = {pt.palette.surface},
+            .border = {
+                .width = keel::max(1.0f, pt.shell.panelBorderWidth),
+                .radius = pt.GetWindowCornerRadius(),
+                .color = {pt.palette.border}
+            },
+            .clipChildren = true
+        })) {
+            if (auto inspectZoneScope = ui.Zone(inspectOpts)) {
+                if (auto clientBox = guikit::Box(ui, {
+                    .padding = guikit::Padding::All(clientPad),
+                    .width = guikit::SizeMode::Stretch,
+                    .height = guikit::SizeMode::Stretch,
+                    .clipChildren = true
+                })) {
+                    invokeStageInsideClient();
+                }
+            }
+        }
+    }
+}
+
 } // namespace detail
 
 /// Renders the recessed studio dot-grid backdrop and the selected device/window bezel
@@ -276,137 +821,47 @@ inline void RenderPreviewViewport(
     const PreviewFormFactor formFactor = keel::from_underlying<PreviewFormFactor>(
         keel::min<keel::usize>(demoCtx.previewFormFactorIdx, kPreviewFormFactorNames.size() - 1u)
     );
-    const bool isPhone = (formFactor == PreviewFormFactor::PhonePortrait || formFactor == PreviewFormFactor::PhoneLandscape);
-    const bool isTablet = (formFactor == PreviewFormFactor::TabletLandscape || formFactor == PreviewFormFactor::TabletPortrait);
-    const bool isDeviceMode = isPhone || isTablet;
-    const bool isLandscape = (formFactor == PreviewFormFactor::TabletLandscape || formFactor == PreviewFormFactor::PhoneLandscape);
+    const bool isDeviceMode =
+        (formFactor == PreviewFormFactor::PhonePortrait) ||
+        (formFactor == PreviewFormFactor::PhoneLandscape) ||
+        (formFactor == PreviewFormFactor::TabletLandscape) ||
+        (formFactor == PreviewFormFactor::TabletPortrait);
     const bool isResizableWindow = (formFactor == PreviewFormFactor::Window);
     const bool useCenteredScrollCanvas = isDeviceMode || (isResizableWindow && demoCtx.previewWindowCustomSize);
     const keel::f32 clientPad = isShellScreen ? 0.0f : (isFullStage ? 8.0f : 24.0f);
+
+    if (!isResizableWindow) {
+        demoCtx.previewWindowHoverEdge = 0;
+        demoCtx.previewWindowResizeEdge = 0;
+    }
 
     const guikit::Color backdropBgCol = (demoCtx.shellTheme.mode == guikit::ThemeMode::Light)
         ? guikit::Color(222, 229, 238, 255)
         : guikit::Color(8, 12, 20, 255);
 
-    // 1. Recessed Studio Artboard Backdrop (2D ScrollArea in Device / Custom-Sized Window mode, Stretch Box otherwise)
+    // Single stable-ID artboard container: scrollable 2D canvas in Device / Custom-Sized Window modes,
+    // pure definite-viewport container (scrollable = false) in Maximized Window / Full modes.
     if (auto backdropBox = guikit::ScrollArea(ui, {
         .orientation = guikit::Orientation::Both,
-        .scrollbar = useCenteredScrollCanvas ? guikit::VisibilityPolicy::Auto : guikit::VisibilityPolicy::Never,
+        .scrollable = useCenteredScrollCanvas,
+        .scrollbar = guikit::VisibilityPolicy::Auto,
         .padding = guikit::Padding::All(18.0f),
         .align = useCenteredScrollCanvas ? guikit::Alignment::Center : guikit::Alignment::Stretch,
         .justify = useCenteredScrollCanvas ? guikit::Justify::Center : guikit::Justify::Start,
         .background = {backdropBgCol}
     })) {
-        const guikit::Rect backdropBounds = backdropBox.GetBounds();
-        // Sizes here are in the studio chrome's dp. The user's shell zoom is part of the frame factor (the root
-        // zoom); the preview below is a container scaled relative to the *display* scale and does not follow it.
-        const keel::f32 rootZoom = ui.GetRootZoom();
-        const keel::f32 padPx = 36.0f;
-        const keel::f32 availPxW = (backdropBounds.w > 80.0f) ? keel::max(120.0f, backdropBounds.w - padPx) : 860.0f;
-        const keel::f32 availPxH = (backdropBounds.h > 80.0f) ? keel::max(120.0f, backdropBounds.h - padPx) : 560.0f;
-
-        // Hardware device specifications:
-        // - Phone (6.3" iPhone 16 Pro class): 375 x 784 dp  |  71.5 x 149.6 mm
-        // - Tablet (8.3" iPad mini / Touch Panel class): 540 x 782 dp  |  134.8 x 195.4 mm
-        const keel::f32 rawPxPerMm    = (demoCtx.displayPxPerMm > 0.5f) ? demoCtx.displayPxPerMm : (96.0f / 25.4f);
-        const keel::f32 pxPerMm       = rawPxPerMm / keel::max(0.1f, ui.GetDisplayScale());
-        const keel::f32 basePortraitW = isPhone ? 375.0f : 540.0f;
-        const keel::f32 basePortraitH = isPhone ? 784.0f : 782.0f;
-        const keel::f32 baseMmW       = isPhone ? 71.5f  : 134.8f;
-        const keel::f32 baseMmH       = isPhone ? 149.6f : 195.4f;
-        const keel::f32 targetW       = isDeviceMode ? (isLandscape ? basePortraitH : basePortraitW) : demoCtx.previewWindowW;
-        const keel::f32 targetH       = isDeviceMode ? (isLandscape ? basePortraitW : basePortraitH) : demoCtx.previewWindowH;
-
-        const PreviewZoomMode zoomMode = keel::from_underlying<PreviewZoomMode>(
-            keel::min<keel::usize>(demoCtx.previewZoomModeIdx, keel::as<keel::usize>(PreviewZoomMode::Custom))
+        const detail::PreviewViewportMetrics m = detail::ComputePreviewViewportMetrics(
+            ui, demoCtx, backdropBox, formFactor, useCenteredScrollCanvas
         );
 
-        keel::f32 effectiveZoom = 1.0f;
-        switch (zoomMode) {
-            case PreviewZoomMode::Fit:
-                if (isDeviceMode) {
-                    effectiveZoom = keel::clamp(keel::min(availPxW / targetW, availPxH / targetH) * rootZoom, 0.35f, 2.50f);
-                } else if (isResizableWindow && demoCtx.previewWindowCustomSize) {
-                    effectiveZoom = keel::clamp(keel::min(1.0f, keel::min(availPxW / targetW, availPxH / targetH) * rootZoom), 0.35f, 1.0f);
-                } else {
-                    effectiveZoom = 1.0f;
-                }
-                break;
-            case PreviewZoomMode::Real1To1:
-                if (isDeviceMode) {
-                    const keel::f32 devMmW = isLandscape ? baseMmH : baseMmW;
-                    effectiveZoom = keel::clamp((devMmW * pxPerMm) / targetW, 0.35f, 2.50f);
-                } else {
-                    effectiveZoom = 1.0f;
-                }
-                break;
-            case PreviewZoomMode::Zoom75:  effectiveZoom = 0.75f; break;
-            case PreviewZoomMode::Zoom100: effectiveZoom = 1.00f; break;
-            case PreviewZoomMode::Zoom125: effectiveZoom = 1.25f; break;
-            case PreviewZoomMode::Zoom150: effectiveZoom = 1.50f; break;
-            case PreviewZoomMode::Zoom175: effectiveZoom = 1.75f; break;
-            case PreviewZoomMode::Zoom200: effectiveZoom = 2.00f; break;
-            case PreviewZoomMode::Custom:
-                effectiveZoom = keel::clamp(demoCtx.previewCustomZoom, 0.35f, 2.50f);
-                break;
-        }
-
-        const keel::f32 realMmW = isDeviceMode
-            ? (isLandscape ? baseMmH : baseMmW)
-            : ((targetW * effectiveZoom) / pxPerMm);
-        const keel::f32 realMmH = isDeviceMode
-            ? (isLandscape ? baseMmW : baseMmH)
-            : ((targetH * effectiveZoom) / pxPerMm);
-
-        // Interactive Ctrl + MouseWheel zoom over the preview viewport
-        if (backdropBounds.w > 0.0f && backdropBounds.Contains(ui.GetMousePos()) && ui.GetKeyModifiers().ctrl) {
-            const keel::f32 wheelY = ui.GetMouseWheel().y;
-            if (keel::abs(wheelY) > 0.001f) {
-                const keel::f32 snappedBase = keel::round(effectiveZoom * 20.0f) / 20.0f;
-                const keel::f32 step = (wheelY > 0.0f ? 0.05f : -0.05f) * keel::max(1.0f, keel::round(keel::abs(wheelY)));
-                effectiveZoom = keel::clamp(snappedBase + step, 0.35f, 2.50f);
-                demoCtx.previewCustomZoom = effectiveZoom;
-                demoCtx.previewZoomModeIdx = keel::as<keel::usize>(PreviewZoomMode::Custom);
-                ui.ConsumeMouseWheel();
-                ui.InvalidateAll();
-            }
-        }
-        demoCtx.previewEffectiveZoom = effectiveZoom;
-        const keel::f32 relScale = ui.ScaleForZoom(effectiveZoom); // one preview dp, in chrome dp: the preview's `.scale`
-
-        const keel::i32 zoomPct = keel::round_i32(effectiveZoom * 100.0f);
-        keel::StringRef hudText{};
-        if (useCenteredScrollCanvas) {
-            const keel::StringRef modeTag = (zoomMode == PreviewZoomMode::Real1To1)
-                ? "1:1 Physical"
-                : (zoomMode == PreviewZoomMode::Fit ? "Fit" : "Zoom");
-            hudText = ui.AllocString(ui.Format(
-                "{}x{} dp  |  {:.1f}x{:.1f} mm  |  {} ({}%)",
-                keel::round_i32(targetW),
-                keel::round_i32(targetH),
-                realMmW,
-                realMmH,
-                modeTag,
-                zoomPct
-            ));
-        }
-
-        const keel::u64 backdropHash = guikit::detail::HashArgs(
-            keel::as<keel::u8>(demoCtx.shellTheme.mode),
-            keel::as<keel::u8>(formFactor),
-            demoCtx.previewZoomModeIdx,
-            zoomPct,
-            demoCtx.previewWindowCustomSize,
-            keel::as<keel::i32>(demoCtx.previewWindowW),
-            keel::as<keel::i32>(demoCtx.previewWindowH)
-        );
-        const guikit::Vec2 scrollContent = backdropBox.GetScrollContentSize();
         guikit::CanvasUnderlay(ui, [](guikit::ICanvas& c, guikit::Rect r, const guikit::UiTheme& th) {
             detail::RenderDotGridBackdrop(c, r, th);
-        }, backdropHash);
+        }, m.backdropHash);
+        const keel::StringRef hudText = m.hudText;
+        const guikit::Vec2 scrollContent = m.scrollContent;
         guikit::CanvasOverlay(ui, [hudText, scrollContent](guikit::ICanvas& c, guikit::Rect r, const guikit::UiTheme& th) {
             detail::RenderBackdropHudBadge(c, r, th, hudText, scrollContent);
-        }, backdropHash);
+        }, m.backdropHash);
 
         auto invokeStageInsideClient = [&]() {
             if (isFullStage) {
@@ -427,339 +882,27 @@ inline void RenderPreviewViewport(
         // `clientBox` adds `inspectOpts` so inspection only covers client content.
         const guikit::ZoneOptions previewZone{
             .theme = demoCtx.previewTheme,
-            .scale = relScale,
+            .scale = m.relScale,
             .density = demoCtx.previewDensity
         };
         const guikit::ZoneOptions inspectOpts{
             .debugBounds = demoCtx.previewBounds,
             .inspectMode = demoCtx.previewInspect
         };
-        if (formFactor == PreviewFormFactor::Window) {
-                // Theme-authentic Desktop OS Window Frame (real HeaderBar + theme WindowCornerStyle + Interactive Edge/Corner Resize)
-                const guikit::UiTheme& pt = demoCtx.previewTheme;
-                const guikit::HeaderBarChromeMetrics hdrMetrics = pt.Painter().GetHeaderBarMetrics(pt, true);
-                const keel::f32 frameInset = pt.Painter().GetChromeMetrics(pt).frameBevelInset;
-                const keel::f32 winRadius = pt.GetWindowCornerRadius();
 
-                // The slot is the area the window occupies, in studio units: edge / corner resizing is hit-tested here,
-                // so the drag stays stable while the centered window moves. The window itself is scaled inside it.
-                if (auto windowSlot = guikit::Box(ui, {
-                    .width = demoCtx.previewWindowCustomSize
-                        ? guikit::AxisSize::Fixed(demoCtx.previewWindowW * relScale)
-                        : guikit::AxisSize::Stretch(),
-                    .height = demoCtx.previewWindowCustomSize
-                        ? guikit::AxisSize::Fixed(demoCtx.previewWindowH * relScale)
-                        : guikit::AxisSize::Stretch()
-                })) {
-                    const guikit::Id winId = windowSlot.GetId();
-                    const guikit::Id winResizeId(guikit::detail::HashArgs(winId.value, keel::u64(0x57494E5F52535Aull)));
-                    auto& headerHState = ui.GetOrCreateState<detail::PreviewHeaderHeightState>(winId);
-                    const keel::f32 titleHLogical = (headerHState.heightLogical > 0.5f)
-                        ? headerHState.heightLogical
-                        : keel::max(24.0f, 34.0f + hdrMetrics.defaultHeightDelta);
-                    const guikit::Rect winBounds = ui.GetPrevFrameBounds(winId);
-                    const keel::f32 maxFitW = keel::max(320.0f, keel::floor(availPxW / relScale));
-                    const keel::f32 maxFitH = keel::max(220.0f, keel::floor(availPxH / relScale));
-
-                    auto toggleMaximizeRestore = [&]() {
-                        if (demoCtx.previewWindowCustomSize) {
-                            demoCtx.previewWindowCustomSize = false;
-                        } else {
-                            demoCtx.previewWindowCustomSize = true;
-                            demoCtx.previewWindowW = keel::clamp(keel::round(maxFitW * 0.78f), 320.0f, maxFitW);
-                            demoCtx.previewWindowH = keel::clamp(keel::round(maxFitH * 0.78f), 220.0f, maxFitH);
-                        }
-                        ui.InvalidateAll();
-                    };
-
-                    if (winBounds.w > 40.0f && winBounds.h > 40.0f) {
-                        const guikit::Vec2 mouse = ui.GetMousePos();
-                        const guikit::Vec2 pressPos = ui.GetMousePressPos();
-                        const keel::f32 titleH = (titleHLogical + frameInset) * relScale;
-                        const keel::f32 innerGrip = 6.0f;
-                        const keel::f32 outerGrip = 10.0f;
-                        const keel::f32 cornerSpan = 16.0f;
-
-                        const guikit::Rect brCorner(winBounds.Right() - cornerSpan, winBounds.Bottom() - cornerSpan, cornerSpan + outerGrip, cornerSpan + outerGrip);
-                        const guikit::Rect blCorner(winBounds.x - outerGrip, winBounds.Bottom() - cornerSpan, cornerSpan + outerGrip, cornerSpan + outerGrip);
-                        const guikit::Rect rEdge(winBounds.Right() - innerGrip, winBounds.y + titleH, innerGrip + outerGrip, keel::max(0.0f, winBounds.h - titleH - cornerSpan));
-                        const guikit::Rect lEdge(winBounds.x - outerGrip, winBounds.y + titleH, innerGrip + outerGrip, keel::max(0.0f, winBounds.h - titleH - cornerSpan));
-                        const guikit::Rect bEdge(winBounds.x + cornerSpan, winBounds.Bottom() - innerGrip, keel::max(0.0f, winBounds.w - cornerSpan * 2.0f), innerGrip + outerGrip);
-
-                        auto hitEdgeAt = [&](const guikit::Vec2& pt) noexcept -> keel::u8 {
-                            if (brCorner.Contains(pt)) return 2 | 4;
-                            if (blCorner.Contains(pt)) return 1 | 4;
-                            if (rEdge.Contains(pt))    return 2;
-                            if (lEdge.Contains(pt))    return 1;
-                            if (bEdge.Contains(pt))    return 4;
-                            return 0;
-                        };
-
-                        // Caption area excluding trailing/leading window controls for double-click Maximize / Restore
-                        const keel::f32 ctrlSpan = (hdrMetrics.controlBtnWidth * 3.0f + hdrMetrics.controlGap * 2.0f + hdrMetrics.closeExtraGap + hdrMetrics.rightEdgePadding + 8.0f) * relScale;
-#if defined(__APPLE__)
-                        const guikit::Rect captionDblClickRect(winBounds.x + ctrlSpan, winBounds.y, keel::max(0.0f, winBounds.w - ctrlSpan), titleH);
-#else
-                        const guikit::Rect captionDblClickRect(winBounds.x, winBounds.y, keel::max(0.0f, winBounds.w - ctrlSpan), titleH);
-#endif
-
-                        const bool occluded = ui.IsMouseOccluded(winId, mouse);
-                        const bool otherActive = ui.GetActiveId().IsValid() && ui.GetActiveId() != winResizeId;
-
-                        // Never advertise a false hover/grab highlight while the mouse button is already held elsewhere
-                        const bool canHoverEdge = !occluded && !otherActive && (!ui.IsMouseDown() || ui.IsMouseClicked());
-                        const keel::u8 hovEdge = canHoverEdge ? hitEdgeAt(mouse) : 0;
-                        if (hovEdge != demoCtx.previewWindowHoverEdge) {
-                            demoCtx.previewWindowHoverEdge = hovEdge;
-                            ui.InvalidateAll();
-                        }
-
-                        auto applyEdgeCursor = [&](keel::u8 edge) {
-                            if (edge == (2 | 4))      ui.SetCursor(guikit::CursorType::ResizeNWSE);
-                            else if (edge == (1 | 4)) ui.SetCursor(guikit::CursorType::ResizeNESW);
-                            else if (edge & (1 | 2))  ui.SetCursor(guikit::CursorType::ResizeEW);
-                            else if (edge & 4)        ui.SetCursor(guikit::CursorType::ResizeNS);
-                        };
-
-                        if (demoCtx.previewWindowResizeEdge == 0 && !occluded && !otherActive) {
-                            if (hovEdge != 0) {
-                                applyEdgeCursor(hovEdge);
-                            }
-                            if (ui.IsMouseClicked()) {
-                                // Hit-test exact press coordinate first so fast click+drag in one frame never misses
-                                const keel::u8 pressEdge = hitEdgeAt(pressPos);
-                                const keel::u8 grabEdge = (pressEdge != 0) ? pressEdge : hovEdge;
-                                if (grabEdge != 0) {
-                                    applyEdgeCursor(grabEdge);
-                                    demoCtx.previewWindowResizeEdge = grabEdge;
-                                    demoCtx.previewWindowHoverEdge = grabEdge;
-                                    demoCtx.previewWindowDragStartMouse = (pressEdge != 0) ? pressPos : mouse;
-                                    // Always anchor drag start to actual rendered bounds so shrinking never hits a deadzone
-                                    demoCtx.previewWindowDragStartW = keel::clamp(keel::round(winBounds.w / relScale), 320.0f, maxFitW);
-                                    demoCtx.previewWindowDragStartH = keel::clamp(keel::round(winBounds.h / relScale), 220.0f, maxFitH);
-                                    ui.SetActiveId(winResizeId);
-                                    ui.ConsumeMouseClick();
-                                    ui.InvalidateAll();
-                                } else if (captionDblClickRect.Contains(pressPos) && ui.IsMouseDoubleClicked()) {
-                                    toggleMaximizeRestore();
-                                    ui.ConsumeMouseClick();
-                                }
-                            }
-                        }
-
-                        if (demoCtx.previewWindowResizeEdge != 0) {
-                            if (ui.IsMouseDown()) {
-                                ui.SetActiveId(winResizeId);
-                                applyEdgeCursor(demoCtx.previewWindowResizeEdge);
-                                const keel::u8 edge = demoCtx.previewWindowResizeEdge;
-                                const keel::f32 rawDx = mouse.x - demoCtx.previewWindowDragStartMouse.x;
-                                const keel::f32 rawDy = mouse.y - demoCtx.previewWindowDragStartMouse.y;
-                                if (demoCtx.previewWindowCustomSize || keel::abs(rawDx) > 1.0f || keel::abs(rawDy) > 1.0f) {
-                                    demoCtx.previewWindowCustomSize = true;
-                                    // Symmetric 2x delta keeps the dragged edge locked 1:1 under the cursor while centered
-                                    if (edge & 2) {
-                                        const keel::f32 dx = rawDx * 2.0f / relScale;
-                                        demoCtx.previewWindowW = keel::clamp(keel::round(demoCtx.previewWindowDragStartW + dx), 320.0f, maxFitW);
-                                    } else if (edge & 1) {
-                                        const keel::f32 dx = -rawDx * 2.0f / relScale;
-                                        demoCtx.previewWindowW = keel::clamp(keel::round(demoCtx.previewWindowDragStartW + dx), 320.0f, maxFitW);
-                                    } else {
-                                        demoCtx.previewWindowW = keel::clamp(demoCtx.previewWindowDragStartW, 320.0f, maxFitW);
-                                    }
-                                    if (edge & 4) {
-                                        const keel::f32 dy = rawDy * 2.0f / relScale;
-                                        demoCtx.previewWindowH = keel::clamp(keel::round(demoCtx.previewWindowDragStartH + dy), 220.0f, maxFitH);
-                                    } else {
-                                        demoCtx.previewWindowH = keel::clamp(demoCtx.previewWindowDragStartH, 220.0f, maxFitH);
-                                    }
-                                    ui.InvalidateAll();
-                                    ui.RequestRepaint(2);
-                                }
-                            } else {
-                                demoCtx.previewWindowResizeEdge = 0;
-                                if (demoCtx.previewWindowW >= maxFitW - 1.5f && demoCtx.previewWindowH >= maxFitH - 1.5f) {
-                                    demoCtx.previewWindowCustomSize = false;
-                                }
-                                if (ui.GetActiveId() == winResizeId) {
-                                    ui.SetActiveId(guikit::Id::Null());
-                                }
-                                ui.InvalidateAll();
-                            }
-                        }
-                    }
-
-                    const bool resizeActiveOrHovered = (demoCtx.previewWindowResizeEdge != 0 || demoCtx.previewWindowHoverEdge != 0);
-                    const guikit::Color winBorderCol = resizeActiveOrHovered
-                        ? pt.GetSemanticAccent(guikit::UiVariant::Primary)
-                        : pt.palette.border;
-
-                    if (auto previewZoneScope = ui.Zone(previewZone)) {
-                        const keel::f32 borderW = resizeActiveOrHovered
-                            ? 2.0f
-                            : keel::max(1.0f, pt.shell.panelBorderWidth);
-                        if (auto windowFrame = guikit::Box(ui, {
-                            .gap = 0.0f,
-                            .padding = guikit::Padding::All(frameInset),
-                            .width = guikit::SizeMode::Stretch,
-                            .height = guikit::SizeMode::Stretch,
-                            .background = {pt.palette.surface},
-                            .border = {.width = borderW, .radius = winRadius, .color = {winBorderCol}},
-                            .surface = guikit::SurfaceRole::Raised,
-                            .clipChildren = true
-                        })) {
-                            const bool gripHighlighted = (demoCtx.previewWindowHoverEdge != 0) || (demoCtx.previewWindowResizeEdge != 0);
-                            guikit::CanvasOverlay(ui, [gripHighlighted](guikit::ICanvas& c, guikit::Rect r, const guikit::UiTheme& th) {
-                                detail::RenderWindowResizeGrip(c, r, th, gripHighlighted);
-                            }, gripHighlighted ? 1u : 0u);
-
-                            const keel::i32 clientW = demoCtx.previewWindowCustomSize
-                                ? keel::max(0, keel::round_i32(demoCtx.previewWindowW - frameInset * 2.0f))
-                                : keel::max(0, keel::round_i32(availPxW / relScale - frameInset * 2.0f));
-                            const keel::i32 clientH = demoCtx.previewWindowCustomSize
-                                ? keel::max(0, keel::round_i32(demoCtx.previewWindowH - titleHLogical - frameInset * 2.0f))
-                                : keel::max(0, keel::round_i32(availPxH / relScale - titleHLogical - frameInset * 2.0f));
-
-                            if (auto hb = guikit::HeaderBar(ui, {
-                                .title = displayTitle,
-                                .subtitle = ui.Format("{} x {}", clientW, clientH),
-                                .bindToWindow = false,
-                                .maximizedOverride = !demoCtx.previewWindowCustomSize,
-                                .focusedOverride = true,
-                                .size = guikit::UiSize::Sm
-                            })) {
-                                const keel::f32 measuredH = (hb.response.rect.h > 0.5f)
-                                    ? hb.response.rect.h
-                                    : keel::max(24.0f, 34.0f + hdrMetrics.defaultHeightDelta);
-                                if (measuredH > 0.5f) {
-                                    headerHState.heightLogical = measuredH;
-                                }
-                                if (hb.maximizeClicked) {
-                                    toggleMaximizeRestore();
-                                }
-                            }
-
-                            if (auto inspectZoneScope = ui.Zone(inspectOpts)) {
-                                if (auto clientBox = guikit::Box(ui, {
-                                    .padding = guikit::Padding::All(clientPad),
-                                    .width = guikit::SizeMode::Stretch,
-                                    .height = guikit::SizeMode::Stretch,
-                                    .clipChildren = true
-                                })) {
-                                    invokeStageInsideClient();
-                                }
-                            }
-                        }
-                    }
-                }
-            } else if (isDeviceMode) {
-                // Hardware Device Chassis (Tablet or Smartphone with Safe-Area Top & Bottom Bars)
-                const keel::f32 devicePad = isShellScreen ? 0.0f : (isFullStage ? 6.0f : 16.0f);
-
-                if (auto previewZoneScope = ui.Zone(previewZone)) {
-                    if (auto chassisBox = guikit::Box(ui, {
-                        .gap = 0.0f,
-                        .padding = guikit::Padding::All(10.0f),
-                        .width = targetW,
-                        .height = targetH,
-                        .background = {guikit::Color(15, 20, 28, 255)},
-                        .border = {
-                            .width = 2.0f,
-                            .radius = isPhone ? 38.0f : 24.0f,
-                            .color = {guikit::Color(100, 116, 139, 255)}
-                        }
-                    })) {
-                        guikit::CanvasOverlay(ui, [isPhone](guikit::ICanvas& c, guikit::Rect r, const guikit::UiTheme& th) {
-                            if (isPhone) {
-                                detail::RenderDeviceChassisButtons<true>(c, r, th);
-                            } else {
-                                detail::RenderDeviceChassisButtons<false>(c, r, th);
-                            }
-                        }, isPhone ? 1u : 0u);
-
-                        if (auto screenBox = guikit::Box(ui, {
-                            .gap = 0.0f,
-                            .padding = guikit::Padding::All(0.0f),
-                            .width = guikit::SizeMode::Stretch,
-                            .height = guikit::SizeMode::Stretch,
-                            .background = {ui.GetThemePalette().surface},
-                            .border = {
-                                .width = 1.0f,
-                                .radius = isPhone ? 28.0f : 14.0f,
-                                .color = {guikit::Color(51, 65, 85, 190)}
-                            },
-                            .clipChildren = true
-                        })) {
-                            if (isPhone) {
-                                guikit::CanvasOverlay(ui, [](guikit::ICanvas& c, guikit::Rect r, const guikit::UiTheme& th) {
-                                    detail::RenderPhoneDynamicIsland(c, r, th);
-                                });
-                            }
-
-                            // 1. Top Safe Area (9:41 Clock + Signal/Battery) via public CanvasWidget
-                            guikit::CanvasWidget(ui, {
-                                .contentHash = isPhone ? 1u : 0u,
-                                .width = guikit::SizeMode::Stretch,
-                                .height = (isPhone && !isLandscape) ? 36.0f : 24.0f
-                            }, [isPhone](guikit::ICanvas& c, guikit::Rect r, const guikit::Response&, const guikit::UiTheme& th) {
-                                if (isPhone) {
-                                    detail::RenderDeviceStatusSafeArea<true>(c, r, th);
-                                } else {
-                                    detail::RenderDeviceStatusSafeArea<false>(c, r, th);
-                                }
-                            });
-
-                            // 2. Isolated Application Client Area (includes left safe-area clearance in Phone Landscape)
-                            const guikit::Padding clientSafePad = (isPhone && isLandscape)
-                                ? guikit::Padding{devicePad + 26.0f, devicePad, devicePad, devicePad}
-                                : guikit::Padding::All(devicePad);
-                            if (auto inspectZoneScope = ui.Zone(inspectOpts)) {
-                                if (auto clientBox = guikit::Box(ui, {
-                                    .padding = clientSafePad,
-                                    .width = guikit::SizeMode::Stretch,
-                                    .height = guikit::SizeMode::Stretch,
-                                    .clipChildren = true
-                                })) {
-                                    invokeStageInsideClient();
-                                }
-                            }
-
-                            // 3. Bottom Safe Area (Home Indicator Bar) via public CanvasWidget
-                            guikit::CanvasWidget(ui, {
-                                .width = guikit::SizeMode::Stretch,
-                                .height = 16.0f
-                            }, [](guikit::ICanvas& c, guikit::Rect r, const guikit::Response&, const guikit::UiTheme& th) {
-                                detail::RenderDeviceHomeIndicatorSafeArea(c, r, th);
-                            });
-                        }
-                    }
-                }
-            } else {
-                // Full Artboard Mode (clean theme-aware bordered surface on the recessed backdrop)
-                if (auto previewZoneScope = ui.Zone(previewZone)) {
-                    const guikit::UiTheme& pt = demoCtx.previewTheme;
-                    if (auto artboard = guikit::Box(ui, {
-                        .width = guikit::SizeMode::Stretch,
-                        .height = guikit::SizeMode::Stretch,
-                        .background = {pt.palette.surface},
-                        .border = {
-                            .width = keel::max(1.0f, pt.shell.panelBorderWidth),
-                            .radius = pt.GetWindowCornerRadius(),
-                            .color = {pt.palette.border}
-                        },
-                        .clipChildren = true
-                    })) {
-                        if (auto inspectZoneScope = ui.Zone(inspectOpts)) {
-                            if (auto clientBox = guikit::Box(ui, {
-                                .padding = guikit::Padding::All(clientPad),
-                                .width = guikit::SizeMode::Stretch,
-                                .height = guikit::SizeMode::Stretch
-                            })) {
-                                invokeStageInsideClient();
-                            }
-                        }
-                    }
-                }
-            }
+        if (m.isResizableWindow) {
+            detail::RenderPreviewWindowShell(
+                ui, demoCtx, m, previewZone, inspectOpts, clientPad, displayTitle, invokeStageInsideClient
+            );
+        } else if (m.isDeviceMode) {
+            detail::RenderPreviewDeviceShell(
+                ui, m, previewZone, inspectOpts, isFullStage, isShellScreen, invokeStageInsideClient
+            );
+        } else {
+            detail::RenderPreviewFullShell(
+                ui, demoCtx, previewZone, inspectOpts, clientPad, invokeStageInsideClient
+            );
+        }
     }
 }
 

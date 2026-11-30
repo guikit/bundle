@@ -440,10 +440,6 @@ inline void RenderPreviewViewport(
                 const guikit::HeaderBarChromeMetrics hdrMetrics = pt.Painter().GetHeaderBarMetrics(pt, true);
                 const keel::f32 frameInset = pt.Painter().GetChromeMetrics(pt).frameBevelInset;
                 const keel::f32 winRadius = pt.GetWindowCornerRadius();
-                const bool resizeActiveOrHovered = (demoCtx.previewWindowResizeEdge != 0 || demoCtx.previewWindowHoverEdge != 0);
-                const guikit::Color winBorderCol = resizeActiveOrHovered
-                    ? pt.GetSemanticAccent(guikit::UiVariant::Primary)
-                    : pt.palette.border;
 
                 // The slot is the area the window occupies, in studio units: edge / corner resizing is hit-tested here,
                 // so the drag stays stable while the centered window moves. The window itself is scaled inside it.
@@ -591,6 +587,11 @@ inline void RenderPreviewViewport(
                             }
                         }
                     }
+
+                    const bool resizeActiveOrHovered = (demoCtx.previewWindowResizeEdge != 0 || demoCtx.previewWindowHoverEdge != 0);
+                    const guikit::Color winBorderCol = resizeActiveOrHovered
+                        ? pt.GetSemanticAccent(guikit::UiVariant::Primary)
+                        : pt.palette.border;
 
                     if (auto previewZoneScope = ui.Zone(previewZone)) {
                         const keel::f32 borderW = resizeActiveOrHovered

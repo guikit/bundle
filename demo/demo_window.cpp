@@ -50,7 +50,8 @@ DemoWindow::DemoWindow(bool customHeader)
           .minWidth = 320,
           .minHeight = 240,
           .customTitleBar = customHeader,
-          .idleHeartbeatMs = 500
+          .idleHeartbeatMs = 500,
+          .initialThemePreset = guikit::ThemePreset::Classic98
       }) {}
 
 void DemoWindow::RegisterExtension(DemoExtensionScreen ext) {
@@ -362,7 +363,7 @@ void DemoWindow::RenderPreviewToolbar(guikit::Context& ui) {
             guikit::ThemePresetName(guikit::ThemePreset::IndustrialLight),
             guikit::ThemePresetName(guikit::ThemePreset::HighContrastDark),
             guikit::ThemePresetName(guikit::ThemePreset::HighContrastLight),
-            guikit::ThemePresetName(guikit::ThemePreset::Windows98),
+            guikit::ThemePresetName(guikit::ThemePreset::Classic98),
             guikit::ThemePresetName(guikit::ThemePreset::Pulse),
             guikit::ThemePresetName(guikit::ThemePreset::PulseLight)
         }};

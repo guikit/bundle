@@ -589,13 +589,13 @@ constexpr keel::StringRef BorderPresetToCode(keel::usize idx) noexcept {
 }
 
 struct DemoContext {
-    bool shellLightMode = false;
+    bool shellLightMode = true;
     bool shellFloating = false;
     bool previewDarkMode = true;
     bool previewLightMode = false;
     bool previewBounds = false;
     bool previewInspect = false;
-    bool previewShowCode = true;
+    bool previewShowCode = false;
     keel::usize previewFormFactorIdx = 0; // PreviewFormFactor index (0 = Window .. 5 = Full)
     keel::usize previewZoomModeIdx = 3;   // 0=Fit, 1=Real 1:1, 2=75%, 3=100%, 4=125%, 5=150%, 6=175%, 7=200%, 8=Custom
     keel::f32 previewCustomZoom = 1.0f;       // Custom zoom factor set via Ctrl + MouseWheel
@@ -611,7 +611,7 @@ struct DemoContext {
     keel::f32 previewWindowDragStartH = 0.0f;
 
     ThemeStudioState studio{};
-    guikit::UiTheme shellTheme = guikit::UiTheme::Dark();
+    guikit::UiTheme shellTheme = guikit::UiTheme::Classic98();
     guikit::UiTheme previewTheme = guikit::UiTheme::Pulse();
     keel::Optional<guikit::UiTheme> pendingShellTheme = keel::kNullOpt;
     keel::f32 previewDensity = 1.0f;

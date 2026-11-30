@@ -16,7 +16,7 @@ namespace {
         case guikit::ThemePreset::IndustrialLight:   return "IndustrialLight";
         case guikit::ThemePreset::HighContrastDark:  return "HighContrastDark";
         case guikit::ThemePreset::HighContrastLight: return "HighContrastLight";
-        case guikit::ThemePreset::Windows98:         return "Windows98";
+        case guikit::ThemePreset::Classic98:         return "Classic98";
         case guikit::ThemePreset::Pulse:             return "Pulse";
         case guikit::ThemePreset::PulseLight:        return "PulseLight";
     }
@@ -1017,7 +1017,7 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
         guikit::ThemePresetName(guikit::ThemePreset::IndustrialLight),
         guikit::ThemePresetName(guikit::ThemePreset::HighContrastDark),
         guikit::ThemePresetName(guikit::ThemePreset::HighContrastLight),
-        guikit::ThemePresetName(guikit::ThemePreset::Windows98),
+        guikit::ThemePresetName(guikit::ThemePreset::Classic98),
         guikit::ThemePresetName(guikit::ThemePreset::Pulse),
         guikit::ThemePresetName(guikit::ThemePreset::PulseLight)
     }};
@@ -1119,8 +1119,8 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
                 if (guikit::Button(ui, {.text = "Dark x Fluent", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Info})) {
                     applyCombo(guikit::ThemePreset::Dark, guikit::ChromeStyle::Fluent, guikit::FillStyle::Solid);
                 }
-                if (guikit::Button(ui, {.text = "Win98 x Modern", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Success})) {
-                    applyCombo(guikit::ThemePreset::Windows98, guikit::ChromeStyle::Modern, guikit::FillStyle::Solid);
+                if (guikit::Button(ui, {.text = "Classic 98 x Modern", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Success})) {
+                    applyCombo(guikit::ThemePreset::Classic98, guikit::ChromeStyle::Modern, guikit::FillStyle::Solid);
                 }
                 if (guikit::Button(ui, {.text = "Industrial x Brutal", .size = guikit::UiSize::Xs, .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Warning})) {
                     applyCombo(guikit::ThemePreset::Industrial, guikit::ChromeStyle::Brutalist, guikit::FillStyle::Solid);
@@ -1449,44 +1449,6 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
         }
     }
 
-    // 7. JSON IMPORT / EXPORT
-    if (auto acc = guikit::Accordion(ui, {.label = "JSON IMPORT & CODE", .defaultOpen = false, .size = guikit::UiSize::Sm})) {
-        static constexpr keel::StaticArray<keel::StringRef, 2> kCodeFormats = {"C++20", "JSON"};
-        if (auto el = guikit::Element(ui, {.label = "Bottom Code Panel"})) {
-            guikit::Segmented(ui, st.codeFormatIdx, kCodeFormats, {.size = guikit::UiSize::Sm});
-        }
-        if (st.jsonDraft.empty()) {
-            st.jsonDraft = st.BuildSpec().ToJson();
-        }
-        if (auto btnRow = guikit::Row(ui, {.gap = 6.0f, .equalWidths = true})) {
-            if (guikit::Button(ui, {.text = "Snapshot", .size = guikit::UiSize::Xs, .variant = guikit::UiVariant::Secondary})) {
-                st.jsonDraft = st.BuildSpec().ToJson();
-                st.jsonImportStatus = 0;
-            }
-            if (guikit::Button(ui, {.text = "Load JSON", .size = guikit::UiSize::Xs, .variant = guikit::UiVariant::Primary})) {
-                const auto parsed = guikit::ThemeSpec::FromJson(st.jsonDraft);
-                if (parsed.has_value()) {
-                    st.ApplySpec(*parsed);
-                    st.jsonImportStatus = 1;
-                    dirty = true;
-                } else {
-                    st.jsonImportStatus = -1;
-                }
-            }
-        }
-        if (st.jsonImportStatus == 1) {
-            guikit::Tag(ui, "JSON Applied", {.size = guikit::UiSize::Xs, .variant = guikit::UiVariant::Success});
-        } else if (st.jsonImportStatus == -1) {
-            guikit::Tag(ui, "Invalid JSON syntax", {.size = guikit::UiSize::Xs, .variant = guikit::UiVariant::Danger});
-        }
-        guikit::TextArea(ui, st.jsonDraft, {
-            .autoHeight = false,
-            .showLineNumbers = false,
-            .monospace = true,
-            .height = 132.0f
-        });
-    }
-
     if (dirty) {
         ctx.RebuildPreviewTheme();
     }
@@ -1507,10 +1469,6 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
             dropOpts.size = guikit::UiSize::Sm;
             if (auto mb = guikit::MenuBar(ui, {.size = guikit::UiSize::Sm})) {
                 if (auto file = mb.Menu("File", dropOpts)) {
-                    if (file.Item("Snapshot JSON", {.icon = guikit::Icon::Save()})) {
-                        st.jsonDraft = st.BuildSpec().ToJson();
-                        st.jsonImportStatus = 0;
-                    }
                     if (file.Item("Copy Theme JSON", {.icon = guikit::Icon::Copy()})) {
                         const keel::String json = st.BuildSpec().ToJson();
                         ui.SetClipboardText(json.as_ref());
@@ -1715,9 +1673,6 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
 keel::String GenerateThemeStudioCode(const DemoContext& ctx) {
     const auto& st = ctx.studio;
     const guikit::ThemeSpec spec = st.BuildSpec();
-    if (st.codeFormatIdx == 1) {
-        return spec.ToJson();
-    }
 
     keel::String out;
     keel::format_into(out,

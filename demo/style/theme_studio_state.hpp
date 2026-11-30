@@ -72,10 +72,7 @@ struct ThemeStudioState {
     guikit::ThemePreset lerpTarget = guikit::ThemePreset::CatppuccinLatte;
     keel::f32 lerpT = 0.0f;
 
-    // JSON Import & Code Export
-    keel::i32 codeFormatIdx = 0; // 0 = C++20, 1 = JSON
-    keel::String jsonDraft{};
-    keel::i32 jsonImportStatus = 0; // 0 = none, 1 = loaded, -1 = error
+    // Harmonic Randomizer
     keel::u32 randomSeed = 1337u;
 
     // Stage Navigation & Live Preview Widget State

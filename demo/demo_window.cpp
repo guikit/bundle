@@ -51,7 +51,8 @@ DemoWindow::DemoWindow(bool customHeader)
           .minHeight = 240,
           .customTitleBar = customHeader,
           .idleHeartbeatMs = 500,
-          .initialThemePreset = guikit::ThemePreset::Classic98
+          .initialThemePreset = guikit::ThemePreset::Classic98,
+          .iconAsset = "assets/icons/guikit-demo-icon.png"
       }) {}
 
 void DemoWindow::RegisterExtension(DemoExtensionScreen ext) {

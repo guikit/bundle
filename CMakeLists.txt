@@ -173,6 +173,11 @@ if (GUIKIT_BUNDLE_BUILD_DEMO AND (TARGET guikit::backend_sdl3 OR TARGET guikit::
         demo/modules/bpmn_screen.cpp
         "${GUIKIT_DEMO_GENERATED_ASSETS_CPP}"
     )
+    if (WIN32)
+        list(APPEND GUIKIT_DEMO_SOURCES
+            demo/resources/guikit_demo.rc
+        )
+    endif()
 
     if (TARGET guikit::backend_sdl3)
         add_executable(guikit_demo ${GUIKIT_DEMO_SOURCES})

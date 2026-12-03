@@ -1,4 +1,3 @@
-#include <cstring>
 #include "keel/math.h"
 #include "bundle_screens.hpp"
 #include "guikit/signal.hpp"

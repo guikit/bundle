@@ -40,6 +40,7 @@ private:
     void RenderCodePanel(guikit::Context& ui);
     void RenderWorkspace(guikit::Context& ui);
     void RenderBottomStatusBar(guikit::Context& ui);
+    void ApplyDemoLocale(keel::usize localeIdx) noexcept;
 
     static void DispatchInspector(guikit::Context& ui, NavCategory cat, DemoContext& ctx);
     static void DispatchSandboxStage(guikit::Context& ui, NavCategory cat, DemoContext& ctx);

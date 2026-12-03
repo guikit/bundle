@@ -1,6 +1,6 @@
 # guikit/bundle
 
-Unified workspace, umbrella CMake target (`guikit::all`), and full 39-screen interactive showcase (`guikit_demo_native` / `guikit_demo`) for the **GuiKit** C++20 ecosystem (Native Desktop & WebAssembly).
+Unified workspace, umbrella CMake target (`guikit::all`), and full 40-screen interactive showcase (`guikit_demo_native` / `guikit_demo`) for the **GuiKit** C++20 ecosystem (Native Desktop & WebAssembly).
 
 GuiKit ships with its own zero-dependency native platform/GPU backend (**Win32 / X11 / Wayland / Emscripten + OpenGL ES 3.0 / GL 3.3 / WebGL2**) and built-in **`keel::font`** C++20 TrueType/OpenType glyph rasterizer, with **optional** **SDL3**, **ThorVG**, and **FreeType** backends.
 
@@ -22,7 +22,7 @@ GuiKit ships with its own zero-dependency native platform/GPU backend (**Win32 /
 
 | Module | CMake Target | Description |
 | :--- | :--- | :--- |
-| [`guikit`](https://github.com/guikit/guikit) | `guikit::guikit` | Pure C++20 immediate-mode vector GUI core (zero-STL, `keel` only): layout engine, widgets, panels, `DockArea`, `DragDrop`, `CanvasWidget`, `Scene`, `ImageView`, `TestDriver`, `UiStrings` |
+| [`guikit`](https://github.com/guikit/guikit) | `guikit::guikit` | Pure C++20 immediate-mode vector GUI core (zero-STL, `keel` only): layout engine, widgets, panels, `DockArea`, `DragDrop`, `CanvasWidget`, `Scene`, `ImageView`, `TestDriver`, `i18n` (`Locale`, `I18nCatalog`, CLDR plurals) |
 | [`native`](https://github.com/guikit/native) | `guikit::native` | GuiKit's own native platform windowing (Win32 / X11 / Wayland / Emscripten) and OpenGL ES 3.0 / GL 3.3 / WebGL2 2D vector renderer (zero SDL3, zero ThorVG) |
 | [`text`](https://github.com/guikit/text) | `guikit::text` | Standalone glyph rasterizer & LRU glyph cache powered by built-in `keel::font` (TrueType/OpenType) with optional **FreeType** backend |
 | [`sdl`](https://github.com/guikit/sdl) | `guikit::sdl` | *(Optional)* **SDL3** windowing, GLSL shader underlays, and **ThorVG** CPU vector rasterizer backend |
@@ -30,7 +30,7 @@ GuiKit ships with its own zero-dependency native platform/GPU backend (**Win32 /
 | [`signal`](https://github.com/guikit/signal) | `guikit::signal` | DSP Waveform + STFT Spectrogram (`SignalView`), Polar Sonar/Radar (`SonarView`), and RTSA Waterfall (`WaterfallView`) |
 | [`cockpit`](https://github.com/guikit/cockpit) | `guikit::cockpit` | Avionics Primary Flight Display (`AttitudeView`) and Automotive Instrument Cluster (`CarClusterView`) |
 | [`diagram`](https://github.com/guikit/diagram) | `guikit::diagram` | Interactive BPMN 2.0 Modeler & Token Simulator (`BpmnEditor`) |
-| `demo/` | `guikit_demo_native` / `guikit_demo` | Unified 39-screen interactive studio & C++20 code generator showcasing all modules |
+| `demo/` | `guikit_demo_native` / `guikit_demo` | Unified 40-screen interactive studio & C++20 code generator showcasing all modules |
 
 ---
 

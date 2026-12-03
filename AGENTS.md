@@ -1,6 +1,6 @@
 # GuiKit Bundle — Agent & Developer Guide (`AGENTS.md`)
 
-This repository (`guikit/bundle`) is the unified workspace aggregating the entire **GuiKit** C++20 ecosystem, its umbrella CMake target (`guikit::all`), and the full 39-screen interactive showcase (`guikit_demo` / `guikit_demo_native`, Desktop & WebAssembly).
+This repository (`guikit/bundle`) is the unified workspace aggregating the entire **GuiKit** C++20 ecosystem, its umbrella CMake target (`guikit::all`), and the full 40-screen interactive showcase (`guikit_demo` / `guikit_demo_native`, Desktop & WebAssembly).
 
 > **Authoritative Core API & Code Style Reference**: Always read and follow [`guikit/AGENTS.md`](guikit/AGENTS.md) for GuiKit UI idioms, layout rules, `keel` zero-STL header purity, naming conventions, and frame-arena lifetimes.
 
@@ -10,7 +10,7 @@ This repository (`guikit/bundle`) is the unified workspace aggregating the entir
 
 | Path | Upstream Repo | CMake Target | Primary Umbrella Header | Scope |
 | :--- | :--- | :--- | :--- | :--- |
-| `guikit/` | `guikit/guikit` | `guikit::guikit` / `guikit::core` | `"guikit/guikit.hpp"` | Pure C++20 core (0BSD, `keel` only): immediate-mode GUI, layout engine, widgets, panels, `DragDrop`, `CanvasWidget`, `Scene`, `ImageView`, `TestDriver`, `UiStrings`, `NullCanvas`, `IPlatformWindow`, `MainWindow`, `TextDocument`, `guikit_headless` |
+| `guikit/` | `guikit/guikit` | `guikit::guikit` / `guikit::core` | `"guikit/guikit.hpp"` | Pure C++20 core (0BSD, `keel` only): immediate-mode GUI, layout engine, widgets, panels, `DragDrop`, `CanvasWidget`, `Scene`, `ImageView`, `TestDriver`, `i18n` (`Locale`, `I18nCatalog`, `UiStrings`), `NullCanvas`, `IPlatformWindow`, `MainWindow`, `TextDocument`, `guikit_headless` |
 | `text/` | `guikit/text` | `guikit::text` | `"guikit/text.hpp"` | Standalone FreeType hinted glyph rasterizer & LRU glyph cache shared across CPU & GPU canvases |
 | `sdl/` | `guikit/sdl` | `guikit::sdl` (`backend_sdl3`, `backend_thorvg`) | `"guikit/sdl.hpp"` | Cross-platform SDL3 windowing, OpenGL ES2/3 / WebGL2 shader underlays, ThorVG CPU vector rasterizer, `guikit_minimal` |
 | `native/` | `guikit/native` | `guikit::native` | `"guikit/native.hpp"` | Lightweight native platform windowing (X11 / Wayland / Win32) and OpenGL ES3 / GL3 2D renderer (zero SDL3, zero ThorVG) |
@@ -18,7 +18,7 @@ This repository (`guikit/bundle`) is the unified workspace aggregating the entir
 | `signal/` | `guikit/signal` | `guikit::signal` | `"guikit/signal.hpp"` | `guikit::signal::SignalView`, `SonarView`, `WaterfallView` (GLSL underlays + CPU fallback) |
 | `cockpit/` | `guikit/cockpit` | `guikit::cockpit` | `"guikit/cockpit.hpp"` | `guikit::cockpit::AttitudeView` (PFD), `CarClusterView` (automotive cockpit) |
 | `diagram/` | `guikit/diagram` | `guikit::diagram` | `"guikit/diagram.hpp"` | `guikit::diagram::BpmnEditor` (BPMN 2.0 modeler & token simulator) |
-| `demo/` | *(in `bundle`)* | `guikit_demo` / `guikit_demo_native` | — | Unified 39-screen interactive showcase, `demo/assets/images/lena.png`, `demo/shell.html` |
+| `demo/` | *(in `bundle`)* | `guikit_demo` / `guikit_demo_native` | — | Unified 40-screen interactive showcase, `demo/assets/images/lena.png`, `demo/shell.html` |
 | `scripts/` | *(in `bundle`)* | — | — | Desktop build/run and WebAssembly build/preview/GitHub Pages publish scripts |
 
 ---

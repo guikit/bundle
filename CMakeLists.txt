@@ -99,6 +99,7 @@ if (GUIKIT_BUNDLE_BUILD_DEMO AND (TARGET guikit::backend_sdl3 OR TARGET guikit::
         demo/demo_window.cpp
         # 1. STYLE
         demo/style/theme_studio_screen.cpp
+        demo/style/localization_screen.cpp
         # 2. LAYOUT
         demo/layout/row_screen.cpp
         demo/layout/column_screen.cpp

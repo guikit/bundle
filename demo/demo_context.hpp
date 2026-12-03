@@ -7,8 +7,9 @@
 namespace guikit::demo {
 
 enum class NavCategory : keel::u8 {
-    // 1. STYLE (Design System)
+    // 1. STYLE (Design System & Localization)
     StyleThemeStudio = 0,
+    StyleLocalization,
 
     // 2. LAYOUT (Geometry & Slot Framing)
     LayoutRow,
@@ -183,6 +184,7 @@ constexpr bool IsSandboxCategory(NavCategory cat) noexcept {
 
 constexpr bool IsFullStageCategory(NavCategory cat) noexcept {
     return cat == NavCategory::StyleThemeStudio ||
+           cat == NavCategory::StyleLocalization ||
            cat == NavCategory::LayoutRow ||
            cat == NavCategory::LayoutColumn ||
            cat == NavCategory::LayoutWrap ||
@@ -250,6 +252,7 @@ constexpr keel::StringRef CategoryDisplayTitle(NavCategory cat) noexcept {
     switch (cat) {
         // 1. STYLE
         case NavCategory::StyleThemeStudio:   return "Theme Studio — Palette × Chrome × Fill & Tokens";
+        case NavCategory::StyleLocalization:  return "Localization — Locale, Catalogs, CLDR Plurals & Regional Formats";
         // 2. LAYOUT
         case NavCategory::LayoutRow:          return "Row — Horizontal Flex Layout & Elastic Spacer";
         case NavCategory::LayoutColumn:       return "Column — Vertical Flex Layout & Elastic Spacer";
@@ -616,6 +619,35 @@ struct DemoContext {
     keel::Optional<guikit::UiTheme> pendingShellTheme = keel::kNullOpt;
     keel::f32 previewDensity = 1.0f;
 
+    // Shell & Showcase Localization State (EN / RU / DE / FR)
+    keel::usize shellLocaleIdx = 0u;
+    keel::Optional<keel::usize> pendingShellLocaleIdx = keel::kNullOpt;
+    keel::usize i18nActiveTab = 0u;
+    keel::i32 i18nItemCount = 5;
+    keel::SmallString<64> i18nFileName{"sensor_calib.bin"};
+    keel::SmallString<64> i18nFolderName{"Telemetry"};
+    keel::f64 i18nSampleAmount = 12845.75;
+    keel::i32 i18nDecimals = 2;
+    guikit::DateTime i18nSampleDate{2026, 12, 3, 14, 30, 0};
+    keel::usize i18nDateModeIdx = 1u; // 0 = Date, 1 = DateTime, 2 = Time
+    bool i18nShowSeconds = false;
+    keel::usize i18nDecSepMode = 0u;     // 0 = Locale, 1 = '.', 2 = ','
+    keel::usize i18nGroupSepMode = 0u;   // 0 = Locale, 1 = None, 2 = ' ', 3 = ',', 4 = '.', 5 = '\''
+    keel::usize i18nDateOrderMode = 0u;  // 0 = Locale, 1 = YMD, 2 = DMY, 3 = MDY
+    keel::usize i18nDateSepMode = 0u;    // 0 = Locale, 1 = '-', 2 = '.', 3 = '/'
+    keel::usize i18nClockMode = 0u;      // 0 = Locale, 1 = 24h, 2 = 12h AM/PM
+    keel::usize i18nWeekStartMode = 0u;  // 0 = Locale, 1 = Monday, 2 = Sunday
+    keel::i32 i18nReadoutUnitIdx = 0;
+    keel::usize i18nSelectIdx = 0u;
+    keel::usize i18nPage = 2u;
+    keel::SmallArray<keel::FixedString<64>, 8> i18nTags =
+        keel::SmallArray<keel::FixedString<64>, 8>::from({"UTF-8", "CLDR", "Zero-STL"});
+    keel::FixedString<32> i18nDetectedOsTag{};
+    bool i18nJsonInitialized = false;
+    bool i18nJsonValid = true;
+    keel::String i18nCustomJson{};
+    guikit::I18nCatalog i18nRuntimeCatalog{};
+
     void RebuildPreviewTheme() noexcept {
         previewTheme = studio.BuildEffectiveTheme();
         previewLightMode = (previewTheme.mode == guikit::ThemeMode::Light);
@@ -749,7 +781,7 @@ struct DemoContext {
         }
         bool changed = false;
         if (auto el = guikit::Element(ui, {
-            .label = "Demo Variant",
+            .label = ui.TrOr("demo.ctrl.demo_variant", "Demo Variant"),
             .layout = guikit::ElementLayout::Top
         })) {
             if (guikit::Select(ui, demoVariantIdx[ci], variants).changed) {
@@ -766,7 +798,7 @@ struct DemoContext {
         }
         bool changed = false;
         if (auto el = guikit::Element(ui, {
-            .label = "Element",
+            .label = ui.TrOr("demo.ctrl.element", "Element"),
             .layout = guikit::ElementLayout::Top
         })) {
             if (guikit::Select(ui, elemPreset, kElementWrapperPresetNames).changed) {
@@ -1074,7 +1106,7 @@ struct DemoContext {
     }
 
     void RenderVariantPicker(guikit::Context& ui) {
-        if (auto el = guikit::Element(ui, {.label = "Semantic Variant"})) {
+        if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.semantic_variant", "Semantic Variant")})) {
             guikit::Select(ui, btnVariant, kUiVariantNames);
         }
     }
@@ -1094,7 +1126,7 @@ struct DemoContext {
                 break;
             }
         }
-        if (auto el = guikit::Element(ui, {.label = "Description Color", .disabled = !enabled})) {
+        if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.desc_color", "Description Color"), .disabled = !enabled})) {
             if (guikit::Select(ui, descVarIdx, descVarNames, {
                 .disabled = !enabled
             }).changed) {
@@ -1109,10 +1141,10 @@ struct DemoContext {
         }
 
         if (cat == NavCategory::ControlKnob) {
-            if (auto el = guikit::Element(ui, {.label = "Custom Diameter"})) {
+            if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.custom_diameter", "Custom Diameter")})) {
                 guikit::Switch(ui, knobCustomDiameter);
             }
-            if (auto el = guikit::Element(ui, {.label = "Diameter (dp)", .disabled = !knobCustomDiameter})) {
+            if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.diameter_dp", "Diameter (dp)"), .disabled = !knobCustomDiameter})) {
                 guikit::Slider(ui, knobDiameterDp, 28.0f, 140.0f, {
                     .valueFormat = "{:.0f} dp",
                     .step = 2.0f,
@@ -1122,12 +1154,12 @@ struct DemoContext {
             return;
         }
 
-        if (auto el = guikit::Element(ui, {.label = "Width"})) {
+        if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.width", "Width")})) {
             guikit::Segmented(ui, ctrlWidthModeIdx, kAxisModeNames);
         }
 
         const bool ctrlFixedWidth = (ctrlWidthModeIdx == 3);
-        if (auto el = guikit::Element(ui, {.label = "Width (dp)", .disabled = !ctrlFixedWidth})) {
+        if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.width_dp", "Width (dp)"), .disabled = !ctrlFixedWidth})) {
             guikit::Slider(ui, ctrlWidthDp, 80.0f, 480.0f, {
                 .valueFormat = "{:.0f} dp",
                 .step = 10.0f,
@@ -1135,12 +1167,12 @@ struct DemoContext {
             });
         }
 
-        if (auto el = guikit::Element(ui, {.label = "Height"})) {
+        if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.height", "Height")})) {
             guikit::Segmented(ui, ctrlHeightModeIdx, kAxisModeNames);
         }
 
         const bool ctrlFixedHeight = (ctrlHeightModeIdx == 3);
-        if (auto el = guikit::Element(ui, {.label = "Height (dp)", .disabled = !ctrlFixedHeight})) {
+        if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.height_dp", "Height (dp)"), .disabled = !ctrlFixedHeight})) {
             guikit::Slider(ui, ctrlHeightDp, 24.0f, 320.0f, {
                 .valueFormat = "{:.0f} dp",
                 .step = 4.0f,
@@ -1159,7 +1191,7 @@ struct DemoContext {
             keel::usize alignIdx = (targetAlign == guikit::Align::Start)
                 ? 0
                 : ((targetAlign == guikit::Align::End) ? 2 : 1);
-            if (auto el = guikit::Element(ui, {.label = "Alignment"})) {
+            if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.alignment", "Alignment")})) {
                 if (guikit::Segmented(ui, alignIdx, kLabelAlignNames).changed) {
                     targetAlign = (alignIdx == 0)
                         ? guikit::Align::Start
@@ -1170,7 +1202,7 @@ struct DemoContext {
     }
 
     void RenderFieldStyleControls(guikit::Context& ui) {
-        if (auto el = guikit::Element(ui, {.label = "Field Style"})) {
+        if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.field_style", "Field Style")})) {
             guikit::Segmented(ui, ctrlFieldStyle, kFieldStyleNames);
         }
         keel::usize statusIdx = 0u;
@@ -1180,7 +1212,7 @@ struct DemoContext {
                 break;
             }
         }
-        if (auto el = guikit::Element(ui, {.label = "Field Status"})) {
+        if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.field_status", "Field Status")})) {
             if (guikit::Select(ui, statusIdx, kFieldStatusNames).changed) {
                 ctrlFieldStatus = kFieldStatusValues[statusIdx];
             }
@@ -1188,11 +1220,11 @@ struct DemoContext {
     }
 
     void RenderControlStyleSection(guikit::Context& ui, NavCategory cat) {
-        if (auto el = guikit::Element(ui, {.label = "Size"})) {
+        if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.size", "Size")})) {
             guikit::StepSlider(ui, controlsSize, {.showTicks = true, .showLabels = true});
         }
 
-        if (auto el = guikit::Element(ui, {.label = "Disabled"})) {
+        if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.disabled", "Disabled")})) {
             guikit::Switch(ui, elemDisabled);
         }
 
@@ -1215,18 +1247,18 @@ struct DemoContext {
             cat == NavCategory::DisplayLevelMeter
         );
         if (hasControlVariant) {
-            if (auto el = guikit::Element(ui, {.label = "Color"})) {
+            if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.color", "Color")})) {
                 guikit::Select(ui, btnVariant, kUiVariantNames);
             }
         }
 
         if (IsCtrlBoxedCategory(cat)) {
             keel::usize& ctrlBgIdx = ctrlBgIdxByCat[keel::as<keel::usize>(cat)];
-            if (auto el = guikit::Element(ui, {.label = "Background"})) {
+            if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.background", "Background")})) {
                 guikit::Select(ui, ctrlBgIdx, kBgPresetNames);
             }
             const bool hasCtrlBgTint = (ctrlBgIdx >= 3 && ctrlBgIdx <= 8);
-            if (auto el = guikit::Element(ui, {.label = "Background Tint", .disabled = !hasCtrlBgTint})) {
+            if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.bg_tint", "Background Tint"), .disabled = !hasCtrlBgTint})) {
                 guikit::Slider(ui, ctrlBgTint, 0.0f, 1.0f, {
                     .valueFormat = "{:.2f}",
                     .step = 0.05f,
@@ -1234,7 +1266,7 @@ struct DemoContext {
                 });
             }
             const bool hasCtrlBgAlpha = (ctrlBgIdx >= 2);
-            if (auto el = guikit::Element(ui, {.label = "Background Opacity", .disabled = !hasCtrlBgAlpha})) {
+            if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.bg_opacity", "Background Opacity"), .disabled = !hasCtrlBgAlpha})) {
                 guikit::Slider(ui, ctrlBgAlpha, 0.0f, 1.0f, {
                     .valueFormat = "{:.2f}",
                     .step = 0.05f,
@@ -1243,7 +1275,7 @@ struct DemoContext {
             }
 
             const bool hasIntrinsicBorder = (cat != NavCategory::DisplayImage && cat != NavCategory::FieldTagInput);
-            if (auto el = guikit::Element(ui, {.label = "Border Width"})) {
+            if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.border_width", "Border Width")})) {
                 static constexpr keel::StaticArray<keel::StringRef, 2> kBorderVariants = {{"Default", "%.1f dp"}};
                 guikit::Slider(ui, ctrlBorderWidth, 0.0f, 4.0f, {
                     .valueFormat = (hasIntrinsicBorder && ctrlBorderWidth <= 0.0f)
@@ -1265,13 +1297,13 @@ struct DemoContext {
                 (cat == NavCategory::FieldDatePicker) ||
                 (cat == NavCategory::ActionButton &&
                     (btnVariant == guikit::UiVariant::Default || btnVariant == guikit::UiVariant::Secondary));
-            if (auto el = guikit::Element(ui, {.label = "Border Color", .disabled = !hasVisibleCtrlBorder})) {
+            if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.border_color", "Border Color"), .disabled = !hasVisibleCtrlBorder})) {
                 guikit::Select(ui, ctrlBorderVariant, kUiVariantNames, {
                     .disabled = !hasVisibleCtrlBorder
                 });
             }
 
-            if (auto el = guikit::Element(ui, {.label = "Corner Radius"})) {
+            if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.corner_radius", "Corner Radius")})) {
                 static constexpr keel::StaticArray<keel::StringRef, 2> kRadiusVariants = {{"Auto", "%.0f dp"}};
                 guikit::Slider(ui, ctrlBorderRadius, -1.0f, 24.0f, {
                     .valueFormat = (ctrlBorderRadius < 0.0f)
@@ -1285,8 +1317,8 @@ struct DemoContext {
 
     void RenderAssemblyCommonInspector(guikit::Context& ui) {
         if (auto el = guikit::Element(ui, {
-            .label = "Preview Dark Mode",
-            .description = "Switch preview between Dark and Light palette"
+            .label = ui.TrOr("demo.ctrl.preview_dark", "Preview Dark Mode"),
+            .description = ui.TrOr("demo.ctrl.preview_dark_desc", "Switch preview between Dark and Light palette")
         })) {
             if (guikit::Switch(ui, previewDarkMode).changed) {
                 previewLightMode = !previewDarkMode;
@@ -1300,27 +1332,27 @@ struct DemoContext {
             }
         }
 
-        if (auto el = guikit::Element(ui, {.label = "Layout Density"})) {
+        if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.layout_density", "Layout Density")})) {
             guikit::Slider(ui, previewDensity, 0.5f, 2.0f, {
                 .valueFormat = "{:.2f}x",
                 .step = 0.05
             });
         }
 
-        if (auto el = guikit::Element(ui, {.label = "Horizontal Gap (Columns)"})) {
+        if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.h_gap", "Horizontal Gap (Columns)")})) {
             guikit::Slider(ui, gridColGap, 0.0f, 32.0f, {.valueFormat = "{:.0f} dp"});
         }
-        if (auto el = guikit::Element(ui, {.label = "Vertical Gap (Rows)"})) {
+        if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.v_gap", "Vertical Gap (Rows)")})) {
             guikit::Slider(ui, gridRowGap, 0.0f, 32.0f, {.valueFormat = "{:.0f} dp"});
         }
 
-        if (auto el = guikit::Element(ui, {.label = "Card Corner Radius"})) {
+        if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.card_radius", "Card Corner Radius")})) {
             guikit::Slider(ui, cardRadius, 0.0f, 24.0f, {.valueFormat = "{:.0f} dp"});
         }
-        if (auto el = guikit::Element(ui, {.label = "Card Padding"})) {
+        if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.card_padding", "Card Padding")})) {
             guikit::Slider(ui, cardPadding, 4.0f, 32.0f, {.valueFormat = "{:.0f} dp"});
         }
-        if (auto el = guikit::Element(ui, {.label = "Card Border Width"})) {
+        if (auto el = guikit::Element(ui, {.label = ui.TrOr("demo.ctrl.card_border_w", "Card Border Width")})) {
             guikit::Slider(ui, cardBorderWidth, 0.0f, 4.0f, {.valueFormat = "{:.1f} dp"});
         }
     }
@@ -1337,9 +1369,15 @@ void RenderElementInspector(guikit::Context& ui, DemoContext& ctx);
 void RenderElementStage(guikit::Context& ui, DemoContext& ctx);
 keel::String GenerateElementCode(const DemoContext& ctx);
 
+const guikit::I18nCatalog& GetThemeStudioCatalog(guikit::BuiltinLocale locale) noexcept;
 void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx);
 void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx);
 keel::String GenerateThemeStudioCode(const DemoContext& ctx);
+
+const guikit::I18nCatalog& GetDemoShellCatalog(guikit::BuiltinLocale locale) noexcept;
+void RenderLocalizationInspector(guikit::Context& ui, DemoContext& ctx);
+void RenderLocalizationStage(guikit::Context& ui, DemoContext& ctx);
+keel::String GenerateLocalizationCode(const DemoContext& ctx);
 
 void RenderButtonInspector(guikit::Context& ui, DemoContext& ctx);
 void RenderButtonStage(guikit::Context& ui, DemoContext& ctx);

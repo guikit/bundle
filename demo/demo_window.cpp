@@ -65,6 +65,17 @@ void DemoWindow::OnInit() {
     m_demoCtx.shellLightMode = IsShellLightMode();
     m_demoCtx.shellFloating = IsShellFloating();
     m_demoCtx.RebuildPreviewTheme();
+    ApplyDemoLocale(m_demoCtx.shellLocaleIdx);
+}
+
+void DemoWindow::ApplyDemoLocale(keel::usize localeIdx) noexcept {
+    constexpr keel::usize kCount = keel::as<keel::usize>(guikit::BuiltinLocale::Count);
+    const keel::usize clamped = (localeIdx < kCount) ? localeIdx : 0u;
+    m_demoCtx.shellLocaleIdx = clamped;
+    const auto id = keel::from_underlying<guikit::BuiltinLocale>(clamped);
+    SetLocale(guikit::Locale::FromBuiltin(id, &GetDemoShellCatalog(id)));
+    m_cachedCodeCategory = NavCategory::DisplayHeading;
+    m_cachedCodeExtension = -2;
 }
 
 void DemoWindow::OnResize(keel::i32 /*width*/, keel::i32 /*height*/) {
@@ -95,6 +106,10 @@ void DemoWindow::OnRender(guikit::Context& ui) {
         SetShellTheme(*m_demoCtx.pendingShellTheme);
         m_demoCtx.pendingShellTheme = keel::kNullOpt;
     }
+    if (m_demoCtx.pendingShellLocaleIdx.has_value()) {
+        ApplyDemoLocale(*m_demoCtx.pendingShellLocaleIdx);
+        m_demoCtx.pendingShellLocaleIdx = keel::kNullOpt;
+    }
 
     if (m_selectedCategory != m_prevRenderedCategory || m_selectedExtension != m_prevRenderedExtension) {
         ReleaseInactiveSceneBuffers(m_prevRenderedCategory, m_prevRenderedExtension, m_extensions);
@@ -111,11 +126,11 @@ void DemoWindow::RenderTopToolbar(guikit::Context& ui) {
         m_shellControls.RenderSidebarCycleButton(*this, tb, m_navSidebarMode, "Nav", "Navigation Sidebar", guikit::Icon::Folder());
         m_shellControls.RenderSidebarToggle(*this, tb, m_inspectorSidebarMode, "Inspector", "Inspector Sidebar", guikit::Icon::Settings());
         if (tb.Toggle(m_demoCtx.previewShowCode, {
-            .text = "Code",
+            .text = ui.TrOr("demo.toolbar.code", "Code"),
             .icon = m_demoCtx.previewShowCode ? guikit::Icon::Eye() : guikit::Icon::EyeOff(),
             .tooltip = m_demoCtx.previewShowCode
-                ? "Generated C++20 Code Panel: Expanded (Click to Collapse)"
-                : "Generated C++20 Code Panel: Collapsed (Click to Expand)",
+                ? ui.TrOr("demo.toolbar.code_open_tip", "Generated C++20 Code Panel: Expanded (Click to Collapse)")
+                : ui.TrOr("demo.toolbar.code_closed_tip", "Generated C++20 Code Panel: Collapsed (Click to Expand)"),
             .variant = guikit::UiVariant::Primary
         }).changed) {
             ui.InvalidateAll();
@@ -125,6 +140,22 @@ void DemoWindow::RenderTopToolbar(guikit::Context& ui) {
         tb.Separator();
 
         m_shellControls.RenderThemeControls(*this, tb, /*showShellStyle=*/false);
+
+        static constexpr keel::StaticArray<keel::StringRef, 4> kLangLabels = {{
+            "EN  English",
+            "RU  Русский",
+            "DE  Deutsch",
+            "FR  Français"
+        }};
+        keel::usize langIdx = m_demoCtx.shellLocaleIdx;
+        if (guikit::Select(ui, langIdx, kLangLabels, {
+            .tooltip = ui.TrOr("demo.toolbar.lang_tooltip", "UI Language & Regional Locale (EN / RU / DE / FR)"),
+            .size = guikit::UiSize::Sm,
+            .width = 136.0f
+        }).changed) {
+            ApplyDemoLocale(langIdx);
+        }
+
         m_shellControls.RenderDebugControls(*this, tb);
         m_shellControls.RenderEngineControls(*this, tb);
 
@@ -151,9 +182,10 @@ void DemoWindow::RenderCatalogSidebar(guikit::Context& ui) {
                 ? (kBaseCount + m_selectedExtension)
                 : keel::as<keel::i32>(m_selectedCategory);
 
-            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::StyleThemeStudio),   {.text = "Theme Studio", .icon = guikit::Icon::Eye()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::StyleThemeStudio),   {.text = ui.TrOr("demo.nav.theme_studio", "Theme Studio"), .icon = guikit::Icon::Eye()});
+            menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::StyleLocalization),  {.text = ui.TrOr("demo.nav.localization", "Localization"), .icon = guikit::Icon::Info()});
 
-            menu.Section("LAYOUT");
+            menu.Section(ui.TrOr("demo.section.layout", "LAYOUT"));
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::LayoutRow),          {.text = "Row",          .icon = guikit::Icon::Copy()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::LayoutColumn),       {.text = "Column",       .icon = guikit::Icon::Copy()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::LayoutWrap),         {.text = "Wrap",         .icon = guikit::Icon::Refresh()});
@@ -162,7 +194,7 @@ void DemoWindow::RenderCatalogSidebar(guikit::Context& ui) {
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::LayoutSplitView),    {.text = "SplitView",    .icon = guikit::Icon::Copy()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::LayoutElement),      {.text = "Element",      .icon = guikit::Icon::Settings()});
 
-            menu.Section("SURFACES");
+            menu.Section(ui.TrOr("demo.section.surfaces", "SURFACES"));
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceBox),         {.text = "Box",          .icon = guikit::Icon::Copy()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceCard),        {.text = "Card",         .icon = guikit::Icon::Copy()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceAccordion),   {.text = "Accordion",    .icon = guikit::Icon::ChevronDown()});
@@ -176,7 +208,7 @@ void DemoWindow::RenderCatalogSidebar(guikit::Context& ui) {
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceHeaderBar),   {.text = "HeaderBar",    .icon = guikit::Icon::Settings()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::SurfaceDockArea),    {.text = "DockArea",     .icon = guikit::Icon::Copy()});
 
-            menu.Section("OVERLAYS");
+            menu.Section(ui.TrOr("demo.section.overlays", "OVERLAYS"));
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::OverlayModal),          {.text = "Modal",          .icon = guikit::Icon::Copy()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::OverlayPopover),        {.text = "Popover",        .icon = guikit::Icon::Flash()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::OverlayContextMenu),    {.text = "ContextMenu",    .icon = guikit::Icon::Settings()});
@@ -185,7 +217,7 @@ void DemoWindow::RenderCatalogSidebar(guikit::Context& ui) {
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::OverlayTooltip),        {.text = "Tooltip",        .icon = guikit::Icon::Eye()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::OverlaySystemDialogs),  {.text = "System Dialogs", .icon = guikit::Icon::Folder()});
 
-            menu.Section("ACTIONS");
+            menu.Section(ui.TrOr("demo.section.actions", "ACTIONS"));
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ActionButton),       {.text = "Button",       .icon = guikit::Icon::Play()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ActionMenuButton),   {.text = "MenuButton",   .icon = guikit::Icon::ChevronDown()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ActionSplitButton),  {.text = "SplitButton",  .icon = guikit::Icon::Play()});
@@ -194,7 +226,7 @@ void DemoWindow::RenderCatalogSidebar(guikit::Context& ui) {
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ActionBreadcrumb),   {.text = "Breadcrumb",   .icon = guikit::Icon::Folder()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ActionPagination),   {.text = "Pagination",   .icon = guikit::Icon::ArrowRight()});
 
-            menu.Section("FIELDS");
+            menu.Section(ui.TrOr("demo.section.fields", "FIELDS"));
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::FieldInputField),    {.text = "InputField",   .icon = guikit::Icon::Edit()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::FieldSelect),        {.text = "Select",       .icon = guikit::Icon::Plus()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::FieldMultiSelect),   {.text = "MultiSelect",  .icon = guikit::Icon::Plus()});
@@ -203,7 +235,7 @@ void DemoWindow::RenderCatalogSidebar(guikit::Context& ui) {
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::FieldDatePicker),    {.text = "DatePicker",   .icon = guikit::Icon::Edit()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::FieldColorPicker),   {.text = "ColorPicker",  .icon = guikit::Icon::Eye()});
 
-            menu.Section("CONTROLS");
+            menu.Section(ui.TrOr("demo.section.controls", "CONTROLS"));
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ControlCheckbox),    {.text = "Checkbox",     .icon = guikit::Icon::Check()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ControlRadio),       {.text = "Radio",        .icon = guikit::Icon::Check()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ControlSwitch),      {.text = "Switch",       .icon = guikit::Icon::Refresh()});
@@ -213,7 +245,7 @@ void DemoWindow::RenderCatalogSidebar(guikit::Context& ui) {
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ControlHybridSlider), {.text = "HybridSlider", .icon = guikit::Icon::Settings()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ControlKnob),        {.text = "Knob",         .icon = guikit::Icon::Refresh()});
 
-            menu.Section("DISPLAY");
+            menu.Section(ui.TrOr("demo.section.display", "DISPLAY"));
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::DisplayHeading),     {.text = "Heading",      .icon = guikit::Icon::Edit()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::DisplayTag),         {.text = "Tag",          .icon = guikit::Icon::Check()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::DisplayProgressBar), {.text = "ProgressBar",  .icon = guikit::Icon::Flash()});
@@ -221,7 +253,7 @@ void DemoWindow::RenderCatalogSidebar(guikit::Context& ui) {
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::DisplayReadout),     {.text = "Readout",      .icon = guikit::Icon::Target()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::DisplayImage),       {.text = "Image",        .icon = guikit::Icon::Eye()});
 
-            menu.Section("VIEWS");
+            menu.Section(ui.TrOr("demo.section.views", "VIEWS"));
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ViewTable),          {.text = "Table",        .icon = guikit::Icon::Copy()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ViewTreeView),       {.text = "TreeView",     .icon = guikit::Icon::Folder()});
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ViewMarkdown),       {.text = "Markdown",     .icon = guikit::Icon::Edit()});
@@ -230,7 +262,7 @@ void DemoWindow::RenderCatalogSidebar(guikit::Context& ui) {
             menu.Option(activeIdx, keel::as<keel::i32>(NavCategory::ViewSchematic2D),    {.text = "Schematic 2D", .icon = guikit::Icon::Search()});
 
             if (!m_extensions.empty()) {
-                menu.Section("MODULES");
+                menu.Section(ui.TrOr("demo.section.modules", "MODULES"));
                 for (keel::usize ei = 0; ei < m_extensions.size(); ++ei) {
                     const auto& ext = m_extensions[ei];
                     menu.Option(activeIdx, kBaseCount + keel::as<keel::i32>(ei), {
@@ -264,7 +296,7 @@ void DemoWindow::RenderInspectorSidebar(guikit::Context& ui) {
         .padding = guikit::Padding::All(12.0f)
     })) {
         guikit::Heading(ui, {
-            .label = "INSPECTOR",
+            .label = ui.TrOr("demo.inspector.title", "INSPECTOR"),
             .level = guikit::HeadingLevel::H6,
             .separator = guikit::HeadingSeparator::Bottom
         });
@@ -281,7 +313,7 @@ void DemoWindow::RenderInspectorSidebar(guikit::Context& ui) {
                 const bool hasCtrlLayout = DemoContext::HasCtrlLayoutCategory(m_selectedCategory);
                 bool collapsedOpen = false;
                 guikit::AccordionOptions ctrlLayoutAccOpts{
-                    .label = "LAYOUT",
+                    .label = ui.TrOr("demo.inspector.layout", "LAYOUT"),
                     .defaultOpen = false,
                     .size = guikit::UiSize::Sm,
                     .disabled = !hasCtrlLayout
@@ -294,7 +326,7 @@ void DemoWindow::RenderInspectorSidebar(guikit::Context& ui) {
                 }
 
                 if (auto ctrlStyleAcc = guikit::Accordion(ui, {
-                    .label = "STYLE",
+                    .label = ui.TrOr("demo.inspector.style", "STYLE"),
                     .defaultOpen = false,
                     .size = guikit::UiSize::Sm
                 })) {
@@ -302,7 +334,7 @@ void DemoWindow::RenderInspectorSidebar(guikit::Context& ui) {
                 }
 
                 if (auto specAcc = guikit::Accordion(ui, {
-                    .label = "SPECIFIC",
+                    .label = ui.TrOr("demo.inspector.specific", "SPECIFIC"),
                     .defaultOpen = true,
                     .size = guikit::UiSize::Sm
                 })) {
@@ -322,7 +354,7 @@ void DemoWindow::RenderPreviewToolbar(guikit::Context& ui) {
 
         const keel::i32 effZoomPct = keel::round_i32(m_demoCtx.previewEffectiveZoom * 100.0f);
         guikit::SelectOptions zoomSelectOpts{
-            .tooltip = "Preview Zoom / Scale (Fit, Real 1:1 physical mm, or Ctrl + MouseWheel)",
+            .tooltip = ui.TrOr("demo.tip.zoom", "Preview Zoom / Scale (Fit, Real 1:1 physical mm, or Ctrl + MouseWheel)"),
             .size = guikit::UiSize::Sm,
             .width = kSelectCompactW
         };
@@ -373,7 +405,7 @@ void DemoWindow::RenderPreviewToolbar(guikit::Context& ui) {
             previewPresetIdx = 0u;
         }
         if (guikit::Select(ui, previewPresetIdx, kPreviewPresetLabels, {
-            .tooltip = "Preview Theme Palette Preset (synced with Theme Studio)",
+            .tooltip = ui.TrOr("demo.tip.preset", "Preview Theme Palette Preset (synced with Theme Studio)"),
             .size = guikit::UiSize::Sm,
             .width = kSelectWideW
         }).changed) {
@@ -391,7 +423,7 @@ void DemoWindow::RenderPreviewToolbar(guikit::Context& ui) {
         }};
         keel::usize previewChromeIdx = keel::as<keel::usize>(m_demoCtx.studio.chrome);
         if (guikit::Select(ui, previewChromeIdx, kPreviewChromeLabels, {
-            .tooltip = "Preview Structural Chrome Style (synced with Theme Studio)",
+            .tooltip = ui.TrOr("demo.tip.chrome", "Preview Structural Chrome Style (synced with Theme Studio)"),
             .size = guikit::UiSize::Sm,
             .width = kSelectCompactW
         }).changed) {
@@ -407,7 +439,7 @@ void DemoWindow::RenderPreviewToolbar(guikit::Context& ui) {
         }};
         keel::usize previewFillIdx = keel::as<keel::usize>(m_demoCtx.studio.fillStyle);
         if (guikit::Select(ui, previewFillIdx, kPreviewFillLabels, {
-            .tooltip = "Preview Control Fill Style (synced with Theme Studio)",
+            .tooltip = ui.TrOr("demo.tip.fill", "Preview Control Fill Style (synced with Theme Studio)"),
             .size = guikit::UiSize::Sm,
             .width = kSelectCompactW
         }).changed) {
@@ -415,33 +447,46 @@ void DemoWindow::RenderPreviewToolbar(guikit::Context& ui) {
             ui.InvalidateAll();
         }
 
-        static constexpr keel::StaticArray<keel::StringRef, 2> kPreviewShellLabels = {{"Docked", "Floating"}};
+        static constexpr keel::StaticArray<keel::StringRef, 2> kPreviewShellLabels = {{
+            "Docked",
+            "Floating"
+        }};
         keel::usize previewShellIdx = (m_demoCtx.studio.shellStyle == guikit::ShellStyle::Floating) ? 1u : 0u;
         if (guikit::Select(ui, previewShellIdx, kPreviewShellLabels, {
-            .tooltip = "Preview Shell Frame (Docked vs Floating, synced with Theme Studio)",
+            .tooltip = ui.TrOr("demo.tip.shell", "Preview Shell Frame (Docked vs Floating, synced with Theme Studio)"),
             .size = guikit::UiSize::Sm,
-            .width = kSelectCompactW
+            .width = 112.0f
         }).changed) {
             m_demoCtx.SelectPreviewShellStyle(previewShellIdx == 1u ? guikit::ShellStyle::Floating : guikit::ShellStyle::Docked);
             ui.InvalidateAll();
         }
 
         previewTb.Toggle(m_demoCtx.previewBounds, {
-            .text = "Bounds",
+            .text = ui.TrOr("guikit.shell.bounds", "Bounds"),
             .icon = m_demoCtx.previewBounds ? guikit::Icon::Eye() : guikit::Icon::EyeOff(),
+            .tooltip = ui.TrOr("guikit.shell.bounds_tooltip", "Show Layout Bounding Boxes (Ctrl+B)"),
             .variant = guikit::UiVariant::Info
         });
 
         previewTb.Toggle(m_demoCtx.previewInspect, {
-            .text = "Inspect",
+            .text = ui.TrOr("guikit.shell.inspect", "Inspect"),
             .icon = guikit::Icon::Search(),
+            .tooltip = ui.TrOr("guikit.shell.inspect_tooltip", "Interactive Widget Inspector (Ctrl+I)"),
             .variant = guikit::UiVariant::Warning
         });
 
         previewTb.Spacer();
 
-        if (guikit::Select(ui, m_demoCtx.previewFormFactorIdx, kPreviewFormFactorNames, {
-            .tooltip = "Preview Viewport Form Factor & Orientation",
+        const keel::StaticArray<keel::StringRef, 6> formFactorLabels = {{
+            ui.TrOr("demo.preview.window", "Window"),
+            ui.TrOr("demo.preview.tablet_l", "Tablet (Landscape)"),
+            ui.TrOr("demo.preview.tablet_p", "Tablet (Portrait)"),
+            ui.TrOr("demo.preview.phone_p", "Phone (Portrait)"),
+            ui.TrOr("demo.preview.phone_l", "Phone (Landscape)"),
+            ui.TrOr("demo.preview.full", "Full")
+        }};
+        if (guikit::Select(ui, m_demoCtx.previewFormFactorIdx, formFactorLabels, {
+            .tooltip = ui.TrOr("demo.tip.form_factor", "Preview Viewport Form Factor & Orientation"),
             .size = guikit::UiSize::Sm,
             .width = kSelectWideW
         }).changed) {
@@ -470,16 +515,16 @@ void DemoWindow::RenderCodePanel(guikit::Context& ui) {
             .style = guikit::ToolbarStyle::Header,
             .size = guikit::UiSize::Sm
         })) {
-            guikit::Text(ui, "GENERATED C++20 CODE", {
+            guikit::Text(ui, ui.TrOr("demo.code.header", "GENERATED C++20 CODE"), {
                 .role = guikit::TextRole::LabelSmall,
                 .variant = guikit::UiVariant::Secondary
             });
             codeTb.Spacer();
             if (codeTb.Action({
-                .text = "Close",
+                .text = ui.GetStrings().commandClose,
                 .icon = guikit::Icon::Close(),
                 .square = true,
-                .tooltip = "Close Code Panel"
+                .tooltip = ui.TrOr("demo.code.close_tip", "Close Code Panel")
             }).clicked) {
                 m_demoCtx.previewShowCode = false;
                 ui.InvalidateAll();
@@ -528,6 +573,7 @@ void DemoWindow::RenderWorkspace(guikit::Context& ui) {
                 const bool isFullStage = extActive ? true : IsFullStageCategory(m_selectedCategory);
                 const bool isShellScreen = !extActive && (
                     m_selectedCategory == NavCategory::StyleThemeStudio ||
+                    m_selectedCategory == NavCategory::StyleLocalization ||
                     m_selectedCategory == NavCategory::SurfaceMenuBar ||
                     m_selectedCategory == NavCategory::SurfaceToolbar ||
                     m_selectedCategory == NavCategory::SurfaceActivityBar ||
@@ -539,7 +585,11 @@ void DemoWindow::RenderWorkspace(guikit::Context& ui) {
                 );
                 const keel::StringRef title = extActive
                     ? m_extensions[keel::as<keel::usize>(m_selectedExtension)].title
-                    : CategoryDisplayTitle(m_selectedCategory);
+                    : (m_selectedCategory == NavCategory::StyleThemeStudio
+                        ? ui.TrOr("ts.window_title", CategoryDisplayTitle(m_selectedCategory))
+                        : (m_selectedCategory == NavCategory::StyleLocalization
+                            ? ui.TrOr("i18n.window_title", CategoryDisplayTitle(m_selectedCategory))
+                            : CategoryDisplayTitle(m_selectedCategory)));
                 RenderPreviewViewport(ui, m_demoCtx, isFullStage, isShellScreen, title, [&]() {
                     if (extActive) {
                         if (auto fn = m_extensions[keel::as<keel::usize>(m_selectedExtension)].renderStage) {
@@ -564,8 +614,9 @@ void DemoWindow::RenderBottomStatusBar(guikit::Context& ui) {
 
         sb.Spacer();
 
-        static const keel::StaticArray<guikit::CommandPaletteItem, 23> kGlobalCommands = {{
+        static const keel::StaticArray<guikit::CommandPaletteItem, 25> kGlobalCommands = {{
             {.text = "Go to Theme Studio (Palette × Chrome × Fill)", .category = "Style",    .description = "Presets, ChromeStyle, FillStyle, WCAG & JSON", .icon = guikit::Icon::Eye()},
+            {.text = "Go to Localization",                           .category = "Style",    .description = "Locale, CLDR Plurals, UTF-8 JSON & Regional Formats", .icon = guikit::Icon::Info()},
             {.text = "Go to Element Form-Field Wrapper",             .category = "Layout",   .description = "5 ElementLayout modes & composite slots",      .icon = guikit::Icon::Settings()},
             {.text = "Go to SplitView Resizable Panes",              .category = "Layout",   .description = "Horizontal & Vertical splitters",              .icon = guikit::Icon::Copy()},
             {.text = "Go to Modal Dialogs",                          .category = "Overlays", .description = "Backdrops, confirmation & form modals",        .icon = guikit::Icon::Copy()},
@@ -586,6 +637,7 @@ void DemoWindow::RenderBottomStatusBar(guikit::Context& ui) {
             {.text = "Go to LevelMeter / Segmented VU Meter",        .category = "Display",  .description = "LED dB meters, peak-hold & clip LED",          .icon = guikit::Icon::Play()},
             {.text = "Go to Table / Virtualized Grid",               .category = "Views",    .description = "100,000 rows virtualized data grid",           .icon = guikit::Icon::Copy()},
             {.text = "Toggle Preview Dark / Light Theme",            .category = "Style",    .description = "Switch stage palette mode (Theme Studio)",     .icon = guikit::Icon::Refresh()},
+            {.text = "Cycle UI Language (EN / RU / DE / FR)",        .category = "Style",    .description = "Switch shell & preview Locale live",           .icon = guikit::Icon::Refresh()},
             {.text = "Toggle Generated C++20 Code Panel",            .category = "View",     .description = "Show or hide bottom code generator",           .icon = guikit::Icon::Eye()},
             {.text = "Toggle Docked / Floating Island Shell",        .category = "View",     .description = "Switch between flush IDE & floating island frame", .icon = guikit::Icon::Copy()}
         }};
@@ -594,9 +646,9 @@ void DemoWindow::RenderBottomStatusBar(guikit::Context& ui) {
 
         if (m_selectedExtension >= 0 || IsSandboxCategory(m_selectedCategory)) {
             if (sb.Action({
-                .text = "C++ Code",
+                .text = ui.TrOr("demo.status.cpp_code", "C++ Code"),
                 .icon = m_demoCtx.previewShowCode ? guikit::Icon::Eye() : guikit::Icon::EyeOff(),
-                .tooltip = "Toggle BottomPanel C++20 Code Generator",
+                .tooltip = ui.TrOr("demo.status.cpp_code_tip", "Toggle BottomPanel C++20 Code Generator"),
                 .active = m_demoCtx.previewShowCode
             }).clicked) {
                 m_demoCtx.previewShowCode = !m_demoCtx.previewShowCode;
@@ -607,32 +659,36 @@ void DemoWindow::RenderBottomStatusBar(guikit::Context& ui) {
         if (cmdResp.changed && cmdResp.selectedIndex >= 0) {
             switch (cmdResp.selectedIndex) {
                 case 0:  m_selectedExtension = -1; m_selectedCategory = NavCategory::StyleThemeStudio; break;
-                case 1:  m_selectedExtension = -1; m_selectedCategory = NavCategory::LayoutElement; break;
-                case 2:  m_selectedExtension = -1; m_selectedCategory = NavCategory::LayoutSplitView; break;
-                case 3:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayModal; break;
-                case 4:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayPopover; break;
-                case 5:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayContextMenu; break;
-                case 6:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayToast; break;
-                case 7:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayCommandPalette; break;
-                case 8:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayTooltip; break;
-                case 9:  m_selectedExtension = -1; m_selectedCategory = NavCategory::ActionMenuButton; break;
-                case 10: m_selectedExtension = -1; m_selectedCategory = NavCategory::ActionSplitButton; break;
-                case 11: m_selectedExtension = -1; m_selectedCategory = NavCategory::ActionBreadcrumb; break;
-                case 12: m_selectedExtension = -1; m_selectedCategory = NavCategory::ActionPagination; break;
-                case 13: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldSelect; break;
-                case 14: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldDatePicker; break;
-                case 15: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldSpinBox; break;
-                case 16: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldTagInput; break;
-                case 17: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldColorPicker; break;
-                case 18: m_selectedExtension = -1; m_selectedCategory = NavCategory::DisplayLevelMeter; break;
-                case 19: m_selectedExtension = -1; m_selectedCategory = NavCategory::ViewTable; break;
-                case 20:
+                case 1:  m_selectedExtension = -1; m_selectedCategory = NavCategory::StyleLocalization; break;
+                case 2:  m_selectedExtension = -1; m_selectedCategory = NavCategory::LayoutElement; break;
+                case 3:  m_selectedExtension = -1; m_selectedCategory = NavCategory::LayoutSplitView; break;
+                case 4:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayModal; break;
+                case 5:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayPopover; break;
+                case 6:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayContextMenu; break;
+                case 7:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayToast; break;
+                case 8:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayCommandPalette; break;
+                case 9:  m_selectedExtension = -1; m_selectedCategory = NavCategory::OverlayTooltip; break;
+                case 10: m_selectedExtension = -1; m_selectedCategory = NavCategory::ActionMenuButton; break;
+                case 11: m_selectedExtension = -1; m_selectedCategory = NavCategory::ActionSplitButton; break;
+                case 12: m_selectedExtension = -1; m_selectedCategory = NavCategory::ActionBreadcrumb; break;
+                case 13: m_selectedExtension = -1; m_selectedCategory = NavCategory::ActionPagination; break;
+                case 14: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldSelect; break;
+                case 15: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldDatePicker; break;
+                case 16: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldSpinBox; break;
+                case 17: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldTagInput; break;
+                case 18: m_selectedExtension = -1; m_selectedCategory = NavCategory::FieldColorPicker; break;
+                case 19: m_selectedExtension = -1; m_selectedCategory = NavCategory::DisplayLevelMeter; break;
+                case 20: m_selectedExtension = -1; m_selectedCategory = NavCategory::ViewTable; break;
+                case 21:
                     m_demoCtx.TogglePreviewDarkLight();
                     break;
-                case 21:
+                case 22:
+                    ApplyDemoLocale((m_demoCtx.shellLocaleIdx + 1u) % 4u);
+                    break;
+                case 23:
                     m_demoCtx.previewShowCode = !m_demoCtx.previewShowCode;
                     break;
-                case 22:
+                case 24:
                     SetShellFloating(!IsShellFloating());
                     break;
                 default: break;
@@ -647,6 +703,7 @@ void DemoWindow::DispatchInspector(guikit::Context& ui, NavCategory cat, DemoCon
     static constexpr keel::StaticArray<InspectorFn, kNavCategoryCount> kInspectors = {
         // 1. STYLE
         &RenderThemeStudioInspector,
+        &RenderLocalizationInspector,
         // 2. LAYOUT
         &RenderRowInspector,
         &RenderColumnInspector,
@@ -729,6 +786,7 @@ void DemoWindow::DispatchSandboxStage(guikit::Context& ui, NavCategory cat, Demo
     static constexpr keel::StaticArray<StageFn, kNavCategoryCount> kStages = {
         // 1. STYLE
         &RenderThemeStudioStage,
+        &RenderLocalizationStage,
         // 2. LAYOUT
         &RenderRowStage,
         &RenderColumnStage,
@@ -811,6 +869,7 @@ keel::String DemoWindow::DispatchCodeGenerator(NavCategory cat, const DemoContex
     static constexpr keel::StaticArray<CodeGenFn, kNavCategoryCount> kGenerators = {
         // 1. STYLE
         &GenerateThemeStudioCode,
+        &GenerateLocalizationCode,
         // 2. LAYOUT
         &GenerateRowCode,
         &GenerateColumnCode,

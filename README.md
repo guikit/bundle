@@ -4,13 +4,15 @@ Unified workspace, umbrella CMake target (`guikit::all`), and full 40-screen int
 
 GuiKit ships with its own zero-dependency native platform/GPU backend (**Win32 / X11 / Wayland / Emscripten + OpenGL ES 3.0 / GL 3.3 / WebGL2**) and built-in **`keel::font`** C++20 TrueType/OpenType glyph rasterizer, with **optional** **SDL3**, **ThorVG**, and **FreeType** backends.
 
+👉 **[Live Interactive Demo (WebAssembly): https://guikit.github.io/demo/](https://guikit.github.io/demo/)**
+
 ## SAST Tools
 
 [![PVS-Studio](https://img.shields.io/badge/PVS--Studio-SAST%20Verified-01a8e5?style=for-the-badge)](https://pvs-studio.com/pvs-studio/?utm_source=website&utm_medium=github&utm_campaign=open_source)
 
 [PVS-Studio](https://pvs-studio.com/pvs-studio/?utm_source=website&utm_medium=github&utm_campaign=open_source) - static code analyzer for Enterprise (C, C++, C#, Go, and Java) and Web (JS and TS) development.
 
-## 👉 [Live Interactive Demo (WebAssembly): https://guikit.github.io/demo/](https://guikit.github.io/demo/)
+## Screenshots
 
 | **Workspace & Rich Markdown Engine** | **S-52 / ENC Marine GIS Vector Chart** |
 | :---: | :---: |

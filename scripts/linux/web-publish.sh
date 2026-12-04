@@ -82,6 +82,12 @@ cat > "${STAGE_DIR}/README.md" <<EOF
 
 Live WebAssembly build of **GuiKit** (\`${TARGET_NAME}\`), compiled with ${STACK_DESC}.
 
+## SAST Tools
+
+[![PVS-Studio](https://img.shields.io/badge/PVS--Studio-SAST%20Verified-01a8e5?style=for-the-badge)](https://pvs-studio.com/pvs-studio/?utm_source=website&utm_medium=github&utm_campaign=open_source)
+
+[PVS-Studio](https://pvs-studio.com/pvs-studio/?utm_source=website&utm_medium=github&utm_campaign=open_source) - static code analyzer for Enterprise (C, C++, C#, Go, and Java) and Web (JS and TS) development.
+
 - **Live Demo (GitHub Pages)**: [https://guikit.github.io/demo/](https://guikit.github.io/demo/)
 - **Source Repository**: \`guikit/bundle\` (\`@${SOURCE_COMMIT}\`)
 - **Last Published**: ${UTC_NOW}

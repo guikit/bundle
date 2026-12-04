@@ -108,11 +108,17 @@ $UtcNow     = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss 'UTC'")
 $ReadmeContent = @"
 # GuiKit — WebAssembly Interactive Demo
 
-Live WebAssembly build of **GuiKit** (`$TargetName`), compiled with $StackDesc.
+Live WebAssembly build of **GuiKit** (``$TargetName``), compiled with $StackDesc.
+
+## SAST Tools
+
+[![PVS-Studio](https://img.shields.io/badge/PVS--Studio-SAST%20Verified-01a8e5?style=for-the-badge)](https://pvs-studio.com/pvs-studio/?utm_source=website&utm_medium=github&utm_campaign=open_source)
+
+[PVS-Studio](https://pvs-studio.com/pvs-studio/?utm_source=website&utm_medium=github&utm_campaign=open_source) - static code analyzer for Enterprise (C, C++, C#, Go, and Java) and Web (JS and TS) development.
 
 - **Live Demo (GitHub Pages)**: [https://guikit.github.io/demo/](https://guikit.github.io/demo/)
-- **Source Repository**: `guikit/bundle` (`@$SourceCommit`)
-- **Bundle Size**: `$TargetName.wasm` ($WasmSizeMb MB uncompressed, embedded fonts + images + S-57/ENC GeoJSON chart)
+- **Source Repository**: ``guikit/bundle`` (``@$SourceCommit``)
+- **Bundle Size**: ``$TargetName.wasm`` ($WasmSizeMb MB uncompressed, embedded fonts + images + S-57/ENC GeoJSON chart)
 - **Last Published**: $UtcNow
 "@
 Set-Content -Path (Join-Path $StageDir "README.md") -Value $ReadmeContent -Encoding UTF8

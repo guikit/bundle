@@ -385,26 +385,11 @@ void DemoWindow::RenderPreviewToolbar(guikit::Context& ui) {
             ui.InvalidateAll();
         }
 
-        static constexpr keel::StaticArray<keel::StringRef, guikit::kThemePresetCount> kPreviewPresetLabels = {{
-            guikit::ThemePresetName(guikit::ThemePreset::Dark),
-            guikit::ThemePresetName(guikit::ThemePreset::Light),
-            guikit::ThemePresetName(guikit::ThemePreset::Nord),
-            guikit::ThemePresetName(guikit::ThemePreset::Dracula),
-            guikit::ThemePresetName(guikit::ThemePreset::CatppuccinMocha),
-            guikit::ThemePresetName(guikit::ThemePreset::CatppuccinLatte),
-            guikit::ThemePresetName(guikit::ThemePreset::Industrial),
-            guikit::ThemePresetName(guikit::ThemePreset::IndustrialLight),
-            guikit::ThemePresetName(guikit::ThemePreset::HighContrastDark),
-            guikit::ThemePresetName(guikit::ThemePreset::HighContrastLight),
-            guikit::ThemePresetName(guikit::ThemePreset::Classic98),
-            guikit::ThemePresetName(guikit::ThemePreset::Pulse),
-            guikit::ThemePresetName(guikit::ThemePreset::PulseLight)
-        }};
         keel::usize previewPresetIdx = keel::as<keel::usize>(m_demoCtx.studio.preset);
         if (previewPresetIdx >= guikit::kThemePresetCount) {
             previewPresetIdx = 0u;
         }
-        if (guikit::Select(ui, previewPresetIdx, kPreviewPresetLabels, {
+        if (guikit::Select(ui, previewPresetIdx, guikit::kThemePresetNames, {
             .tooltip = ui.TrOr("demo.tip.preset", "Preview Theme Palette Preset (synced with Theme Studio)"),
             .size = guikit::UiSize::Sm,
             .width = kSelectWideW
@@ -413,16 +398,8 @@ void DemoWindow::RenderPreviewToolbar(guikit::Context& ui) {
             ui.InvalidateAll();
         }
 
-        static constexpr keel::StaticArray<keel::StringRef, guikit::kChromeStyleCount> kPreviewChromeLabels = {{
-            guikit::ChromeStyleName(guikit::ChromeStyle::Modern),
-            guikit::ChromeStyleName(guikit::ChromeStyle::Fluent),
-            guikit::ChromeStyleName(guikit::ChromeStyle::Classic3D),
-            guikit::ChromeStyleName(guikit::ChromeStyle::Brutalist),
-            guikit::ChromeStyleName(guikit::ChromeStyle::Glass),
-            guikit::ChromeStyleName(guikit::ChromeStyle::Luminous)
-        }};
         keel::usize previewChromeIdx = keel::as<keel::usize>(m_demoCtx.studio.chrome);
-        if (guikit::Select(ui, previewChromeIdx, kPreviewChromeLabels, {
+        if (guikit::Select(ui, previewChromeIdx, guikit::kChromeStyleNames, {
             .tooltip = ui.TrOr("demo.tip.chrome", "Preview Structural Chrome Style (synced with Theme Studio)"),
             .size = guikit::UiSize::Sm,
             .width = kSelectCompactW
@@ -431,14 +408,8 @@ void DemoWindow::RenderPreviewToolbar(guikit::Context& ui) {
             ui.InvalidateAll();
         }
 
-        static constexpr keel::StaticArray<keel::StringRef, guikit::kFillStyleCount> kPreviewFillLabels = {{
-            guikit::FillStyleName(guikit::FillStyle::Solid),
-            guikit::FillStyleName(guikit::FillStyle::Soft),
-            guikit::FillStyleName(guikit::FillStyle::Outline),
-            guikit::FillStyleName(guikit::FillStyle::Gradient)
-        }};
         keel::usize previewFillIdx = keel::as<keel::usize>(m_demoCtx.studio.fillStyle);
-        if (guikit::Select(ui, previewFillIdx, kPreviewFillLabels, {
+        if (guikit::Select(ui, previewFillIdx, guikit::kFillStyleNames, {
             .tooltip = ui.TrOr("demo.tip.fill", "Preview Control Fill Style (synced with Theme Studio)"),
             .size = guikit::UiSize::Sm,
             .width = kSelectCompactW

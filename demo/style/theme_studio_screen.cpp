@@ -908,6 +908,7 @@ namespace {
         case guikit::ThemePreset::Classic98:         return "Classic98";
         case guikit::ThemePreset::Pulse:             return "Pulse";
         case guikit::ThemePreset::PulseLight:        return "PulseLight";
+        case guikit::ThemePreset::Commander:         return "Commander";
     }
     return "Dark";
 }
@@ -920,6 +921,7 @@ namespace {
         case guikit::ChromeStyle::Brutalist: return "Brutalist";
         case guikit::ChromeStyle::Glass:     return "Glass";
         case guikit::ChromeStyle::Luminous:  return "Luminous";
+        case guikit::ChromeStyle::TextMode:  return "TextMode";
     }
     return "Modern";
 }
@@ -954,6 +956,7 @@ namespace {
         case guikit::ScrollbarChromeStyle::Flat:         return "Flat";
         case guikit::ScrollbarChromeStyle::ClassicBevel: return "ClassicBevel";
         case guikit::ScrollbarChromeStyle::Framed:       return "Framed";
+        case guikit::ScrollbarChromeStyle::Shaded:       return "Shaded";
     }
     return "Modern";
 }
@@ -1041,6 +1044,19 @@ void RenderTokensTab(guikit::Context& ui, const guikit::UiTheme& built) {
             RenderColorSwatchCard(ui, "Warning", built.GetSemanticAccent(guikit::UiVariant::Warning), pal.border, tileRad);
             RenderColorSwatchCard(ui, "Danger",  built.GetSemanticAccent(guikit::UiVariant::Danger),  pal.border, tileRad);
             RenderColorSwatchCard(ui, "Info",    built.GetSemanticAccent(guikit::UiVariant::Info),    pal.border, tileRad);
+        }
+
+        if (built.overlayPalette.has_value()) {
+            const auto& ov = *built.overlayPalette;
+            guikit::Text(ui, ui.TrOr("ts.tok.sec_overlay", "DIALOG OVERLAY PALETTE (MODAL)"), {.role = guikit::TextRole::LabelSmall, .variant = guikit::UiVariant::Muted});
+            if (auto w = guikit::Wrap(ui, {.gap = 8.0f, .runGap = 8.0f})) {
+                RenderColorSwatchCard(ui, "Overlay Surface", ov.surface,         ov.border, tileRad);
+                RenderColorSwatchCard(ui, "Overlay Raised",  ov.surfaceElevated, ov.border, tileRad);
+                RenderColorSwatchCard(ui, "Overlay Input",   ov.inputBackground, ov.border, tileRad);
+                RenderColorSwatchCard(ui, "Overlay Ink",     ov.textPrimary,     ov.border, tileRad);
+                RenderColorSwatchCard(ui, "Overlay Border",  ov.border,          ov.borderHover, tileRad);
+                RenderColorSwatchCard(ui, "Overlay Accent",  ov.accent,          ov.border, tileRad);
+            }
         }
     }
 
@@ -1904,49 +1920,6 @@ bool RenderColorOverrideRow(
 void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
     auto& st = ctx.studio;
     bool dirty = false;
-    static constexpr keel::StaticArray<keel::StringRef, guikit::kThemePresetCount> kPresetNames = {{
-        guikit::ThemePresetName(guikit::ThemePreset::Dark),
-        guikit::ThemePresetName(guikit::ThemePreset::Light),
-        guikit::ThemePresetName(guikit::ThemePreset::Nord),
-        guikit::ThemePresetName(guikit::ThemePreset::Dracula),
-        guikit::ThemePresetName(guikit::ThemePreset::CatppuccinMocha),
-        guikit::ThemePresetName(guikit::ThemePreset::CatppuccinLatte),
-        guikit::ThemePresetName(guikit::ThemePreset::Industrial),
-        guikit::ThemePresetName(guikit::ThemePreset::IndustrialLight),
-        guikit::ThemePresetName(guikit::ThemePreset::HighContrastDark),
-        guikit::ThemePresetName(guikit::ThemePreset::HighContrastLight),
-        guikit::ThemePresetName(guikit::ThemePreset::Classic98),
-        guikit::ThemePresetName(guikit::ThemePreset::Pulse),
-        guikit::ThemePresetName(guikit::ThemePreset::PulseLight)
-    }};
-
-    static constexpr keel::StaticArray<keel::StringRef, guikit::kChromeStyleCount> kChromeNames = {{
-        guikit::ChromeStyleName(guikit::ChromeStyle::Modern),
-        guikit::ChromeStyleName(guikit::ChromeStyle::Fluent),
-        guikit::ChromeStyleName(guikit::ChromeStyle::Classic3D),
-        guikit::ChromeStyleName(guikit::ChromeStyle::Brutalist),
-        guikit::ChromeStyleName(guikit::ChromeStyle::Glass),
-        guikit::ChromeStyleName(guikit::ChromeStyle::Luminous)
-    }};
-
-    static constexpr keel::StaticArray<keel::StringRef, guikit::kFillStyleCount> kFillNames = {{
-        guikit::FillStyleName(guikit::FillStyle::Solid),
-        guikit::FillStyleName(guikit::FillStyle::Soft),
-        guikit::FillStyleName(guikit::FillStyle::Outline),
-        guikit::FillStyleName(guikit::FillStyle::Gradient)
-    }};
-
-    static constexpr keel::StaticArray<keel::StringRef, guikit::kSyntaxPresetCount> kSyntaxNames = {{
-        guikit::SyntaxPresetName(guikit::SyntaxPreset::Auto),
-        guikit::SyntaxPresetName(guikit::SyntaxPreset::VsCodeDark),
-        guikit::SyntaxPresetName(guikit::SyntaxPreset::Monokai),
-        guikit::SyntaxPresetName(guikit::SyntaxPreset::Dracula),
-        guikit::SyntaxPresetName(guikit::SyntaxPreset::OneDark),
-        guikit::SyntaxPresetName(guikit::SyntaxPreset::Solarized),
-        guikit::SyntaxPresetName(guikit::SyntaxPreset::GitHubLight),
-        guikit::SyntaxPresetName(guikit::SyntaxPreset::MatlabClassic)
-    }};
-
     const keel::StringRef autoLabel      = ui.TrOr("i18n.opt.auto", "Auto");
     const keel::StringRef autoChromeName = ui.TrOr("ts.insp.auto_chrome", "Auto (Match Chrome)");
     const keel::StaticArray<keel::StringRef, 1> autoStop = {autoLabel};
@@ -1986,7 +1959,7 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto acc = guikit::Accordion(ui, {.label = ui.TrOr("ts.insp.acc_preset", "THEME PRESET"), .defaultOpen = false, .size = guikit::UiSize::Sm})) {
         keel::usize presetIdx = keel::as<keel::usize>(st.preset);
         if (auto el = guikit::Element(ui, {.label = ui.TrOr("ts.menu.base_preset", "Base Preset")})) {
-            if (guikit::Select(ui, presetIdx, kPresetNames).changed) {
+            if (guikit::Select(ui, presetIdx, guikit::kThemePresetNames).changed) {
                 st.SelectBasePreset(keel::from_underlying<guikit::ThemePreset>(presetIdx));
                 dirty = true;
             }
@@ -2042,6 +2015,12 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
                 if (guikit::Button(ui, {.text = "Dracula x Luminous", .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Danger})) {
                     applyCombo(guikit::ThemePreset::Dracula, guikit::ChromeStyle::Luminous, guikit::FillStyle::Gradient);
                 }
+                if (guikit::Button(ui, {.text = "Commander", .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Info})) {
+                    applyCombo(guikit::ThemePreset::Commander, guikit::ChromeStyle::TextMode, guikit::FillStyle::Solid);
+                }
+                if (guikit::Button(ui, {.text = "Nord x Text Mode", .style = guikit::ButtonStyle::Soft, .variant = guikit::UiVariant::Primary})) {
+                    applyCombo(guikit::ThemePreset::Nord, guikit::ChromeStyle::TextMode, guikit::FillStyle::Solid);
+                }
             }
         }
     }
@@ -2054,7 +2033,7 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
             .label = ui.TrOr("ts.insp.chrome_style", "Chrome Style"),
             .description = ui.TrOr("ts.insp.chrome_desc", "Structural look-and-feel (color-independent)")
         })) {
-            if (guikit::Select(ui, chromeIdx, kChromeNames).changed) {
+            if (guikit::Select(ui, chromeIdx, guikit::kChromeStyleNames).changed) {
                 st.chrome = keel::from_underlying<guikit::ChromeStyle>(chromeIdx);
                 dirty = true;
             }
@@ -2065,7 +2044,7 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
             .label = ui.TrOr("ts.insp.fill_style", "Fill Style"),
             .description = ui.TrOr("ts.insp.fill_desc", "Semantic emphasis fill (Solid / Soft / Outline / Gradient)")
         })) {
-            if (guikit::Select(ui, fillIdx, kFillNames).changed) {
+            if (guikit::Select(ui, fillIdx, guikit::kFillStyleNames).changed) {
                 st.fillStyle = keel::from_underlying<guikit::FillStyle>(fillIdx);
                 dirty = true;
             }
@@ -2083,6 +2062,16 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
         dirty |= RenderColorOverrideRow(ui, ui.TrOr("ts.insp.brand_accent", "Brand Accent"), st.overrideAccent, st.accentColor, baseRef.palette.accent);
         dirty |= RenderColorOverrideRow(ui, ui.TrOr("ts.insp.neutral_tint", "Neutral Tint"), st.overrideNeutral, st.neutralColor, baseRef.palette.background);
 
+        static constexpr keel::StaticArray<keel::StringRef, guikit::kSyntaxPresetCount> kSyntaxNames = {{
+            guikit::SyntaxPresetName(guikit::SyntaxPreset::Auto),
+            guikit::SyntaxPresetName(guikit::SyntaxPreset::VsCodeDark),
+            guikit::SyntaxPresetName(guikit::SyntaxPreset::Monokai),
+            guikit::SyntaxPresetName(guikit::SyntaxPreset::Dracula),
+            guikit::SyntaxPresetName(guikit::SyntaxPreset::OneDark),
+            guikit::SyntaxPresetName(guikit::SyntaxPreset::Solarized),
+            guikit::SyntaxPresetName(guikit::SyntaxPreset::GitHubLight),
+            guikit::SyntaxPresetName(guikit::SyntaxPreset::MatlabClassic)
+        }};
         keel::usize synIdx = keel::as<keel::usize>(st.syntaxPreset);
         if (auto el = guikit::Element(ui, {.label = ui.TrOr("ts.insp.syntax_scheme", "Syntax Scheme")})) {
             if (guikit::Select(ui, synIdx, kSyntaxNames).changed) {
@@ -2090,11 +2079,31 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
                 dirty = true;
             }
         }
+
+        const keel::StaticArray<keel::StringRef, 3> typefaceNames = {
+            autoChromeName, "Proportional", "Monospace"
+        };
+        keel::usize tfIdx = st.typeface.has_value()
+            ? ((*st.typeface == guikit::UiTypeface::Monospace) ? 2u : 1u)
+            : 0u;
+        if (auto el = guikit::Element(ui, {
+            .label = ui.TrOr("ts.insp.typeface", "UI Typeface"),
+            .description = ui.TrOr("ts.insp.typeface_desc", "Zone-scoped proportional or monospace UI font")
+        })) {
+            if (guikit::Select(ui, tfIdx, typefaceNames).changed) {
+                if (tfIdx == 0u) {
+                    st.typeface = keel::kNullOpt;
+                } else {
+                    st.typeface = (tfIdx == 2u) ? guikit::UiTypeface::Monospace : guikit::UiTypeface::Proportional;
+                }
+                dirty = true;
+            }
+        }
     }
 
     // 2b. SCROLLBAR CUSTOMIZATION
-    const keel::StaticArray<keel::StringRef, 5> sbOverrideNames = {
-        autoChromeName, "Modern", "Flat", "Classic 3D", "Framed"
+    const keel::StaticArray<keel::StringRef, 6> sbOverrideNames = {
+        autoChromeName, "Modern", "Flat", "Classic 3D", "Framed", "Shaded"
     };
     const keel::StaticArray<keel::StringRef, 3> sbArrowNames = {
         ui.TrOr("i18n.opt.none", "None"), "Triangle", "Chevron"
@@ -2354,7 +2363,7 @@ void RenderThemeStudioInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto acc = guikit::Accordion(ui, {.label = ui.TrOr("ts.insp.acc_morph", "COLOR MORPHING (LERP)"), .defaultOpen = false, .size = guikit::UiSize::Sm})) {
         keel::usize targetIdx = keel::as<keel::usize>(st.lerpTarget);
         if (auto el = guikit::Element(ui, {.label = ui.TrOr("ts.insp.target_pal", "Target Palette B")})) {
-            if (guikit::Select(ui, targetIdx, kPresetNames).changed) {
+            if (guikit::Select(ui, targetIdx, guikit::kThemePresetNames).changed) {
                 st.lerpTarget = keel::from_underlying<guikit::ThemePreset>(targetIdx);
                 dirty = true;
             }
@@ -2592,6 +2601,10 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
                 sb.Segment({.text = guikit::ChromeStyleName(built.chromeStyle)});
                 sb.Separator();
                 sb.Segment({.text = guikit::FillStyleName(built.fillStyle)});
+                if (built.typeface == guikit::UiTypeface::Monospace) {
+                    sb.Separator();
+                    sb.Segment({.text = "Monospace"});
+                }
                 sb.Separator();
                 sb.Segment({
                     .text = (built.shellStyle == guikit::ShellStyle::Floating)
@@ -2630,6 +2643,10 @@ keel::String GenerateThemeStudioCode(const DemoContext& ctx) {
     if (spec.fillStyle.has_value() && *spec.fillStyle != presetDefault.fillStyle) {
         keel::format_into(out, ",\n    .fillStyle = guikit::FillStyle::{}",
             FillStyleEnumIdentifier(*spec.fillStyle));
+    }
+    if (spec.typeface.has_value()) {
+        keel::format_into(out, ",\n    .typeface = guikit::UiTypeface::{}",
+            (*spec.typeface == guikit::UiTypeface::Monospace) ? "Monospace" : "Proportional");
     }
     if (spec.syntaxPreset != guikit::SyntaxPreset::Auto) {
         keel::format_into(out, ",\n    .syntaxPreset = guikit::SyntaxPreset::{}",

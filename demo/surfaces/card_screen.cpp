@@ -10,6 +10,9 @@ struct CardDemoState {
     keel::f32 minWidth = 280.0f;
     keel::usize bgIdx = 0;     // 0=Default(Theme), 1=None/Transparent, 2=Surface, 3..9=Semantic
     keel::usize borderIdx = 0; // 0=Default, 1=Primary, 2=Secondary, 3=Success, 4=Warning, 5=Danger, 6=Info, 7=Ghost
+    bool showFrameTitle = false;
+    bool activeFrame = false;
+    keel::FixedString<64> frameTitle = "Panel Caption";
     bool showHeader = true;
     bool showDivider = true;
 };
@@ -109,6 +112,17 @@ void RenderCardInspector(guikit::Context& ui, DemoContext& ctx) {
     if (auto el = guikit::Element(ui, {.label = "Header Divider", .disabled = !s_card.showHeader})) {
         guikit::Switch(ui, s_card.showDivider, {.disabled = !s_card.showHeader});
     }
+    if (auto el = guikit::Element(ui, {.label = "Frame Title (.title)"})) {
+        guikit::Switch(ui, s_card.showFrameTitle);
+    }
+    if (s_card.showFrameTitle) {
+        if (auto el = guikit::Element(ui, {.label = "Title Text", .layout = guikit::ElementLayout::Top})) {
+            guikit::InputField(ui, s_card.frameTitle, {.placeholder = "Frame legend..."});
+        }
+        if (auto el = guikit::Element(ui, {.label = "Active Caption (.active)"})) {
+            guikit::Switch(ui, s_card.activeFrame);
+        }
+    }
 }
 
 void RenderCardStage(guikit::Context& ui, DemoContext& ctx) {
@@ -123,7 +137,9 @@ void RenderCardStage(guikit::Context& ui, DemoContext& ctx) {
             .radius = (ctx.cardRadius >= 0.0f) ? keel::Optional<keel::f32>(ctx.cardRadius) : keel::kNullOpt,
             .color = ResolveCardBorderColor()
         },
-        .surface = s_card.surface
+        .surface = s_card.surface,
+        .title = s_card.showFrameTitle ? guikit::UiText{s_card.frameTitle.as_ref()} : guikit::UiText{},
+        .active = s_card.showFrameTitle && s_card.activeFrame
     })) {
         if (s_card.showHeader) {
             guikit::Heading(ui, {
@@ -163,6 +179,11 @@ keel::String GenerateCardCode(const DemoContext& ctx) {
             s_card.showDivider ? "guikit::HeadingSeparator::Bottom" : "guikit::HeadingSeparator::None"
         )
         : keel::String{};
+    const keel::String titleLines = s_card.showFrameTitle
+        ? (s_card.activeFrame
+            ? keel::format(",\n    .title = \"{}\",\n    .active = true", s_card.frameTitle.as_ref())
+            : keel::format(",\n    .title = \"{}\"", s_card.frameTitle.as_ref()))
+        : keel::String{};
     return keel::format(
         "if (auto card = guikit::Card(ui, {{\n"
         "{}"
@@ -171,7 +192,7 @@ keel::String GenerateCardCode(const DemoContext& ctx) {
         "    .padding = guikit::Padding::All({:.1f}f),\n"
         "    .background = {},\n"
         "    .border = {},\n"
-        "    .surface = guikit::SurfaceRole::{}\n"
+        "    .surface = guikit::SurfaceRole::{}{}\n"
         "}})) {{\n"
         "{}"
         "    guikit::Text(ui, \"First content row inside the card container.\");\n"
@@ -184,6 +205,7 @@ keel::String GenerateCardCode(const DemoContext& ctx) {
         CardBgCodeName(),
         borderCode,
         SurfaceRoleCodeName(s_card.surface),
+        titleLines,
         headerBlock
     );
 }

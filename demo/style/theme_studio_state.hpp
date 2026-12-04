@@ -11,6 +11,7 @@ struct ThemeStudioState {
     guikit::ThemePreset preset = guikit::ThemePreset::Pulse;
     guikit::ChromeStyle chrome = guikit::ChromeStyle::Luminous;
     guikit::FillStyle fillStyle = guikit::FillStyle::Gradient;
+    keel::Optional<guikit::UiTypeface> typeface = keel::kNullOpt;
     guikit::SyntaxPreset syntaxPreset = guikit::SyntaxPreset::Auto;
 
     // Scrollbar & Slider Customization
@@ -126,6 +127,7 @@ struct ThemeStudioState {
         preset = guikit::ThemePreset::Pulse;
         chrome = guikit::ChromeStyle::Luminous;
         fillStyle = guikit::FillStyle::Gradient;
+        typeface = keel::kNullOpt;
         syntaxPreset = guikit::SyntaxPreset::Auto;
         scrollbarChrome = keel::kNullOpt;
         overrideScrollbarWidth = false;
@@ -175,6 +177,7 @@ struct ThemeStudioState {
         const guikit::UiTheme def = guikit::UiTheme::FromPreset(p);
         chrome = def.chromeStyle;
         fillStyle = def.fillStyle;
+        typeface = keel::kNullOpt;
         shellStyle = def.shellStyle;
         overrideAccent = false;
         overrideNeutral = false;
@@ -194,6 +197,7 @@ struct ThemeStudioState {
         const guikit::UiTheme def = guikit::UiTheme::FromPreset(spec.base);
         chrome = spec.chrome.value_or(def.chromeStyle);
         fillStyle = spec.fillStyle.value_or(def.fillStyle);
+        typeface = spec.typeface;
         syntaxPreset = spec.syntaxPreset;
         scrollbarChrome = spec.scrollbarChrome;
         sliderThumb = spec.sliderThumb;
@@ -258,6 +262,9 @@ struct ThemeStudioState {
         spec.base = preset;
         spec.chrome = chrome;
         spec.fillStyle = fillStyle;
+        if (typeface.has_value()) {
+            spec.typeface = typeface;
+        }
         spec.syntaxPreset = syntaxPreset;
         if (scrollbarChrome.has_value()) {
             spec.scrollbarChrome = scrollbarChrome;

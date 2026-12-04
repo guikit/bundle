@@ -504,7 +504,7 @@ public:
     ) {
         keel::Optional<SceneItemScope> itemScope;
         if (!refDes.empty()) {
-            itemScope.emplace(m_scene.Item({
+            (void)itemScope.emplace(m_scene.Item({
                 .id = refDes,
                 .title = partNum,
                 .category = isZener ? "Zener Reference" : "Diode"

@@ -626,7 +626,7 @@ void RenderTableStage(guikit::Context& ui, DemoContext& ctx) {
                                 guikit::Tag(ui, kTeams[idx % kTeams.size()], {.size = g_tableDemo.cellWidgetSize, .style = TagStyle::Soft, .variant = UiVariant::Info});
                             } else if (c == 3) {
                                 guikit::Text(ui, kRegions[(idx * 3) % kRegions.size()], {.variant = UiVariant::Secondary});
-                            } else if (c >= 4 && c < 20) {
+                            } else if (c < 20) {
                                 const keel::usize rel = c - 4;
                                 const keel::usize q = rel / 4;
                                 const keel::usize slot = rel % 4;

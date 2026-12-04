@@ -297,7 +297,7 @@ void RenderToolbarStage(guikit::Context& ui, DemoContext& ctx) {
     };
 
     if (isVert && isSurface) {
-        if (auto shell = guikit::Row(ui, {
+        if (auto shellRow = guikit::Row(ui, {
             .width = guikit::SizeMode::Stretch,
             .height = guikit::SizeMode::Stretch,
             .shell = true
@@ -305,7 +305,7 @@ void RenderToolbarStage(guikit::Context& ui, DemoContext& ctx) {
             renderShellContent();
         }
     } else {
-        if (auto shell = guikit::Column(ui, {
+        if (auto shellCol = guikit::Column(ui, {
             .width = guikit::SizeMode::Stretch,
             .height = guikit::SizeMode::Stretch,
             .shell = true

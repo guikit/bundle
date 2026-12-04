@@ -246,8 +246,6 @@ void RenderDockAreaStage(guikit::Context& ui, DemoContext& /*ctx*/) {
             .tooltip = "Main code editor tab"
         })) {
             guikit::TextAreaOptions edOpts{};
-            edOpts.showLineNumbers = true;
-            edOpts.monospace = true;
             edOpts.size = guikit::UiSize::Sm;
             edOpts.width = guikit::SizeMode::Stretch;
             edOpts.height = guikit::SizeMode::Stretch;

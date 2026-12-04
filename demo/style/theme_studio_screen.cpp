@@ -2529,7 +2529,8 @@ void RenderThemeStudioStage(guikit::Context& ui, DemoContext& ctx) {
                 .width = guikit::SizeMode::Stretch,
                 .height = guikit::SizeMode::Stretch,
                 .background = guikit::StateColor{built.palette.background},
-                .clipChildren = true
+                .clipChildren = true,
+                .confinePopups = true
             })) {
                 // Pinned taxonomy TabBar at top of workspace
                 const keel::StaticArray<guikit::TabItem, 7> stageTabs = {{

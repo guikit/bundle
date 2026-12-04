@@ -663,7 +663,8 @@ inline void RenderPreviewWindowShell(
                         .padding = guikit::Padding::All(clientPad),
                         .width = guikit::SizeMode::Stretch,
                         .height = guikit::SizeMode::Stretch,
-                        .clipChildren = true
+                        .clipChildren = true,
+                        .confinePopups = true
                     })) {
                         invokeStageInsideClient();
                     }
@@ -749,7 +750,8 @@ inline void RenderPreviewDeviceShell(
                         .padding = clientSafePad,
                         .width = guikit::SizeMode::Stretch,
                         .height = guikit::SizeMode::Stretch,
-                        .clipChildren = true
+                        .clipChildren = true,
+                        .confinePopups = true
                     })) {
                         invokeStageInsideClient();
                     }
@@ -795,7 +797,8 @@ inline void RenderPreviewFullShell(
                     .padding = guikit::Padding::All(clientPad),
                     .width = guikit::SizeMode::Stretch,
                     .height = guikit::SizeMode::Stretch,
-                    .clipChildren = true
+                    .clipChildren = true,
+                    .confinePopups = true
                 })) {
                     invokeStageInsideClient();
                 }

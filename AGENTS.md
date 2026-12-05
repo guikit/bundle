@@ -42,7 +42,7 @@ Run from the `bundle/` root:
 cmake -S . -B build
 cmake --build build --parallel
 
-# Run all 23 ecosystem CTest suites (unit tests, doc snippets, header purity scans & style architecture guard)
+# Run all 24 ecosystem CTest suites (unit tests, doc snippets, header purity scans, style & encapsulation guards)
 ctest --test-dir build --output-on-failure --parallel
 
 # Launch native showcase (zero SDL3 / ThorVG / FreeType)

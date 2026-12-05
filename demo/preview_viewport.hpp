@@ -407,7 +407,7 @@ inline PreviewViewportMetrics ComputePreviewViewportMetrics(
 
     const bool showScrollX = useCenteredScrollCanvas && (m.scrollContent.x > backdropBounds.w + 0.5f);
     const bool showScrollY = useCenteredScrollCanvas && (m.scrollContent.y > backdropBounds.h + 0.5f);
-    m.backdropHash = guikit::detail::HashArgs(
+    m.backdropHash = keel::hash_args(
         keel::as<keel::u8>(demoCtx.shellTheme.mode),
         keel::as<keel::u8>(formFactor),
         demoCtx.previewZoomModeIdx,
@@ -451,7 +451,7 @@ inline void UpdatePreviewWindowResize(
 ) {
     if (winBounds.w <= 40.0f || winBounds.h <= 40.0f) return;
 
-    const guikit::Id winResizeId(guikit::detail::HashArgs(winId.value, keel::u64(0x57494E5F52535Aull)));
+    const guikit::Id winResizeId(keel::hash_args(winId.value, keel::u64(0x57494E5F52535Aull)));
     const guikit::Vec2 mouse = ui.GetMousePos();
     const guikit::Vec2 pressPos = ui.GetMousePressPos();
     const keel::f32 titleH = (titleHLogical + frameInset) * m.relScale;

@@ -247,3 +247,12 @@ if (GUIKIT_BUNDLE_BUILD_DEMO AND (TARGET guikit::backend_sdl3 OR TARGET guikit::
         endif()
     endif()
 endif()
+
+if (GUIKIT_BUNDLE_BUILD_TESTS)
+    add_test(
+        NAME guikit_ecosystem_encapsulation_guard
+        COMMAND ${CMAKE_COMMAND}
+            "-DBUNDLE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/TestEcosystemEncapsulationGuard.cmake"
+    )
+endif()

@@ -32,7 +32,7 @@ fi
 
 BUILD_DIR="build_native"
 GUIKIT_BIN=""
-for candidate in "${BUILD_DIR}/guikit_demo_native" "${BUILD_DIR}/${CONFIG}/guikit_demo_native" "${BUILD_DIR}/Release/guikit_demo_native" "${BUILD_DIR}/Debug/guikit_demo_native"; do
+for candidate in "${BUILD_DIR}/guikit_showroom" "${BUILD_DIR}/${CONFIG}/guikit_showroom" "${BUILD_DIR}/Release/guikit_showroom" "${BUILD_DIR}/Debug/guikit_showroom"; do
     if [[ -f "$candidate" ]]; then
         GUIKIT_BIN="$candidate"
         break
@@ -40,9 +40,9 @@ for candidate in "${BUILD_DIR}/guikit_demo_native" "${BUILD_DIR}/${CONFIG}/guiki
 done
 
 if [[ -z "$GUIKIT_BIN" ]]; then
-    echo "[guikit] guikit_demo_native binary not found. Building ${CONFIG} (native-only, no SDL3/ThorVG) first..."
+    echo "[guikit] guikit_showroom binary not found. Building ${CONFIG} (native-only, no SDL3/ThorVG) first..."
     "${SCRIPT_DIR}/native-build.sh" "$CONFIG"
-    for candidate in "${BUILD_DIR}/guikit_demo_native" "${BUILD_DIR}/${CONFIG}/guikit_demo_native"; do
+    for candidate in "${BUILD_DIR}/guikit_showroom" "${BUILD_DIR}/${CONFIG}/guikit_showroom"; do
         if [[ -f "$candidate" ]]; then
             GUIKIT_BIN="$candidate"
             break
@@ -51,9 +51,9 @@ if [[ -z "$GUIKIT_BIN" ]]; then
 fi
 
 if [[ -z "$GUIKIT_BIN" ]]; then
-    echo "[ERROR] Build failed, guikit_demo_native binary not found." >&2
+    echo "[ERROR] Build failed, guikit_showroom binary not found." >&2
     exit 1
 fi
 
-echo "[guikit] Launching Native Desktop Demo (zero SDL3 / zero ThorVG, CSD HeaderBar): $GUIKIT_BIN --custom-header $*"
+echo "[guikit] Launching GuiKit Showroom (Native) (zero SDL3 / zero ThorVG, CSD HeaderBar): $GUIKIT_BIN --custom-header $*"
 exec "$GUIKIT_BIN" --custom-header "$@"

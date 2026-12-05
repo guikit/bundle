@@ -53,16 +53,16 @@ if [[ "$NEEDS_CONFIGURE" -eq 1 ]]; then
         -DCMAKE_BUILD_TYPE="$CONFIG" \
         -DGUIKIT_BUNDLE_BUILD_SDL=ON \
         -DGUIKIT_BUNDLE_BUILD_NATIVE=OFF \
-        -DGUIKIT_BUNDLE_BUILD_DEMO=ON \
+        -DGUIKIT_BUNDLE_BUILD_SHOWROOM=ON \
         -DGUIKIT_BUNDLE_BUILD_TESTS=OFF \
         -DGUIKIT_TEXT_USE_FREETYPE=ON
 fi
 
-echo "[INFO] Building guikit_demo ($CONFIG)..."
-cmake --build "${BUILD_DIR}" --config "$CONFIG" --target guikit_demo --parallel
+echo "[INFO] Building guikit_showroom_sdl ($CONFIG)..."
+cmake --build "${BUILD_DIR}" --config "$CONFIG" --target guikit_showroom_sdl --parallel
 
 echo ""
 echo "========================================================"
 echo " SDL build succeeded (SDL3 + ThorVG + FreeType)!"
-echo " Binary: ${BUILD_DIR}/guikit_demo"
+echo " Binary: ${BUILD_DIR}/guikit_showroom_sdl"
 echo "========================================================"

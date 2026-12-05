@@ -1,6 +1,6 @@
 # guikit/bundle
 
-Unified workspace, umbrella CMake target (`guikit::all`), and full 40-screen interactive showcase (`guikit_demo_native` / `guikit_demo`) for the **GuiKit** C++20 ecosystem (Native Desktop & WebAssembly).
+Unified workspace, umbrella CMake target (`guikit::all`), and full 40-screen **GuiKit Showroom** interactive showcase (`guikit_showroom` / `guikit_showroom_sdl`) for the **GuiKit** C++20 ecosystem (Native Desktop & WebAssembly).
 
 GuiKit ships with its own zero-dependency native platform/GPU backend (**Win32 / X11 / Wayland / Emscripten + OpenGL ES 3.0 / GL 3.3 / WebGL2**) and built-in **`keel::font`** C++20 TrueType/OpenType glyph rasterizer, with **optional** **SDL3**, **ThorVG**, and **FreeType** backends.
 
@@ -38,7 +38,7 @@ GuiKit ships with its own zero-dependency native platform/GPU backend (**Win32 /
 | [`signal`](https://github.com/guikit/signal) | `guikit::signal` | DSP Waveform + STFT Spectrogram (`SignalView`), Polar Sonar/Radar (`SonarView`), and RTSA Waterfall (`WaterfallView`) |
 | [`cockpit`](https://github.com/guikit/cockpit) | `guikit::cockpit` | Avionics Primary Flight Display (`AttitudeView`) and Automotive Instrument Cluster (`CarClusterView`) |
 | [`diagram`](https://github.com/guikit/diagram) | `guikit::diagram` | Interactive BPMN 2.0 Modeler & Token Simulator (`BpmnEditor`) |
-| `demo/` | `guikit_demo_native` / `guikit_demo` | Unified 40-screen interactive studio & C++20 code generator showcasing all modules |
+| [`showroom`](https://github.com/guikit/showroom) | `guikit_showroom` / `guikit_showroom_sdl` | Unified 40-screen **GuiKit Showroom** interactive studio & live C++20 code generator showcasing all modules |
 
 ---
 

@@ -22,3 +22,6 @@
 [submodule "native"]
 	path = native
 	url = https://github.com/guikit/native.git
+[submodule "showroom"]
+	path = showroom
+	url = https://github.com/guikit/showroom.git

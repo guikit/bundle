@@ -1,6 +1,6 @@
 # GuiKit Bundle — Agent & Developer Guide (`AGENTS.md`)
 
-This repository (`guikit/bundle`) is the unified workspace aggregating the entire **GuiKit** C++20 ecosystem, its umbrella CMake target (`guikit::all`), and the full 40-screen interactive showcase (`guikit_demo` / `guikit_demo_native`, Desktop & WebAssembly).
+This repository (`guikit/bundle`) is the unified workspace aggregating the entire **GuiKit** C++20 ecosystem, its umbrella CMake target (`guikit::all`), and the full 40-screen **GuiKit Showroom** interactive showcase (`guikit_showroom` / `guikit_showroom_sdl`, Desktop & WebAssembly).
 
 > **Authoritative Core API & Code Style Reference**: Always read and follow [`guikit/AGENTS.md`](guikit/AGENTS.md) for GuiKit UI idioms, layout rules, `keel` zero-STL header purity, naming conventions, and frame-arena lifetimes.
 
@@ -18,7 +18,7 @@ This repository (`guikit/bundle`) is the unified workspace aggregating the entir
 | `signal/` | `guikit/signal` | `guikit::signal` | `"guikit/signal.hpp"` | `guikit::signal::SignalView`, `SonarView`, `WaterfallView` (GLSL underlays + CPU fallback) |
 | `cockpit/` | `guikit/cockpit` | `guikit::cockpit` | `"guikit/cockpit.hpp"` | `guikit::cockpit::AttitudeView` (PFD), `CarClusterView` (automotive cockpit) |
 | `diagram/` | `guikit/diagram` | `guikit::diagram` | `"guikit/diagram.hpp"` | `guikit::diagram::BpmnEditor` (BPMN 2.0 modeler & token simulator) |
-| `demo/` | *(in `bundle`)* | `guikit_demo` / `guikit_demo_native` | — | Unified 40-screen interactive showcase, `demo/assets/images/lena.png`, `demo/shell.html` |
+| `showroom/` | `guikit/showroom` | `guikit_showroom` / `guikit_showroom_sdl` | — | Unified 40-screen **GuiKit Showroom** interactive showcase (`src/`, `assets/`, `resources/`, `web/shell.html`) |
 | `scripts/` | *(in `bundle`)* | — | — | Desktop build/run and WebAssembly build/preview/GitHub Pages publish scripts |
 
 ---
@@ -29,7 +29,7 @@ This repository (`guikit/bundle`) is the unified workspace aggregating the entir
 2. **Orthogonal 3-Axis Design System & 8-Class Element Taxonomy**: Core headers & sources are organized into `style/` (`tokens`, `theme`, `style_painter`, `field_frame`) plus 8 element classes (`layout/`, `surfaces/`, `overlays/`, `actions/`, `fields/`, `controls/`, `display/`, `views/`). Themes compose orthogonally as `ThemePreset/ThemePalette (colors) × ChromeStyle/ChromeTokens (16 structural tokens, 0 colors) × FillStyle (Solid | Soft | Outline | Gradient)`, with optional `UiTypeface` (`Sans` | `Monospace`) and user-extensible `IStylePainter` / `DefaultStylePainter` (`theme.SetStylePainter(...)` / `ZoneOptions::stylePainter`). Buttons use `ButtonStyle` + `UiVariant`, fields use `FieldStyle` + `UiVariant status` via shared `FieldFrame`, and surfaces use `SurfaceRole`. Direct chrome/preset checks inside widget code are forbidden and enforced by `guikit_style_architecture_guard` in CTest.
 3. **Unified Free-Function Widget API & UI Idioms**: All core widgets, layouts, and panels are free functions taking `guikit::Context& ui` as the first argument (`guikit::Button(ui, ...)`, `guikit::Row(ui, ...)`, `guikit::Card(ui, ...)`, `guikit::Element(ui, ...)`, `guikit::Heading(ui, ...)`, matching `guikit::geo::MapView(ui, ...)`, `guikit::signal::SignalView(ui, ...)`, `guikit::cockpit::AttitudeView(ui, ...)`, `guikit::diagram::BpmnEditor(ui, ...)`). Never add widget forwarding methods onto `guikit::Context`. Use `guikit::MainWindow` (no raw SDL/GL loops), flat `.size` (`UiSize`) / `.width` / `.height` (`AxisSize`), `ui.Zone(...)` for theme/scale/density, `ui.IdScope(...)` for dynamic list stability, `ui.Format(...)` for zero-heap per-frame strings, and `StateColor` / `ui.GetThemePalette()` instead of hardcoded colors.
 4. **Header Hygiene**: `guikit/context.hpp` is a pure engine header with zero widget/panel/layout includes; include individual widget headers or `"guikit/guikit.hpp"` / `"guikit/core.hpp"` for full umbrella access.
-5. **Demo Assets**: Core library assets live in `guikit/assets/`; module-specific assets live in `<module>/assets/` (e.g. `geo/assets/geo/demo_bay.geojson`); showcase-only assets live in `demo/assets/` and are embedded via `cmake/GenerateDemoAssets.cmake` (`guikit::demo::RegisterDemoEmbeddedAssets()`).
+5. **Showroom & Module Assets**: Core library assets live in `guikit/assets/`; module-specific assets live in `<module>/assets/` (e.g. `geo/assets/geo/demo_bay.geojson`); showcase-only assets live in `showroom/assets/` and are embedded via `guikit_embed_assets(...)` (`guikit::showroom::RegisterShowroomEmbeddedAssets()`).
 
 ---
 
@@ -38,7 +38,7 @@ This repository (`guikit/bundle`) is the unified workspace aggregating the entir
 Run from the `bundle/` root:
 
 ```bash
-# Configure & build everything (all 5 modules, guikit_demo, guikit_minimal, all tests)
+# Configure & build everything (all modules, guikit_showroom, guikit_showroom_sdl, guikit_minimal, all tests)
 cmake -S . -B build
 cmake --build build --parallel
 
@@ -64,6 +64,6 @@ ctest --test-dir build --output-on-failure --parallel
 ## 4. Submodule Git Workflow
 
 Because each module is an independent GitHub repository under `guikit/*`:
-1. Before editing inside a submodule (`guikit`, `geo`, `signal`, `cockpit`, `diagram`), ensure it is on branch `main` (not detached `HEAD`): `git -C <module> checkout main`.
+1. Before editing inside a submodule (`guikit`, `text`, `sdl`, `native`, `geo`, `signal`, `cockpit`, `diagram`, `showroom`), ensure it is on branch `main` (not detached `HEAD`): `git -C <module> checkout main`.
 2. Verify all builds and `ctest` pass from `bundle/build` with **0 warnings, 0 errors**.
-3. **Commit & push modified submodules first**, then commit & push the updated submodule gitlinks (and any `demo/` / `scripts/` changes) in `bundle` last so remote `bundle` never points to unpushed commits.
+3. **Commit & push modified submodules first**, then commit & push the updated submodule gitlinks (and any `scripts/` / `cmake/` changes) in `bundle` last so remote `bundle` never points to unpushed commits.

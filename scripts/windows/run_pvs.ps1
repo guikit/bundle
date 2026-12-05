@@ -123,8 +123,8 @@ if (-not (Test-Path $RawReport)) {
     throw "PVS-Studio did not produce report file: $RawReport"
 }
 
-# 3. Filter warnings strictly to first-party GuiKit modules & demo
-$Modules = @('guikit', 'text', 'sdl', 'native', 'geo', 'signal', 'cockpit', 'diagram')
+# 3. Filter warnings strictly to first-party GuiKit modules & showroom
+$Modules = @('guikit', 'text', 'sdl', 'native', 'geo', 'signal', 'cockpit', 'diagram', 'showroom')
 $IncludeMasks = @()
 foreach ($m in $Modules) {
     foreach ($sub in @('include', 'src', 'examples')) {
@@ -136,8 +136,6 @@ foreach ($m in $Modules) {
         if (Test-Path $pt) { $IncludeMasks += (Join-Path $pt '*') }
     }
 }
-$DemoDir = Join-Path $RepoRoot 'demo'
-if (Test-Path $DemoDir) { $IncludeMasks += (Join-Path $DemoDir '*') }
 
 $OutBase = 'pvs-report'
 foreach ($old in @('pvs-report.txt', 'pvs-report_totals.txt', 'pvs-report.tasks', 'pvs-report.plog')) {

@@ -37,12 +37,12 @@ done
 
 if [[ "$USE_NATIVE" -eq 1 ]]; then
     BUILD_DIR="${REPO_ROOT}/build_wasm_native"
-    TARGET_NAME="guikit_demo_native"
+    TARGET_NAME="guikit_showroom"
     BUILD_FLAG="--native"
     STACK_DESC="Emscripten + GuiKit Native WebGL2 + keel::font (zero SDL3, zero ThorVG, zero FreeType)"
 else
     BUILD_DIR="${REPO_ROOT}/build_wasm"
-    TARGET_NAME="guikit_demo"
+    TARGET_NAME="guikit_showroom_sdl"
     BUILD_FLAG="--sdl"
     STACK_DESC="Emscripten + Optional SDL3 + ThorVG + WebGL2"
 fi

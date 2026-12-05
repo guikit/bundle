@@ -32,7 +32,7 @@ fi
 
 BUILD_DIR="build_sdl"
 GUIKIT_BIN=""
-for candidate in "${BUILD_DIR}/guikit_demo" "${BUILD_DIR}/${CONFIG}/guikit_demo" "${BUILD_DIR}/Release/guikit_demo" "${BUILD_DIR}/Debug/guikit_demo"; do
+for candidate in "${BUILD_DIR}/guikit_showroom_sdl" "${BUILD_DIR}/${CONFIG}/guikit_showroom_sdl" "${BUILD_DIR}/Release/guikit_showroom_sdl" "${BUILD_DIR}/Debug/guikit_showroom_sdl"; do
     if [[ -f "$candidate" ]]; then
         GUIKIT_BIN="$candidate"
         break
@@ -40,9 +40,9 @@ for candidate in "${BUILD_DIR}/guikit_demo" "${BUILD_DIR}/${CONFIG}/guikit_demo"
 done
 
 if [[ -z "$GUIKIT_BIN" ]]; then
-    echo "[guikit] guikit_demo binary not found. Building ${CONFIG} (SDL3 + ThorVG + FreeType) first..."
+    echo "[guikit] guikit_showroom_sdl binary not found. Building ${CONFIG} (SDL3 + ThorVG + FreeType) first..."
     "${SCRIPT_DIR}/sdl-build.sh" "$CONFIG"
-    for candidate in "${BUILD_DIR}/guikit_demo" "${BUILD_DIR}/${CONFIG}/guikit_demo"; do
+    for candidate in "${BUILD_DIR}/guikit_showroom_sdl" "${BUILD_DIR}/${CONFIG}/guikit_showroom_sdl"; do
         if [[ -f "$candidate" ]]; then
             GUIKIT_BIN="$candidate"
             break
@@ -51,9 +51,9 @@ if [[ -z "$GUIKIT_BIN" ]]; then
 fi
 
 if [[ -z "$GUIKIT_BIN" ]]; then
-    echo "[ERROR] Build failed, guikit_demo binary not found." >&2
+    echo "[ERROR] Build failed, guikit_showroom_sdl binary not found." >&2
     exit 1
 fi
 
-echo "[guikit] Launching SDL Desktop Demo (SDL3 + ThorVG + FreeType): $GUIKIT_BIN"
+echo "[guikit] Launching GuiKit Showroom (SDL3 + ThorVG) (SDL3 + ThorVG + FreeType): $GUIKIT_BIN"
 exec "$GUIKIT_BIN" "$@"

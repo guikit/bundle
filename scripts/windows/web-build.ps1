@@ -27,7 +27,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $RepoRoot   = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$TargetName = if ($Sdl) { "guikit_demo" } else { "guikit_demo_native" }
+$TargetName = if ($Sdl) { "guikit_showroom_sdl" } else { "guikit_showroom" }
 $BuildSdl   = if ($Sdl) { "ON" } else { "OFF" }
 $BuildSubDir = if ($Sdl) { "build_wasm" } else { "build_wasm_native" }
 $OutSubDir   = if ($Sdl) { "dist\web-sdl" } else { "dist\web" }
@@ -120,7 +120,7 @@ if ($NeedBuild) {
             "-DCMAKE_BUILD_TYPE=$BuildType" `
             "-DCMAKE_CXX_SCAN_FOR_MODULES=OFF" `
             "-DGUIKIT_BUNDLE_BUILD_SDL=$BuildSdl" `
-            "-DGUIKIT_BUNDLE_BUILD_DEMO=ON" `
+            "-DGUIKIT_BUNDLE_BUILD_SHOWROOM=ON" `
             "-DGUIKIT_BUNDLE_BUILD_TESTS=OFF"
         if ($LASTEXITCODE -ne 0) { throw "CMake configuration failed." }
     }

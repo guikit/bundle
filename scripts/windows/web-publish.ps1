@@ -1,10 +1,10 @@
-﻿<#
+<#
 .SYNOPSIS
     Builds the GuiKit WebAssembly showcase demo and publishes it to GitHub Pages (guikit/demo).
 
 .DESCRIPTION
-    1. Configures (if needed) and builds `guikit_demo` in `build_wasm` using Emscripten.
-    2. Stages `index.html`, `guikit_demo.html`, `guikit_demo.js`, `guikit_demo.wasm`, `.nojekyll`,
+    1. Configures (if needed) and builds `guikit_showroom_sdl` in `build_wasm` using Emscripten.
+    2. Stages `index.html`, `guikit_showroom_sdl.html`, `guikit_showroom_sdl.js`, `guikit_showroom_sdl.wasm`, `.nojekyll`,
        and `README.md` into `dist/gh-pages`.
     3. Commits and force-pushes the static bundle to `git@github.com:guikit/demo.git`
        on both `main` and `gh-pages` branches.
@@ -25,7 +25,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $RepoRoot   = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$TargetName = if ($Sdl) { "guikit_demo" } else { "guikit_demo_native" }
+$TargetName = if ($Sdl) { "guikit_showroom_sdl" } else { "guikit_showroom" }
 $BuildSdl   = if ($Sdl) { "ON" } else { "OFF" }
 $StackDesc  = if ($Sdl) { "Emscripten + Optional SDL3 + ThorVG + WebGL2" } else { "Emscripten + GuiKit Native WebGL2 + keel::font (zero SDL3, zero ThorVG, zero FreeType)" }
 $BuildSubDir = if ($Sdl) { "build_wasm" } else { "build_wasm_native" }

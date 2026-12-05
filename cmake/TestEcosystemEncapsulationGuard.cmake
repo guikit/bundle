@@ -1,9 +1,9 @@
 # Automated Ecosystem Encapsulation & Hashing Architecture Guard
 # Enforces across all bundle modules (`guikit`, `text`, `sdl`, `native`, `geo`,
-# `signal`, `cockpit`, `diagram`) and `demo`:
+# `signal`, `cockpit`, `diagram`) and `showroom`:
 #   1. Zero hardcoded FNV-1a magic numbers outside `keel/hash.h` (use `keel::hash_args` / `keel::hash_append` / `keel::fnv1a64*`).
 #   2. Zero legacy `detail::Hash(Bytes|StringView|Int64|Val|Args)` helpers.
-#   3. Zero `guikit::detail::` internal API leaks inside user-space `demo/`.
+#   3. Zero `guikit::detail::` internal API leaks inside user-space `showroom/src/`.
 
 if(NOT DEFINED BUNDLE_ROOT OR NOT EXISTS "${BUNDLE_ROOT}")
     message(FATAL_ERROR "BUNDLE_ROOT must point to the bundle root directory")
@@ -26,7 +26,7 @@ set(SCAN_DIRS
     "cockpit/src"
     "diagram/include"
     "diagram/src"
-    "demo"
+    "showroom/src"
 )
 
 set(GLOBAL_FORBIDDEN
@@ -52,9 +52,9 @@ foreach(rel_dir IN LISTS SCAN_DIRS)
         math(EXPR SCANNED_COUNT "${SCANNED_COUNT} + 1")
         file(STRINGS "${file}" lines ENCODING UTF-8)
         set(line_num 0)
-        set(is_demo FALSE)
-        if(rel_dir STREQUAL "demo")
-            set(is_demo TRUE)
+        set(is_showroom FALSE)
+        if(rel_dir STREQUAL "showroom/src")
+            set(is_showroom TRUE)
         endif()
         foreach(line IN LISTS lines)
             math(EXPR line_num "${line_num} + 1")
@@ -67,9 +67,9 @@ foreach(rel_dir IN LISTS SCAN_DIRS)
                     string(APPEND VIOLATIONS "  ${rel}:${line_num}: matched '${pat}' -> ${line}\n")
                 endif()
             endforeach()
-            if(is_demo AND line MATCHES "(^|[^A-Za-z0-9_])guikit::detail::")
+            if(is_showroom AND line MATCHES "(^|[^A-Za-z0-9_])guikit::detail::")
                 file(RELATIVE_PATH rel "${BUNDLE_ROOT}" "${file}")
-                string(APPEND VIOLATIONS "  ${rel}:${line_num}: demo must not access internal guikit::detail:: -> ${line}\n")
+                string(APPEND VIOLATIONS "  ${rel}:${line_num}: showroom must not access internal guikit::detail:: -> ${line}\n")
             endif()
         endforeach()
     endforeach()

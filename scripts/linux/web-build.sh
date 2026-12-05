@@ -44,12 +44,12 @@ done
 if [[ "$USE_NATIVE" -eq 1 ]]; then
     BUILD_DIR="${REPO_ROOT}/build_wasm_native"
     OUT_DIR="${REPO_ROOT}/dist/web"
-    TARGET_NAME="guikit_demo_native"
+    TARGET_NAME="guikit_showroom"
     SDL_OPT="OFF"
 else
     BUILD_DIR="${REPO_ROOT}/build_wasm"
     OUT_DIR="${REPO_ROOT}/dist/web-sdl"
-    TARGET_NAME="guikit_demo"
+    TARGET_NAME="guikit_showroom_sdl"
     SDL_OPT="ON"
 fi
 
@@ -88,7 +88,7 @@ if [[ ! -f "${BUILD_DIR}/Makefile" && ! -f "${BUILD_DIR}/build.ninja" ]]; then
     emcmake cmake -S "$REPO_ROOT" -B "$BUILD_DIR" \
         -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
         -DGUIKIT_BUNDLE_BUILD_SDL="$SDL_OPT" \
-        -DGUIKIT_BUNDLE_BUILD_DEMO=ON \
+        -DGUIKIT_BUNDLE_BUILD_SHOWROOM=ON \
         -DGUIKIT_BUNDLE_BUILD_TESTS=OFF
 fi
 

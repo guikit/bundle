@@ -48,15 +48,15 @@ if [[ "$NEEDS_CONFIGURE" -eq 1 ]]; then
         -DCMAKE_BUILD_TYPE="$CONFIG" \
         -DGUIKIT_BUNDLE_BUILD_SDL=OFF \
         -DGUIKIT_BUNDLE_BUILD_NATIVE=ON \
-        -DGUIKIT_BUNDLE_BUILD_DEMO=ON \
+        -DGUIKIT_BUNDLE_BUILD_SHOWROOM=ON \
         -DGUIKIT_BUNDLE_BUILD_TESTS=OFF
 fi
 
-echo "[INFO] Building guikit_demo_native ($CONFIG)..."
-cmake --build "${BUILD_DIR}" --config "$CONFIG" --target guikit_demo_native --parallel
+echo "[INFO] Building guikit_showroom ($CONFIG)..."
+cmake --build "${BUILD_DIR}" --config "$CONFIG" --target guikit_showroom --parallel
 
 echo ""
 echo "========================================================"
 echo " Native build succeeded (zero SDL3, zero ThorVG)!"
-echo " Binary: ${BUILD_DIR}/guikit_demo_native"
+echo " Binary: ${BUILD_DIR}/guikit_showroom"
 echo "========================================================"

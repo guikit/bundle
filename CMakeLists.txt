@@ -97,6 +97,7 @@ if (GUIKIT_BUNDLE_BUILD_DEMO AND (TARGET guikit::backend_sdl3 OR TARGET guikit::
     set(GUIKIT_DEMO_SOURCES
         demo/main.cpp
         demo/demo_window.cpp
+        demo/locales/demo_locales.cpp
         # 1. STYLE
         demo/style/theme_studio_screen.cpp
         demo/style/localization_screen.cpp

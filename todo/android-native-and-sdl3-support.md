@@ -11,14 +11,14 @@
 ## Предлагаемое чистое решение
 
 ### 1. Единая CMake-модель точки входа (`guikit_add_app`)
-- [ ] Добавить CMake-хелпер `guikit_add_app(<target> ...)`:
+- [x] Добавить CMake-хелпер `guikit_add_app(<target> ...)`:
   - На Desktop (`Win32`, `Linux`, `macOS`) и `Emscripten` создаёт `add_executable(<target> ...)`.
   - При `if (ANDROID)` создаёт `add_library(<target> SHARED ...)`, сохраняя **неизменным пользовательский `int main(int, char*[])` с `guikit::MainWindow`**.
   - В `guikit::native` под Android экспортировать тонкий клей `ANativeActivity_onCreate`, запускающий поток приложения и вызывающий `main(...)`; в `guikit::sdl` использовать штатную связку `SDL_main` + `SDLActivity`.
-- [ ] Перевести `showroom/CMakeLists.txt` (`guikit_showroom` и `guikit_showroom_sdl`) и минимальные примеры на `guikit_add_app(...)`.
+- [x] Перевести `showroom/CMakeLists.txt` (`guikit_showroom` и `guikit_showroom_sdl`) и минимальные примеры на `guikit_add_app(...)`.
 
 ### 2. Вариант A — `guikit::native` под Android (Zero SDL3 / Zero ThorVG / Чистый NDK + `GlEs3Canvas`)
-- [ ] Добавить `NativePlatform::Android` (`GUIKIT_NATIVE_HAS_ANDROID=1`) и реализовать `native/src/guikit/native/android_platform_window.cpp` поверх системных библиотек NDK (`android`, `EGL`, `GLESv3`, `log` — 0 сторонних зависимостей):
+- [x] Добавить `NativePlatform::Android` (`GUIKIT_NATIVE_HAS_ANDROID=1`) и реализовать `native/src/guikit/native/android_platform_window.cpp` поверх системных библиотек NDK (`android`, `EGL`, `GLESv3`, `log` — 0 сторонних зависимостей):
   - **Реактивный цикл событий (`ALooper`)**: ожидание в `ALooper_pollOnce(timeoutMs, ...)` с **0% CPU и нулевым расходом батареи в простое** и мгновенным потокобезопасным пробуждением `WakeUp()` через `ALooper_wake()`.
   - **Жизненный цикл `EGL` и контекста GPU**: при повороте экрана и `onStop`/`onStart` пересоздавать только `EGLSurface` (`ANativeWindow`), сохраняя живым `EGLContext` (`EGL_KHR_surfaceless_context` / `1×1 Pbuffer`), чтобы не перекомпилировать шейдеры `GlEs3Canvas` и не сбрасывать глиф-атлас `keel::font`.
   - **Ввод `AInputQueue`**: обработка тач-событий (`AMOTION_EVENT_ACTION_*`), физических/Bluetooth клавиатур (`AKEYCODE_*` → единый физический маппинг `Key`) и системной кнопки/жеста `Back` (`Key::Escape` при открытых оверлеях/модалках).
@@ -31,28 +31,28 @@
     - асинхронные файловые диалоги через Storage Access Framework (`ACTION_OPEN_DOCUMENT` / `ACTION_CREATE_DOCUMENT` → `ShowFileDialogAsync`) и открытие ссылок (`ACTION_VIEW` → `OpenUrl`).
 
 ### 3. Вариант B — `guikit::sdl` под Android (`SDL3` + `ThorVG` / `SdlCanvas` + `FreeType`/`keel::font`)
-- [ ] Включить Android-конфигурацию `SDL3` в `sdl/CMakeLists.txt` и подключить штатные Java-исходники `org.libsdl.app.SDLActivity` из `sdl/third_party/SDL/android-project`.
-- [ ] Доработать `SdlPlatformWindow` под жизненный цикл Android:
+- [x] Включить Android-конфигурацию `SDL3` в `sdl/CMakeLists.txt` и подключить штатные Java-исходники `org.libsdl.app.SDLActivity` из `sdl/third_party/SDL/android-project`.
+- [x] Доработать `SdlPlatformWindow` под жизненный цикл Android:
   - обработка `SDL_EVENT_WILL_ENTER_BACKGROUND` / `SDL_EVENT_DID_ENTER_FOREGROUND` и пауза рендера при отсутствии активной поверхности;
   - чтение `SDL_GetWindowSafeArea(...)` и проброс safe-area отступов в `guikit::Context`;
   - передача `SDL_SetTextInputArea` и учёт прямоугольника экранной клавиатуры, чтобы она не перекрывала активное поле ввода;
   - проверка работы `SDL_ShowOpenFileDialog` / `SDL_ShowSaveFileDialog` и системного буфера обмена на Android.
 
 ### 4. Мобильный Touch UX и Safe Area в `guikit::core` (общий для `native` и `sdl`)
-- [ ] **Safe Area & IME Insets в `Context`**:
+- [x] **Safe Area & IME Insets в `Context`**:
   - добавить `SetSafeAreaInsets(Padding)` и `SetKeyboardOcclusionHeight(f32)` в `Context`;
   - автоматически учитывать `safeAreaInsets` в shell-поверхностях (`HeaderBar`, `MenuBar`, `StatusBar`, `Sidebar`, `BottomPanel`, полноэкранных `Modal`) и автоматически прокручивать родительский `ScrollArea`, если экранная клавиатура перекрывает сфокусированный `InputField` / `TextArea` / `Console`.
-- [ ] **Нативные тач-жесты**:
+- [x] **Нативные тач-жесты**:
   - пальцевый drag-scroll с инерцией (kinetic fling + порог `touchSlopDp`, чтобы не путать свайп с кликом по кнопке внутри списка) в `ScrollArea`, `Table`, `TreeView`, `CodeEditor`, `Console`, `Markdown`;
   - мультитач `pinch-to-zoom` + панорамирование двумя пальцами в `MapView`, `SignalView`, `SonarView`, `WaterfallView`, `ImageView`, `Scene` и `BpmnEditor`;
   - вызов `ContextMenu` по `long-press` на сенсорном экране.
 
 ### 5. Единый Gradle-проект с двумя `productFlavors` и скрипты сборки
-- [ ] Создать чистый проект `android/` в `bundle` (или `showroom/android/`) с двумя `productFlavors` на одной кодовой базе `showroom`:
+- [x] Создать чистый проект `android/` в `bundle` (или `showroom/android/`) с двумя `productFlavors` на одной кодовой базе `showroom`:
   - `native` (`applicationIdSuffix ".native"`): собирает `guikit_showroom` (`guikit::native` + `GlEs3Canvas` + `keel::font`, нулевые сторонние зависимости, минимальный размер APK);
   - `sdl` (`applicationIdSuffix ".sdl"`): собирает `guikit_showroom_sdl` (`guikit::sdl` + `ThorVG` + `FreeType`).
-- [ ] Добавить ABI-профили `arm64-v8a` (основной для устройств) и `x86_64` (для Android Emulator), поддержку 16 KB page size (`-Wl,-z,max-page-size=16384` для Android 15+).
-- [ ] Добавить симметричные скрипты сборки и запуска по аналогии с Desktop/Web:
+- [x] Добавить ABI-профили `arm64-v8a` (основной для устройств) и `x86_64` (для Android Emulator), поддержку 16 KB page size (`-Wl,-z,max-page-size=16384` для Android 15+).
+- [x] Добавить симметричные скрипты сборки и запуска по аналогии с Desktop/Web:
   - `scripts/linux/android-native-build.sh`, `scripts/linux/android-native-run.sh`
   - `scripts/linux/android-sdl-build.sh`, `scripts/linux/android-sdl-run.sh`
   - `scripts/windows/android-native-build.cmd`, `scripts/windows/android-sdl-build.cmd`

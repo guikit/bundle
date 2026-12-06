@@ -8,3 +8,9 @@ dist/
 .cache/
 .DS_Store
 *.user
+android/.gradle/
+android/.cxx/
+android/build/
+android/app/build/
+android/app/.cxx/
+android/local.properties

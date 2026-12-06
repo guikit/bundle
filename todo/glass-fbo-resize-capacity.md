@@ -15,11 +15,11 @@
 
 Разделить **ёмкость буфера** (`glassCapW × glassCapH`) и **активную область рендера** (`fbWidth × fbHeight`), не трогая публичный API:
 
-- [ ] **Квантованная ёмкость FBO с гистерезисом сжатия**
+- [x] **Квантованная ёмкость FBO с гистерезисом сжатия**
   - Аллоцировать `sceneFbo`, `sceneSnapFbo` и пирамиду `blurFbo[0..2]` с запасом, округлённым вверх (например, кратно `128 px` или `256 px`), пересоздавать только если:
     - `fbWidth > glassCapW || fbHeight > glassCapH`, либо
     - окно заметно уменьшилось (например, площадь < 40–50% от capacity в течение N кадров / после завершения ресайза), чтобы не держать лишний VRAM навсегда.
-- [ ] **Аккуратный UV-маппинг и edge-clamping во всех 4 Glass-шейдерах**
+- [x] **Аккуратный UV-маппинг и edge-clamping во всех 4 Glass-шейдерах**
   - `kBlitFragBody` (`PresentSceneFboToDefault`): сэмплировать только `[0 .. uvMax]` (`fbSize / capSize`), либо использовать `glBlitFramebuffer` по активному прямоугольнику.
   - `kKawaseDownFragBody` и `kKawaseUpFragBody` (`RunDualKawaseBlur`): передать `u_UvMax` (`(activeW - 0.5) / capW`, `(activeH - 0.5) / capH`) и делать `clamp(uv, u_UvMin, u_UvMax)` при каждом тапе, чтобы в размытие на правом/нижнем краю окна не подтекали мусорные тексели за пределами активного `fbWidth × fbHeight`.
   - `kGlassFragBody` (`ReplayGlass`): пересчитать `baseUv` относительно `glassCap` и зажать `uvC` / `uvR` / `uvB` в пределах активной области (`u_UvMax`) с учётом `refractUv` и `dispUv`.

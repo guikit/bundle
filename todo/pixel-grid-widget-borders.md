@@ -15,16 +15,16 @@
 
 Проверить визуально на `150%` DPI (Windows 98 / Modern / Brutalist) и при необходимости перевести на `PixelGrid::From(canvas)` (`pg.SnapRect(r)` + `pg.UnitStepDp()`):
 
-- [ ] **Редактор кода и поля ввода**
+- [x] **Редактор кода и поля ввода**
   - `guikit/src/guikit/fields/text_area_render.cpp` (подсветка совпадений, рамки диагностик/подсказок, мини-элементы)
   - `guikit/src/guikit/fields/color_picker.cpp` (рамки палитры/свотчей)
   - `guikit/src/guikit/fields/date_picker.cpp` (рамки ячеек календаря / индикатора сегодня)
   - `guikit/src/guikit/fields/select_multi.cpp` и `guikit/src/guikit/fields/tag_input.cpp` (рамки чипов/тегов)
-- [ ] **Панели и вьюверы**
+- [x] **Панели и вьюверы**
   - `guikit/src/guikit/surfaces/dock_area.cpp` (рамки предпросмотра drop-зон и плавающих панелей)
   - `guikit/src/guikit/views/markdown.cpp` (рамки блоков кода, таблиц и цитат)
   - `guikit/src/guikit/views/image_view.cpp` и `guikit/src/guikit/views/scene.cpp` (рамки контролов/индикаторов; не трогать трансформируемый контент сцены с плавным зумом!)
-- [ ] **Индикаторы**
+- [x] **Индикаторы**
   - `guikit/src/guikit/display/histogram.cpp`, `level_meter.cpp`, `image.cpp`, `graphics/colormap.cpp`
 
 ---

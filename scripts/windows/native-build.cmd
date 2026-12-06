@@ -14,9 +14,13 @@ echo ========================================================
 :: Stop running guikit_showroom.exe if open so linker can overwrite it cleanly
 taskkill /F /IM guikit_showroom.exe >nul 2>&1
 
-if not exist "%BUILD_DIR%\guikit_bundle.sln" if not exist "%BUILD_DIR%\build.ninja" if not exist "%BUILD_DIR%\Makefile" (
+set NEEDS_CONFIGURE=0
+if not exist "%BUILD_DIR%\guikit_bundle.sln" if not exist "%BUILD_DIR%\build.ninja" if not exist "%BUILD_DIR%\Makefile" set NEEDS_CONFIGURE=1
+if not exist "%BUILD_DIR%\showroom" set NEEDS_CONFIGURE=1
+
+if "%NEEDS_CONFIGURE%"=="1" (
     echo [INFO] Configuring CMake native-only build directory ^(%BUILD_DIR%^)...
-    cmake -B "%BUILD_DIR%" -S . -DGUIKIT_BUNDLE_BUILD_SDL=OFF -DGUIKIT_BUNDLE_BUILD_NATIVE=ON -DGUIKIT_BUNDLE_BUILD_SHOWROOM=ON -DGUIKIT_BUNDLE_BUILD_TESTS=OFF
+    cmake -B "%BUILD_DIR%" -S . -UGUIKIT_BUNDLE_BUILD_DEMO -DGUIKIT_BUNDLE_BUILD_SDL=OFF -DGUIKIT_BUNDLE_BUILD_NATIVE=ON -DGUIKIT_BUNDLE_BUILD_SHOWROOM=ON -DGUIKIT_BUNDLE_BUILD_TESTS=OFF
     if errorlevel 1 (
         echo [ERROR] CMake configuration failed!
         exit /b 1

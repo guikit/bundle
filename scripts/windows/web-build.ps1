@@ -114,9 +114,10 @@ if ($NeedBuild) {
         Remove-Item -Recurse -Force $BuildDir
     }
 
-    if (-not (Test-Path $CacheFile)) {
+    if ((-not (Test-Path $CacheFile)) -or (-not (Test-Path (Join-Path $BuildDir "showroom")))) {
         Write-Host "[WASM] Configuring CMake ($BuildType, target=$TargetName) ..." -ForegroundColor Cyan
         & emcmake cmake -G Ninja -S $RepoRoot -B $BuildDir `
+            "-UGUIKIT_BUNDLE_BUILD_DEMO" `
             "-DCMAKE_BUILD_TYPE=$BuildType" `
             "-DCMAKE_CXX_SCAN_FOR_MODULES=OFF" `
             "-DGUIKIT_BUNDLE_BUILD_SDL=$BuildSdl" `

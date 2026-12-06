@@ -83,9 +83,10 @@ if ! command -v emcmake >/dev/null 2>&1; then
     fi
 fi
 
-if [[ ! -f "${BUILD_DIR}/Makefile" && ! -f "${BUILD_DIR}/build.ninja" ]]; then
+if [[ ! -f "${BUILD_DIR}/Makefile" && ! -f "${BUILD_DIR}/build.ninja" ]] || [[ ! -d "${BUILD_DIR}/showroom" ]]; then
     echo "[WASM] Configuring CMake (${BUILD_TYPE}, target=${TARGET_NAME}) ..."
     emcmake cmake -S "$REPO_ROOT" -B "$BUILD_DIR" \
+        -UGUIKIT_BUNDLE_BUILD_DEMO \
         -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
         -DGUIKIT_BUNDLE_BUILD_SDL="$SDL_OPT" \
         -DGUIKIT_BUNDLE_BUILD_SHOWROOM=ON \

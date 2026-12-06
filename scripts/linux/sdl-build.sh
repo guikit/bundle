@@ -38,7 +38,7 @@ if [[ ! -f "/usr/include/X11/Xlib.h" || ! -f "/usr/include/GL/gl.h" ]] || ! comm
 fi
 
 NEEDS_CONFIGURE=0
-if [[ ! -f "${BUILD_DIR}/Makefile" && ! -f "${BUILD_DIR}/build.ninja" ]]; then
+if [[ ! -f "${BUILD_DIR}/Makefile" && ! -f "${BUILD_DIR}/build.ninja" ]] || [[ ! -d "${BUILD_DIR}/showroom" ]]; then
     NEEDS_CONFIGURE=1
 elif [[ -f "${BUILD_DIR}/CMakeCache.txt" ]]; then
     CACHED_TYPE="$(grep -E '^CMAKE_BUILD_TYPE:STRING=' "${BUILD_DIR}/CMakeCache.txt" | cut -d= -f2- || true)"
@@ -50,6 +50,7 @@ fi
 if [[ "$NEEDS_CONFIGURE" -eq 1 ]]; then
     echo "[INFO] Configuring CMake SDL3 + ThorVG + FreeType build directory (${BUILD_DIR}, ${CONFIG})..."
     cmake -B "${BUILD_DIR}" -S . \
+        -UGUIKIT_BUNDLE_BUILD_DEMO \
         -DCMAKE_BUILD_TYPE="$CONFIG" \
         -DGUIKIT_BUNDLE_BUILD_SDL=ON \
         -DGUIKIT_BUNDLE_BUILD_NATIVE=OFF \

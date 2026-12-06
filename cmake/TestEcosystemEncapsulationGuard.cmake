@@ -34,6 +34,8 @@ set(GLOBAL_FORBIDDEN
     "1099511628211"
     "0x[fF][fF]51[aA][fF][dD]7[eE][dD]558[cC][cC][dD]"
     "detail::Hash(Bytes|StringView|Int64|Val|Args)"
+    "\\.shortcut[ \t]*=[ \t]*\""
+    "ConsumeShortcut\\([^)]*,"
 )
 
 set(VIOLATIONS "")
@@ -70,6 +72,13 @@ foreach(rel_dir IN LISTS SCAN_DIRS)
             if(is_showroom AND line MATCHES "(^|[^A-Za-z0-9_])guikit::detail::")
                 file(RELATIVE_PATH rel "${BUNDLE_ROOT}" "${file}")
                 string(APPEND VIOLATIONS "  ${rel}:${line_num}: showroom must not access internal guikit::detail:: -> ${line}\n")
+            endif()
+            if(file MATCHES "\\.cpp$" AND line MATCHES "ConsumeShortcut\\(")
+                file(RELATIVE_PATH rel "${BUNDLE_ROOT}" "${file}")
+                if(NOT rel STREQUAL "guikit/src/guikit/context.cpp"
+                   AND NOT rel STREQUAL "guikit/src/guikit/overlays/context_menu.cpp")
+                    string(APPEND VIOLATIONS "  ${rel}:${line_num}: use KeyAction/Keymap instead of direct ConsumeShortcut -> ${line}\n")
+                endif()
             endif()
         endforeach()
     endforeach()

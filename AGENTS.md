@@ -1,6 +1,6 @@
 # GuiKit Bundle — Agent & Developer Guide (`AGENTS.md`)
 
-This repository (`guikit/bundle`) is the unified workspace aggregating the entire **GuiKit** C++20 ecosystem, its umbrella CMake target (`guikit::all`), and the full 40-screen **GuiKit Showroom** interactive showcase (`guikit_showroom` / `guikit_showroom_sdl`, Desktop & WebAssembly).
+This repository (`guikit/bundle`) is the unified workspace aggregating the entire **GuiKit** C++20 ecosystem, its umbrella CMake target (`guikit::all`), and the full 41-screen **GuiKit Showroom** interactive showcase (`guikit_showroom` / `guikit_showroom_sdl`, Desktop & WebAssembly).
 
 > **Authoritative Core API & Code Style Reference**: Always read and follow [`guikit/AGENTS.md`](guikit/AGENTS.md) for GuiKit UI idioms, layout rules, `keel` zero-STL header purity, naming conventions, and frame-arena lifetimes.
 
@@ -18,7 +18,7 @@ This repository (`guikit/bundle`) is the unified workspace aggregating the entir
 | `signal/` | `guikit/signal` | `guikit::signal` | `"guikit/signal.hpp"` | `guikit::signal::SignalView`, `SonarView`, `WaterfallView` (GLSL underlays + CPU fallback) |
 | `cockpit/` | `guikit/cockpit` | `guikit::cockpit` | `"guikit/cockpit.hpp"` | `guikit::cockpit::AttitudeView` (PFD), `CarClusterView` (automotive cockpit) |
 | `diagram/` | `guikit/diagram` | `guikit::diagram` | `"guikit/diagram.hpp"` | `guikit::diagram::BpmnEditor` (BPMN 2.0 modeler & token simulator) |
-| `showroom/` | `guikit/showroom` | `guikit_showroom` / `guikit_showroom_sdl` | — | Unified 40-screen **GuiKit Showroom** interactive showcase (`src/`, `assets/`, `resources/`, `web/shell.html`) |
+| `showroom/` | `guikit/showroom` | `guikit_showroom` / `guikit_showroom_sdl` | — | Unified 41-screen **GuiKit Showroom** interactive showcase (`src/`, `assets/`, `resources/`, `web/shell.html`) |
 | `scripts/` | *(in `bundle`)* | — | — | Desktop build/run and WebAssembly build/preview/GitHub Pages publish scripts |
 
 ---

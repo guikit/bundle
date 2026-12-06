@@ -36,9 +36,11 @@ set(GLOBAL_FORBIDDEN
     "detail::Hash(Bytes|StringView|Int64|Val|Args)"
     "\\.shortcut[ \t]*=[ \t]*\""
     "ConsumeShortcut\\([^)]*,"
-    "guikit/core/types\\.hpp"
+    "guikit/core/(types|sinks)\\.hpp"
     "using[ \t]+(Align|Action|WidgetResponse|ButtonResponse|UiStyle|TextLines|BoxScope)[ \t]*="
-    "(^|[^A-Za-z0-9_])DpValue([^A-Za-z0-9_]|$)"
+    "(^|[^A-Za-z0-9_])(DpValue|GUIKIT_LIFETIME_POINTER|StringTagListSink|TagItemListSink|TreeFilterSink|FromIndexLike)([^A-Za-z0-9_]|$)"
+    "\\.has_target\\("
+    "Optional<[^>]*Sink>"
 )
 
 set(VIOLATIONS "")

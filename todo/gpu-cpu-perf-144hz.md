@@ -33,7 +33,7 @@
 
 ### 2. CPU: Срезать избыточные ~2 900 вызовов `MeasureText` за кадр (`guikit`)
 
-- [ ] **Аудит и сокращение повторных вызовов `MeasureText` в `Solver` и виджетах** (`guikit/src/guikit/core/solver.cpp`, `fields/input_field.cpp`, `fields/select.cpp`, `actions/button.cpp`, `display/text.cpp`)
+- [ ] **Аудит и сокращение повторных вызовов `MeasureText` в `Solver` и виджетах** (`guikit/src/guikit/engine/solver.cpp`, `fields/input_field.cpp`, `fields/select.cpp`, `actions/button.cpp`, `display/text.cpp`)
   - Сейчас на Theme Studio при 120–220 отображаемых текстовых элементах `MeasureText` вызывается ~2 800–2 976 раз за кадр (~15–23× на строку), что даже с O(1) кешем в `TextEngine` тратит `~0.40–0.45 ms` CPU на хэширование и виртуальные вызовы.
   - Кешировать измеренные размеры текста на время кадра в узле (`Node`) / layout-проходе, чтобы не перемерять ту же строку на `Measure` → `Arrange` → `Render`.
 - [ ] **Оптимизировать быстрый путь кеша `MeasureText` в `TextEngine`** (`text/include/guikit/backend/text_engine.hpp`)

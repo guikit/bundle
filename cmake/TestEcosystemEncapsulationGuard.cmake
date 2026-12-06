@@ -36,7 +36,7 @@ set(GLOBAL_FORBIDDEN
     "detail::Hash(Bytes|StringView|Int64|Val|Args)"
     "\\.shortcut[ \t]*=[ \t]*\""
     "ConsumeShortcut\\([^)]*,"
-    "guikit/core/(types|sinks)\\.hpp"
+    "guikit/core/(types|sinks|input_types|keymap|drag_drop|text_document|text_buffer|rich_text|text_util|node|solver|damage_tracker|hit_test_tree|focus_manager|overlay_manager|state_store|debug_inspector|control|scrollbar|main_window|shell_controls|element|image_cache|pixel_grid|zone)\\.hpp"
     "guikit/style/tokens\\.hpp"
     "using[ \t]+(Align|Action|WidgetResponse|ButtonResponse|UiStyle|TextLines|BoxScope)[ \t]*="
     "(^|[^A-Za-z0-9_])(DpValue|GUIKIT_LIFETIME_POINTER|StringTagListSink|TagItemListSink|TreeFilterSink|FromIndexLike)([^A-Za-z0-9_]|$)"
@@ -78,6 +78,10 @@ foreach(rel_dir IN LISTS SCAN_DIRS)
             if(is_showroom AND line MATCHES "(^|[^A-Za-z0-9_])guikit::detail::")
                 file(RELATIVE_PATH rel "${BUNDLE_ROOT}" "${file}")
                 string(APPEND VIOLATIONS "  ${rel}:${line_num}: showroom must not access internal guikit::detail:: -> ${line}\n")
+            endif()
+            if(is_showroom AND line MATCHES "guikit/engine/")
+                file(RELATIVE_PATH rel "${BUNDLE_ROOT}" "${file}")
+                string(APPEND VIOLATIONS "  ${rel}:${line_num}: showroom must not include internal guikit/engine/* headers -> ${line}\n")
             endif()
             if(file MATCHES "\\.cpp$" AND line MATCHES "ConsumeShortcut\\(")
                 file(RELATIVE_PATH rel "${BUNDLE_ROOT}" "${file}")

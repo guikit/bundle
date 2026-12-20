@@ -49,6 +49,7 @@ set(GUIKIT_GEO_BUILD_TESTS ${GUIKIT_BUNDLE_BUILD_TESTS})
 set(GUIKIT_SIGNAL_BUILD_TESTS ${GUIKIT_BUNDLE_BUILD_TESTS})
 set(GUIKIT_COCKPIT_BUILD_TESTS ${GUIKIT_BUNDLE_BUILD_TESTS})
 set(GUIKIT_DIAGRAM_BUILD_TESTS ${GUIKIT_BUNDLE_BUILD_TESTS})
+set(GUIKIT_PLOT_BUILD_TESTS ${GUIKIT_BUNDLE_BUILD_TESTS})
 
 add_subdirectory(guikit)
 if (GUIKIT_BUNDLE_BUILD_TEXT AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/text/CMakeLists.txt")
@@ -64,6 +65,7 @@ add_subdirectory(geo)
 add_subdirectory(signal)
 add_subdirectory(cockpit)
 add_subdirectory(diagram)
+add_subdirectory(plot)
 
 # Umbrella target aggregating the entire GuiKit ecosystem
 add_library(guikit_all INTERFACE)
@@ -74,6 +76,7 @@ target_link_libraries(guikit_all INTERFACE
     guikit::signal
     guikit::cockpit
     guikit::diagram
+    guikit::plot
 )
 if (TARGET guikit::text)
     target_link_libraries(guikit_all INTERFACE guikit::text)

@@ -25,3 +25,6 @@
 [submodule "showroom"]
 	path = showroom
 	url = https://github.com/guikit/showroom.git
+[submodule "plot"]
+	path = plot
+	url = https://github.com/guikit/plot.git

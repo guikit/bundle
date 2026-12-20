@@ -26,6 +26,8 @@ set(SCAN_DIRS
     "cockpit/src"
     "diagram/include"
     "diagram/src"
+    "plot/include"
+    "plot/src"
     "showroom/src"
 )
 

@@ -3,6 +3,7 @@ build-*/
 build_native/
 build_sdl/
 build_wasm*/
+build_bare*/
 dist/
 .emsdk/
 .cache/

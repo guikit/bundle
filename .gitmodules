@@ -28,3 +28,9 @@
 [submodule "plot"]
 	path = plot
 	url = https://github.com/guikit/plot.git
+[submodule "sw"]
+	path = sw
+	url = https://github.com/guikit/sw.git
+[submodule "bare"]
+	path = bare
+	url = https://github.com/guikit/bare.git

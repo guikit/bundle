@@ -151,6 +151,39 @@ if (GUIKIT_BUNDLE_BUILD_SHOWROOM
     add_subdirectory(showroom)
 endif()
 
+if (TARGET keel::bare AND NOT _GUIKIT_BUNDLE_FREESTANDING AND NOT EMSCRIPTEN AND NOT ANDROID)
+    add_library(guikit_usb_image_builder STATIC
+        tools/usb_image_builder.cpp
+    )
+    target_compile_features(guikit_usb_image_builder PUBLIC cxx_std_20)
+    target_include_directories(guikit_usb_image_builder PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/tools")
+    target_link_libraries(guikit_usb_image_builder PUBLIC keel::bare keel::keel)
+    if (COMMAND guikit_enforce_guidelines)
+        guikit_enforce_guidelines(guikit_usb_image_builder)
+    endif()
+
+    add_executable(guikit_mkusb
+        tools/guikit_mkusb.cpp
+    )
+    target_compile_features(guikit_mkusb PRIVATE cxx_std_20)
+    target_link_libraries(guikit_mkusb PRIVATE guikit_usb_image_builder)
+    if (COMMAND guikit_enforce_guidelines)
+        guikit_enforce_guidelines(guikit_mkusb)
+    endif()
+
+    if (GUIKIT_BUNDLE_BUILD_TESTS)
+        add_executable(test_mkusb
+            tests/test_mkusb.cpp
+        )
+        target_compile_features(test_mkusb PRIVATE cxx_std_20)
+        target_link_libraries(test_mkusb PRIVATE guikit_usb_image_builder)
+        if (COMMAND guikit_enforce_guidelines)
+            guikit_enforce_guidelines(test_mkusb)
+        endif()
+        add_test(NAME mkusb COMMAND test_mkusb)
+    endif()
+endif()
+
 if (GUIKIT_BUNDLE_BUILD_TESTS AND NOT _GUIKIT_BUNDLE_FREESTANDING)
     add_test(
         NAME guikit_ecosystem_encapsulation_guard

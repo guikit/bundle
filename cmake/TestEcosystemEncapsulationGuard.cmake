@@ -16,6 +16,8 @@ set(SCAN_DIRS
     "text/src"
     "sw/include"
     "sw/src"
+    "gl/include"
+    "gl/src"
     "bare/include"
     "bare/src"
     "sdl/include"

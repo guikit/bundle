@@ -8,12 +8,13 @@ OUT_PATH=""
 ESP_MB="64"
 DATA_MB="64"
 VIDEO_OPT=""
+FW_DIR=""
 HYBRID_FLAG=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         -h|--help)
-            echo "Usage: $(basename "$0") [x86_64|aarch64|riscv64|loongarch64] [showroom|live|selftest] [--out PATH] [--esp-mb N] [--data-mb N] [--video WxH@DPI] [--hybrid-mbr]"
+            echo "Usage: $(basename "$0") [x86_64|aarch64|riscv64|loongarch64] [showroom|live|selftest] [--out PATH] [--esp-mb N] [--data-mb N] [--video WxH@DPI] [--firmware-dir PATH] [--hybrid-mbr]"
             exit 0
             ;;
         x86_64|aarch64|riscv64|loongarch64) ARCH="$1"; shift ;;
@@ -23,6 +24,7 @@ while [[ $# -gt 0 ]]; do
         --esp-mb) ESP_MB="$2"; shift 2 ;;
         --data-mb) DATA_MB="$2"; shift 2 ;;
         --video) VIDEO_OPT="$2"; shift 2 ;;
+        --firmware-dir) FW_DIR="$2"; shift 2 ;;
         --hybrid-mbr) HYBRID_FLAG="--hybrid-mbr"; shift ;;
         *) echo "[ERROR] Unknown argument: $1" >&2; exit 1 ;;
     esac
@@ -104,6 +106,9 @@ mkdir -p "$(dirname "$OUT_PATH")"
 ARGS=(--arch "$ARCH" --boot "$ARTIFACT_PATH" --out "$OUT_PATH" --esp-mb "$ESP_MB" --data-mb "$DATA_MB")
 if [[ -n "$VIDEO_OPT" ]]; then
     ARGS+=(--video "video=${VIDEO_OPT}")
+fi
+if [[ -n "$FW_DIR" ]]; then
+    ARGS+=(--firmware-dir "$FW_DIR")
 fi
 if [[ -n "$HYBRID_FLAG" ]]; then
     ARGS+=("$HYBRID_FLAG")

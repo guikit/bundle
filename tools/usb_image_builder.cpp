@@ -4,6 +4,7 @@
 #include "keel/bare/exfat.h"
 #include "keel/bare/fat32.h"
 #include "keel/bare/partition.h"
+#include "keel/fs.h"
 #include "keel/memory.h"
 #include "keel/static_array.h"
 
@@ -94,6 +95,44 @@ inline void EncodeUtf16LeGptName(keel::StringRef name, keel::u8* dst, keel::usiz
 ) noexcept {
     keel::Array<keel::u8> tmp;
     return WriteWholeFsFile(fs, path, StringToBytes(text, tmp));
+}
+
+[[nodiscard]] keel::Error EnsureFsParentDirs(
+    keel::bare::Filesystem& fs,
+    keel::StringRef path
+) noexcept {
+    keel::usize pos = 1u;
+    while (pos < path.size()) {
+        const keel::usize slash = path.find('/', pos);
+        if (slash == keel::kInvalidIndex) break;
+        const keel::StringRef dir = path.substr(0u, slash);
+        if (!dir.empty() && fs.stat(dir).is_err()) {
+            const keel::Error err = fs.create_dir(dir);
+            if (err.is_err()) return err;
+        }
+        pos = slash + 1u;
+    }
+    return keel::Error::ok();
+}
+
+[[nodiscard]] keel::String NormalizeRelPath(keel::StringRef rootDir, keel::StringRef fullPath) {
+    keel::String normRoot = keel::String::from(rootDir);
+    for (keel::usize i = 0u; i < normRoot.size(); ++i) {
+        if (normRoot[i] == '\\') normRoot[i] = '/';
+    }
+    while (normRoot.size() > 1u && normRoot.back() == '/') normRoot.pop_back();
+
+    keel::String normFull = keel::String::from(fullPath);
+    for (keel::usize i = 0u; i < normFull.size(); ++i) {
+        if (normFull[i] == '\\') normFull[i] = '/';
+    }
+
+    keel::StringRef rel = normFull.as_ref();
+    if (rel.starts_with(normRoot.as_ref())) {
+        rel.remove_prefix(normRoot.size());
+        while (!rel.empty() && rel.front() == '/') rel.remove_prefix(1u);
+    }
+    return keel::String::from(rel);
 }
 
 } // namespace
@@ -398,6 +437,51 @@ keel::Error BuildBootableUsbImage(keel::bare::BlockDevice& disk, const UsbImageS
     if (err.is_err()) return err;
     err = exfat.create_dir("/firmware");
     if (err.is_err()) return err;
+    for (keel::usize i = 0u; i < spec.extraDataFiles.size(); ++i) {
+        const auto& item = spec.extraDataFiles[i];
+        if (item.destPath.empty()) continue;
+        keel::String dst = keel::String::from(item.destPath.as_ref());
+        if (dst[0] != '/') {
+            keel::String prefixed = keel::String::from("/");
+            prefixed.append(dst.as_ref());
+            dst = keel::move(prefixed);
+        }
+        err = EnsureFsParentDirs(exfat, dst.as_ref());
+        if (err.is_err()) return err;
+        err = WriteWholeFsFile(exfat, dst.as_ref(), keel::ByteRef(item.bytes.data(), item.bytes.size()));
+        if (err.is_err()) return err;
+    }
+    if (!spec.firmwareSourceDir.empty()) {
+        if (!keel::fs_is_dir(spec.firmwareSourceDir)) {
+            return keel::Error{keel::ErrorCode::NotFound, 0};
+        }
+        keel::Error copyErr = keel::Error::ok();
+        const keel::Error walkErr = keel::fs_walk_dir(
+            spec.firmwareSourceDir,
+            [&](const keel::DirEntry& entry) -> bool {
+                if (!entry.is_file) return true;
+                const keel::String rel = NormalizeRelPath(spec.firmwareSourceDir, entry.full_path);
+                if (rel.empty()) return true;
+                auto bytesRes = keel::fs_read_file(entry.full_path);
+                if (bytesRes.is_err()) {
+                    copyErr = bytesRes.error();
+                    return false;
+                }
+                keel::String dst = keel::String::from("/firmware/");
+                dst.append(rel.as_ref());
+                copyErr = EnsureFsParentDirs(exfat, dst.as_ref());
+                if (copyErr.is_err()) return false;
+                copyErr = WriteWholeFsFile(
+                    exfat,
+                    dst.as_ref(),
+                    keel::ByteRef(bytesRes.value().data(), bytesRes.value().size())
+                );
+                return copyErr.is_ok();
+            }
+        );
+        if (walkErr.is_err()) return walkErr;
+        if (copyErr.is_err()) return copyErr;
+    }
     err = WriteWholeFsText(
         exfat,
         "/welcome.txt",

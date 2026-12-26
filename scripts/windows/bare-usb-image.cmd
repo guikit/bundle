@@ -9,6 +9,7 @@ set "OUT_PATH="
 set "ESP_MB=64"
 set "DATA_MB=64"
 set "VIDEO_OPT="
+set "FW_DIR="
 set "HYBRID_FLAG="
 
 :parse_args
@@ -27,12 +28,13 @@ if /I "%~1"=="--out" ( set "OUT_PATH=%~2" & shift & shift & goto parse_args )
 if /I "%~1"=="--esp-mb" ( set "ESP_MB=%~2" & shift & shift & goto parse_args )
 if /I "%~1"=="--data-mb" ( set "DATA_MB=%~2" & shift & shift & goto parse_args )
 if /I "%~1"=="--video" ( set "VIDEO_OPT=%~2" & shift & shift & goto parse_args )
+if /I "%~1"=="--firmware-dir" ( set "FW_DIR=%~2" & shift & shift & goto parse_args )
 if /I "%~1"=="--hybrid-mbr" ( set "HYBRID_FLAG=--hybrid-mbr" & shift & goto parse_args )
 echo [ERROR] Unknown argument: %~1
 exit /b 1
 
 :show_help
-echo Usage: %~nx0 [x86_64^|aarch64^|riscv64^|loongarch64] [showroom^|live^|selftest] [--out PATH] [--esp-mb N] [--data-mb N] [--video WxH@DPI] [--hybrid-mbr]
+echo Usage: %~nx0 [x86_64^|aarch64^|riscv64^|loongarch64] [showroom^|live^|selftest] [--out PATH] [--esp-mb N] [--data-mb N] [--video WxH@DPI] [--firmware-dir PATH] [--hybrid-mbr]
 exit /b 0
 
 :args_done
@@ -69,6 +71,7 @@ for %%I in ("%OUT_PATH%") do if not exist "%%~dpI" mkdir "%%~dpI"
 
 set "CMD_ARGS=--arch %ARCH% --boot "!ARTIFACT_PATH!" --out "%OUT_PATH%" --esp-mb %ESP_MB% --data-mb %DATA_MB%"
 if not "%VIDEO_OPT%"=="" set "CMD_ARGS=!CMD_ARGS! --video video=%VIDEO_OPT%"
+if not "%FW_DIR%"=="" set "CMD_ARGS=!CMD_ARGS! --firmware-dir "%FW_DIR%""
 if not "%HYBRID_FLAG%"=="" set "CMD_ARGS=!CMD_ARGS! %HYBRID_FLAG%"
 
 echo [guikit] Creating bootable USB image: "%OUT_PATH%"

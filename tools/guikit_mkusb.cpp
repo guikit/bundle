@@ -30,7 +30,7 @@ namespace {
 void PrintUsage() noexcept {
     keel::println("Usage: guikit_mkusb --arch <x86_64|aarch64|riscv64|loongarch64> --boot <path> --out <output.img>");
     keel::println("                    [--esp-mb <64>] [--data-mb <64>] [--video <video=WxH@DPI>] [--hybrid-mbr]");
-    keel::println("                    [--efi-arm64 <BOOTAA64.EFI>]");
+    keel::println("                    [--efi-arm64 <BOOTAA64.EFI>] [--firmware-dir <dir>]");
 }
 
 } // namespace
@@ -39,6 +39,7 @@ int main(int argc, char** argv) { // keel-lint: ignore
     guikit::tools::UsbImageSpec spec{};
     keel::StringRef bootPath{};
     keel::StringRef efiArm64Path{};
+    keel::StringRef firmwareDir{};
     keel::StringRef outPath{};
 
     for (keel::i32 i = 1; i < argc; ++i) {
@@ -59,6 +60,8 @@ int main(int argc, char** argv) { // keel-lint: ignore
             bootPath = nextArg();
         } else if (arg == "--efi-arm64") {
             efiArm64Path = nextArg();
+        } else if (arg == "--firmware-dir") {
+            firmwareDir = nextArg();
         } else if (arg == "--out") {
             outPath = nextArg();
         } else if (arg == "--esp-mb") {
@@ -104,6 +107,32 @@ int main(int argc, char** argv) { // keel-lint: ignore
         }
         extraArm64Bytes = keel::move(extraRes.value());
         spec.extraEfiArm64Payload = keel::ByteRef(extraArm64Bytes.data(), extraArm64Bytes.size());
+    }
+
+    if (!firmwareDir.empty()) {
+        if (!keel::fs_is_dir(firmwareDir)) {
+            keel::eprintln("[ERROR] --firmware-dir does not exist or is not a directory: {}", firmwareDir);
+            return 1;
+        }
+        keel::u64 fwBytes = 0u;
+        const keel::Error wErr = keel::fs_walk_dir(
+            firmwareDir,
+            [&](const keel::DirEntry& entry) -> bool {
+                if (!entry.is_file) return true;
+                auto st = keel::fs_stat(entry.full_path);
+                if (st.is_ok()) {
+                    fwBytes += keel::as<keel::u64>(st.value().size);
+                }
+                return true;
+            }
+        );
+        if (wErr.is_err()) {
+            keel::eprintln("[ERROR] Failed to scan --firmware-dir: {}", firmwareDir);
+            return 1;
+        }
+        const keel::u32 fwMiB = keel::as<keel::u32>((fwBytes + (1024ULL * 1024ULL) - 1u) / (1024ULL * 1024ULL));
+        spec.dataSizeMiB = keel::max<keel::u32>(spec.dataSizeMiB, fwMiB + 16u);
+        spec.firmwareSourceDir = firmwareDir;
     }
 
     const keel::u64 totalBytes = guikit::tools::ComputeUsbImageTotalBytes(spec);

@@ -18,6 +18,12 @@ enum class UsbBootArch : keel::u8 {
     LoongArch64 = 3,
 };
 
+/// Additional file injected into Partition 2 (`KEEL_LIVE` exFAT, mounted at `/data`).
+struct UsbExtraDataFile {
+    keel::String destPath{}; ///< Destination path inside KEEL_LIVE (e.g. "/firmware/i915/adlp_guc_70.bin")
+    keel::Array<keel::u8> bytes{};
+};
+
 /// Declarative specification for creating a bootable GPT (or Hybrid MBR+GPT) USB disk image.
 struct UsbImageSpec {
     UsbBootArch arch{UsbBootArch::X86_64};
@@ -36,6 +42,10 @@ struct UsbImageSpec {
     keel::StringRef espVolumeLabel{"GUIKITEFI"};
     /// Optional volume label for Partition 2 (exFAT KEEL_LIVE data volume).
     keel::StringRef dataVolumeLabel{"KEELLIVE"};
+    /// Optional in-memory extra files written into Partition 2 (`KEEL_LIVE`).
+    keel::ArrayRef<UsbExtraDataFile> extraDataFiles{};
+    /// Optional host directory whose contents are recursively copied into `KEEL_LIVE:/firmware/...`.
+    keel::StringRef firmwareSourceDir{};
 };
 
 /// File-backed 512-byte sector `keel::bare::BlockDevice` using `keel::File`.

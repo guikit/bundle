@@ -5,6 +5,7 @@
 #include "keel/bare/exfat.h"
 #include "keel/bare/fat32.h"
 #include "keel/bare/partition.h"
+#include "keel/fs.h"
 #include "keel/keel.h"
 
 namespace {
@@ -164,11 +165,77 @@ void TestHybridMbrRpiAArch64() {
     }
 }
 
+void TestFirmwarePopulationOnKeelLive() {
+    auto tmpDirRes = keel::fs_create_temp_dir("guikit_mkusb_fw_");
+    Check(tmpDirRes.is_ok(), "create temp firmware dir");
+    if (tmpDirRes.is_err()) return;
+    const keel::String fwRoot = keel::move(tmpDirRes.value());
+
+    const keel::String i915Dir = keel::path_join(fwRoot.as_ref(), "i915");
+    const keel::String maliDir = keel::path_join(fwRoot.as_ref(), "arm/mali/arch10.8");
+    Check(keel::fs_create_dirs(i915Dir.as_ref()).is_ok(), "create i915 firmware subdir");
+    Check(keel::fs_create_dirs(maliDir.as_ref()).is_ok(), "create mali firmware subdir");
+
+    keel::Array<keel::u8> gucData;
+    gucData.resize(4099u, keel::u8{0u});
+    for (keel::usize i = 0u; i < gucData.size(); ++i) gucData[i] = keel::as<keel::u8>((i * 19u + 7u) & 0xFFu);
+    keel::Array<keel::u8> csfData;
+    csfData.resize(2053u, keel::u8{0u});
+    for (keel::usize i = 0u; i < csfData.size(); ++i) csfData[i] = keel::as<keel::u8>((i * 41u + 3u) & 0xFFu);
+    keel::Array<keel::u8> extraData;
+    extraData.resize(512u, keel::u8{0xA5u});
+
+    const keel::String gucPath = keel::path_join(i915Dir.as_ref(), "adlp_guc_70.bin");
+    const keel::String csfPath = keel::path_join(maliDir.as_ref(), "mali_csffw.bin");
+    Check(keel::fs_write_file(gucPath.as_ref(), keel::ByteRef(gucData.data(), gucData.size())).is_ok(), "write host guc blob");
+    Check(keel::fs_write_file(csfPath.as_ref(), keel::ByteRef(csfData.data(), csfData.size())).is_ok(), "write host csf blob");
+
+    guikit::tools::UsbExtraDataFile extraFiles[1]{};
+    extraFiles[0].destPath = keel::String::from("/firmware/custom/extra.bin");
+    extraFiles[0].bytes = extraData.clone();
+
+    guikit::tools::UsbImageSpec spec{};
+    spec.arch = guikit::tools::UsbBootArch::X86_64;
+    spec.espSizeMiB = 40u;
+    spec.dataSizeMiB = 14u;
+    spec.firmwareSourceDir = fwRoot.as_ref();
+    spec.extraDataFiles = keel::ArrayRef<guikit::tools::UsbExtraDataFile>(extraFiles, 1u);
+
+    const keel::u64 totalBytes = guikit::tools::ComputeUsbImageTotalBytes(spec);
+    keel::Array<keel::u8> img;
+    img.resize(keel::as<keel::usize>(totalBytes), keel::u8{0u});
+    keel::bare::RamBlockDevice disk;
+    Check(disk.init(keel::MutByteRef(img.data(), img.size()), 512u).is_ok(), "RAM disk init (fw)");
+    Check(guikit::tools::BuildBootableUsbImage(disk, spec).is_ok(), "BuildBootableUsbImage with firmware dir");
+
+    auto ptRes = keel::bare::parse_partitions(disk);
+    Check(ptRes.is_ok() && ptRes.value().count == 2u, "parse GPT for fw image");
+    if (ptRes.is_ok() && ptRes.value().count == 2u) {
+        keel::bare::PartitionBlockDevice dataPart;
+        Check(dataPart.init(disk, ptRes.value().entries[1].first_lba, ptRes.value().entries[1].block_count).is_ok(), "KEEL_LIVE slice init (fw)");
+        auto exfatRes = keel::bare::ExfatFilesystem::mount(dataPart);
+        Check(exfatRes.is_ok(), "exFAT KEEL_LIVE mounts (fw)");
+        if (exfatRes.is_ok()) {
+            const auto gucBack = ReadWholeFsFile(*exfatRes.value(), "/firmware/i915/adlp_guc_70.bin");
+            Check(BytesEqual(keel::ByteRef(gucBack.data(), gucBack.size()), keel::ByteRef(gucData.data(), gucData.size())),
+                  "guc firmware byte-exact match on KEEL_LIVE");
+            const auto csfBack = ReadWholeFsFile(*exfatRes.value(), "/firmware/arm/mali/arch10.8/mali_csffw.bin");
+            Check(BytesEqual(keel::ByteRef(csfBack.data(), csfBack.size()), keel::ByteRef(csfData.data(), csfData.size())),
+                  "mali csf firmware byte-exact match on KEEL_LIVE");
+            const auto extraBack = ReadWholeFsFile(*exfatRes.value(), "/firmware/custom/extra.bin");
+            Check(BytesEqual(keel::ByteRef(extraBack.data(), extraBack.size()), keel::ByteRef(extraData.data(), extraData.size())),
+                  "extraDataFiles byte-exact match on KEEL_LIVE");
+        }
+    }
+    keel::discard(keel::fs_remove_all(fwRoot.as_ref()));
+}
+
 } // namespace
 
 int main() { // keel-lint: ignore
     TestProtectiveUefiX86_64();
     TestHybridMbrRpiAArch64();
+    TestFirmwarePopulationOnKeelLive();
     if (g_failures == 0) {
         keel::println("test_mkusb: PASSED");
         return 0;

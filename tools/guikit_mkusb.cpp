@@ -29,7 +29,8 @@ namespace {
 
 void PrintUsage() noexcept {
     keel::println("Usage: guikit_mkusb --arch <x86_64|aarch64|riscv64|loongarch64> --boot <path> --out <output.img>");
-    keel::println("                    [--esp-mb <64>] [--data-mb <64>] [--video <video=WxH@DPI>] [--hybrid-mbr]");
+    keel::println("                    [--esp-mb <64>] [--data-mb <64>] [--video <video=WxH@DPI>]");
+    keel::println("                    [--cmdline \"<ip=... video=...>\"] [--hybrid-mbr]");
     keel::println("                    [--efi-arm64 <BOOTAA64.EFI>] [--firmware-dir <dir>]");
 }
 
@@ -41,6 +42,14 @@ int main(int argc, char** argv) { // keel-lint: ignore
     keel::StringRef efiArm64Path{};
     keel::StringRef firmwareDir{};
     keel::StringRef outPath{};
+    keel::FixedString<256> cmdlineBuf{};
+    auto appendCmdline = [&](keel::StringRef part) noexcept {
+        if (part.empty()) return;
+        if (!cmdlineBuf.empty() && cmdlineBuf.size() < 255u) {
+            cmdlineBuf.append(" ");
+        }
+        cmdlineBuf.append(part);
+    };
 
     for (keel::i32 i = 1; i < argc; ++i) {
         const keel::StringRef arg(argv[i]);
@@ -75,7 +84,9 @@ int main(int argc, char** argv) { // keel-lint: ignore
                 return 1;
             }
         } else if (arg == "--video") {
-            spec.videoCmdline = nextArg();
+            appendCmdline(nextArg());
+        } else if (arg == "--cmdline") {
+            appendCmdline(nextArg());
         } else if (arg == "--hybrid-mbr") {
             spec.hybridMbrForRpi = true;
         } else {
@@ -83,6 +94,10 @@ int main(int argc, char** argv) { // keel-lint: ignore
             PrintUsage();
             return 1;
         }
+    }
+
+    if (!cmdlineBuf.empty()) {
+        spec.videoCmdline = cmdlineBuf.as_ref();
     }
 
     if (bootPath.empty() || outPath.empty()) {

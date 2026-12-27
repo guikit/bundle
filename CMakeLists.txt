@@ -113,7 +113,9 @@ if (GUIKIT_BUNDLE_BUILD_NATIVE AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/native/CM
     add_subdirectory(native)
 endif()
 add_subdirectory(geo)
-add_subdirectory(signal)
+if (NOT TARGET guikit::signal)
+    add_subdirectory(signal)
+endif()
 add_subdirectory(cockpit)
 add_subdirectory(diagram)
 add_subdirectory(plot)
@@ -181,6 +183,45 @@ if (TARGET keel::bare AND NOT _GUIKIT_BUNDLE_FREESTANDING AND NOT EMSCRIPTEN AND
             guikit_enforce_guidelines(test_mkusb)
         endif()
         add_test(NAME mkusb COMMAND test_mkusb)
+    endif()
+endif()
+
+if (NOT _GUIKIT_BUNDLE_FREESTANDING AND NOT EMSCRIPTEN AND NOT ANDROID)
+    add_library(guikit_remote_tcp_host STATIC
+        tools/remote_tcp_host.cpp
+    )
+    target_compile_features(guikit_remote_tcp_host PUBLIC cxx_std_20)
+    target_include_directories(guikit_remote_tcp_host PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/tools")
+    target_link_libraries(guikit_remote_tcp_host PUBLIC guikit::core keel::keel keel::json)
+    if (WIN32)
+        target_link_libraries(guikit_remote_tcp_host PRIVATE ws2_32)
+    endif()
+    if (COMMAND guikit_enforce_guidelines)
+        guikit_enforce_guidelines(guikit_remote_tcp_host
+            HEADERS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/tools"
+            ALLOWED_ANGLE_PREFIXES "winsock2.h;ws2tcpip.h;sys/;netinet/;arpa/;unistd.h;fcntl.h;poll.h"
+        )
+    endif()
+
+    add_executable(guikit_ctl
+        tools/guikit_ctl.cpp
+    )
+    target_compile_features(guikit_ctl PRIVATE cxx_std_20)
+    target_link_libraries(guikit_ctl PRIVATE guikit_remote_tcp_host)
+    if (COMMAND guikit_enforce_guidelines)
+        guikit_enforce_guidelines(guikit_ctl)
+    endif()
+
+    if (GUIKIT_BUNDLE_BUILD_TESTS AND TARGET guikit::sw)
+        add_executable(test_remote_ctl
+            tests/test_remote_ctl.cpp
+        )
+        target_compile_features(test_remote_ctl PRIVATE cxx_std_20)
+        target_link_libraries(test_remote_ctl PRIVATE guikit_remote_tcp_host guikit::sw)
+        if (COMMAND guikit_enforce_guidelines)
+            guikit_enforce_guidelines(test_remote_ctl)
+        endif()
+        add_test(NAME remote_ctl COMMAND test_remote_ctl)
     endif()
 endif()
 

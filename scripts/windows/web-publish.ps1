@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Builds the GuiKit WebAssembly showcase demo and publishes it to GitHub Pages (guikit/demo).
 
@@ -91,6 +91,10 @@ Copy-Item $JsFile   (Join-Path $StageDir "$TargetName.js") -Force
 Copy-Item $WasmFile (Join-Path $StageDir "$TargetName.wasm") -Force
 if (Test-Path $DataFile) {
     Copy-Item $DataFile (Join-Path $StageDir "$TargetName.data") -Force
+}
+$OgImageFile = Join-Path $RepoRoot "showroom\web\og-image.png"
+if (Test-Path $OgImageFile) {
+    Copy-Item $OgImageFile (Join-Path $StageDir "og-image.png") -Force
 }
 
 # Create .nojekyll so GitHub Pages serves .wasm and .js without Jekyll filtering

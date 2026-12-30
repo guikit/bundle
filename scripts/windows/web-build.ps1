@@ -138,6 +138,10 @@ if ($NeedBuild) {
     if (Test-Path (Join-Path $BuildDir "$TargetName.data")) {
         Copy-Item (Join-Path $BuildDir "$TargetName.data") (Join-Path $OutDir "$TargetName.data") -Force
     }
+    $OgImageFile = Join-Path $RepoRoot "showroom\web\og-image.png"
+    if (Test-Path $OgImageFile) {
+        Copy-Item $OgImageFile (Join-Path $OutDir "og-image.png") -Force
+    }
 
     # Create .nojekyll so GitHub Pages serves .wasm and .data files without Jekyll processing
     Set-Content -Path (Join-Path $OutDir ".nojekyll") -Value "" -NoNewline

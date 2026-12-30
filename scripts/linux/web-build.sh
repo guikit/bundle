@@ -103,6 +103,9 @@ cp "${BUILD_DIR}/${TARGET_NAME}.wasm" "${OUT_DIR}/${TARGET_NAME}.wasm"
 if [[ -f "${BUILD_DIR}/${TARGET_NAME}.data" ]]; then
     cp "${BUILD_DIR}/${TARGET_NAME}.data" "${OUT_DIR}/${TARGET_NAME}.data"
 fi
+if [[ -f "${REPO_ROOT}/showroom/web/og-image.png" ]]; then
+    cp "${REPO_ROOT}/showroom/web/og-image.png" "${OUT_DIR}/og-image.png"
+fi
 touch "${OUT_DIR}/.nojekyll"
 
 echo "[WASM] WebAssembly bundle ready in: ${OUT_DIR}"

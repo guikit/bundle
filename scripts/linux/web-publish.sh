@@ -72,6 +72,9 @@ cp "${BUILD_DIR}/${TARGET_NAME}.wasm" "${STAGE_DIR}/${TARGET_NAME}.wasm"
 if [[ -f "${BUILD_DIR}/${TARGET_NAME}.data" ]]; then
     cp "${BUILD_DIR}/${TARGET_NAME}.data" "${STAGE_DIR}/${TARGET_NAME}.data"
 fi
+if [[ -f "${REPO_ROOT}/showroom/web/og-image.png" ]]; then
+    cp "${REPO_ROOT}/showroom/web/og-image.png" "${STAGE_DIR}/og-image.png"
+fi
 touch "${STAGE_DIR}/.nojekyll"
 
 SOURCE_COMMIT="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo "unknown")"

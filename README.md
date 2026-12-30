@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="guikit/docs/screenshots/guikit_logo.png" alt="guikit logo" width="88" height="88">
+  <img src="https://raw.githubusercontent.com/guikit/guikit/main/docs/screenshots/guikit_logo.png" alt="guikit logo" width="88" height="88">
 </p>
 
 <h1 align="center">guikit/bundle</h1>

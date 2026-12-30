@@ -121,7 +121,6 @@ void PrintUsage() {
     keel::println("Usage: guikit_ctl [--host <ip|auto>] [--port <7777>] [--timeout <ms>] [--pretty] <command> [args...]");
     keel::println("Commands:");
     keel::println("  discover | ping | info | logs [--since N] | gpu | state | step [N]");
-    keel::println("  hw [all|telemetry|pcie|usb|usb-rescan|i2c|edid|audio|net|storage|backlight <pct>]");
     keel::println("  snapshot [--compact] [--depth N]");
     keel::println("  query [--type T] [--text S] [--id ID] [--anomalies]");
     keel::println("  click <sel> | toggle <sel> | scroll-to <sel> | key <keyName>");
@@ -129,7 +128,6 @@ void PrintUsage() {
     keel::println("  backend <toggle|gl|sw> | theme <dark|light> | dpi <scale>");
     keel::println("  screenshot <out.png> | compare-sw [--threshold N] [--diff <out.png>]");
     keel::println("  ls <remote_path> | push <local> <remote> | pull <remote> <local>");
-    keel::println("  deploy-efi <local.efi> [--reboot] [--wait-online] | reboot | poweroff");
     keel::println("  rpc <method> [params_json] | batch <ndjson_file>");
 }
 
@@ -246,49 +244,6 @@ int main(int argc, char* argv[]) {
     } else if (cmd == "dpi" && argi < argc) {
         char buf[64]{};
         ok = client.Call("app.set_state", keel::format_buf(buf, "{{\"shellScale\":{}}}", argv[argi]), resp, timeoutMs);
-    } else if (cmd == "hw") {
-        const keel::StringRef sub = (argi < argc) ? argv[argi++] : "telemetry";
-        if (sub == "all") {
-            static constexpr keel::StringRef kSubs[8] = {
-                "telemetry", "pcie", "usb", "i2c", "edid", "audio", "net", "storage"
-            };
-            resp.assign("{");
-            ok = true;
-            for (keel::usize i = 0u; i < 8u; ++i) {
-                keel::String m = keel::String::from("hw.");
-                m.append(kSubs[i]);
-                keel::String subResp;
-                if (!client.Call(m.as_ref(), "", subResp, timeoutMs)) {
-                    ok = false;
-                    break;
-                }
-                if (i > 0u) resp.push_back(',');
-                resp.push_back('"');
-                resp.append(kSubs[i]);
-                resp.append("\":");
-                auto doc = keel::json::parse_value(subResp.as_ref());
-                if (doc.is_ok() && doc.value().find("result")) {
-                    const keel::usize rPos = subResp.as_ref().find("\"result\":");
-                    if (rPos != keel::kInvalidIndex && subResp.size() > rPos + 10u) {
-                        resp.append(subResp.as_ref().substr(rPos + 9u, subResp.size() - rPos - 10u));
-                    } else {
-                        resp.append(subResp.as_ref());
-                    }
-                } else {
-                    resp.append(subResp.as_ref());
-                }
-            }
-            resp.push_back('}');
-        } else if (sub == "backlight" && argi < argc) {
-            char buf[64]{};
-            ok = client.Call("hw.set_backlight", keel::format_buf(buf, "{{\"percent\":{}}}", argv[argi]), resp, timeoutMs);
-        } else if (sub == "usb-rescan") {
-            ok = client.Call("hw.usb_rescan", "", resp, timeoutMs);
-        } else {
-            keel::String m = keel::String::from("hw.");
-            m.append(sub);
-            ok = client.Call(m.as_ref(), "", resp, timeoutMs);
-        }
     } else if (cmd == "snapshot") {
         bool compact = false;
         keel::u32 maxDepth = 32u;
@@ -414,56 +369,6 @@ int main(int argc, char* argv[]) {
             return 0;
         }
         resp = keel::move(err);
-    } else if (cmd == "deploy-efi" && argi < argc) {
-        const keel::StringRef localEfi = argv[argi++];
-        bool doReboot = false;
-        bool waitOnline = false;
-        while (argi < argc) {
-            const keel::StringRef fl = argv[argi++];
-            if (fl == "--reboot") doReboot = true;
-            else if (fl == "--wait-online") waitOnline = true;
-        }
-        keel::String mkResp;
-        keel::discard(client.Call("fs.mkdir", "{\"path\":\"/data/staging\"}", mkResp, timeoutMs));
-        keel::u32 crc = 0u;
-        keel::u64 bytes = 0u;
-        keel::String err;
-        if (!client.PushFile(localEfi, "/data/staging/update.efi", crc, bytes, err)) {
-            keel::eprintln("[guikit_ctl] Staging push failed: {}", err.as_ref());
-            return 3;
-        }
-        char pbuf[160]{};
-        ok = client.Call("sys.deploy_efi",
-                         keel::format_buf(pbuf, "{{\"srcPath\":\"/data/staging/update.efi\",\"crc32\":{}}}", crc),
-                         resp, 15000u);
-        if (ok && doReboot && resp.as_ref().find("\"error\"") == keel::kInvalidIndex) {
-            keel::println("{}", pretty ? PrettyPrintJson(resp.as_ref()).as_ref() : resp.as_ref());
-            keel::String rResp;
-            keel::discard(client.Call("sys.reboot", "", rResp, 3000u));
-            client.Disconnect();
-            if (waitOnline) {
-                keel::sleep_ms(2000u);
-                const keel::u64 deadline = keel::monotonic_ns() + 45000000000ULL;
-                while (keel::monotonic_ns() < deadline) {
-                    guikit::remote::RemoteTcpClient probe;
-                    keel::String pResp;
-                    if (probe.Connect(host.as_ref(), port, 1500u) &&
-                        probe.Call("sys.ping", "", pResp, 1500u) &&
-                        pResp.as_ref().find("\"pong\":true") != keel::kInvalidIndex) {
-                        keel::println("[guikit_ctl] Target back online!");
-                        return 0;
-                    }
-                    keel::sleep_ms(500u);
-                }
-                keel::eprintln("[guikit_ctl] Timed out waiting for target after reboot");
-                return 4;
-            }
-            return 0;
-        }
-    } else if (cmd == "reboot") {
-        ok = client.Call("sys.reboot", "", resp, timeoutMs);
-    } else if (cmd == "poweroff") {
-        ok = client.Call("sys.power_off", "", resp, timeoutMs);
     } else if (cmd == "rpc" && argi < argc) {
         const keel::StringRef method = argv[argi++];
         const keel::StringRef params = (argi < argc) ? argv[argi] : "";

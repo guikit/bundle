@@ -31,9 +31,6 @@
 [submodule "sw"]
 	path = sw
 	url = https://github.com/guikit/sw.git
-[submodule "bare"]
-	path = bare
-	url = https://github.com/guikit/bare.git
 [submodule "gl"]
 	path = gl
 	url = https://github.com/guikit/gl.git

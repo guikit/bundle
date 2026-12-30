@@ -18,8 +18,6 @@ set(SCAN_DIRS
     "sw/src"
     "gl/include"
     "gl/src"
-    "bare/include"
-    "bare/src"
     "sdl/include"
     "sdl/src"
     "native/include"

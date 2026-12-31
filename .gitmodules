@@ -37,3 +37,6 @@
 [submodule "webview"]
 	path = webview
 	url = https://github.com/guikit/webview.git
+[submodule "inspector"]
+	path = inspector
+	url = https://github.com/guikit/inspector.git

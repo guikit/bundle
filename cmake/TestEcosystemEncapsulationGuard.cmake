@@ -32,6 +32,8 @@ set(SCAN_DIRS
     "diagram/src"
     "plot/include"
     "plot/src"
+    "inspector/include"
+    "inspector/src"
     "showroom/src"
 )
 

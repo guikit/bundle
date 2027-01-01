@@ -114,13 +114,19 @@ if ($NeedBuild) {
         Remove-Item -Recurse -Force $BuildDir
     }
 
-    if ((-not (Test-Path $CacheFile)) -or (-not (Test-Path (Join-Path $BuildDir "showroom")))) {
+    $NeedConfigure = (-not (Test-Path $CacheFile)) -or (-not (Test-Path (Join-Path $BuildDir "showroom")))
+    if ((-not $NeedConfigure) -and (Select-String -Path $CacheFile -Pattern '^GUIKIT_INSPECTOR_WITH_AUDIODEVICE:BOOL=ON' -Quiet)) {
+        $NeedConfigure = $true
+    }
+
+    if ($NeedConfigure) {
         Write-Host "[WASM] Configuring CMake ($BuildType, target=$TargetName) ..." -ForegroundColor Cyan
         & emcmake cmake -G Ninja -S $RepoRoot -B $BuildDir `
             "-UGUIKIT_BUNDLE_BUILD_DEMO" `
             "-DCMAKE_BUILD_TYPE=$BuildType" `
             "-DCMAKE_CXX_SCAN_FOR_MODULES=OFF" `
             "-DGUIKIT_BUNDLE_BUILD_SDL=$BuildSdl" `
+            "-DGUIKIT_INSPECTOR_WITH_AUDIODEVICE=OFF" `
             "-DGUIKIT_BUNDLE_BUILD_SHOWROOM=ON" `
             "-DGUIKIT_BUNDLE_BUILD_TESTS=OFF"
         if ($LASTEXITCODE -ne 0) { throw "CMake configuration failed." }
@@ -165,5 +171,23 @@ if ($Serve) {
     } else {
         "python"
     }
-    & $PythonCmd -m http.server $Port --directory $OutDir
+    $PyServer = @"
+import contextlib, http.server, socket, sys
+port, root = int(sys.argv[1]), sys.argv[2]
+class Handler(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, '.wasm': 'application/wasm'}
+class Server(http.server.ThreadingHTTPServer):
+    def server_bind(self):
+        with contextlib.suppress(Exception):
+            self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+        return super().server_bind()
+    def finish_request(self, request, client_address):
+        self.RequestHandlerClass(request, client_address, self, directory=root)
+    def handle_error(self, request, client_address):
+        if isinstance(sys.exc_info()[1], (ConnectionAbortedError, ConnectionResetError, BrokenPipeError)):
+            return
+        super().handle_error(request, client_address)
+http.server.test(HandlerClass=Handler, ServerClass=Server, port=port)
+"@
+    & $PythonCmd -c $PyServer $Port $OutDir
 }

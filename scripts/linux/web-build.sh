@@ -83,12 +83,13 @@ if ! command -v emcmake >/dev/null 2>&1; then
     fi
 fi
 
-if [[ ! -f "${BUILD_DIR}/Makefile" && ! -f "${BUILD_DIR}/build.ninja" ]] || [[ ! -d "${BUILD_DIR}/showroom" ]]; then
+if [[ ! -f "${BUILD_DIR}/Makefile" && ! -f "${BUILD_DIR}/build.ninja" ]] || [[ ! -d "${BUILD_DIR}/showroom" ]] || grep -q '^GUIKIT_INSPECTOR_WITH_AUDIODEVICE:BOOL=ON' "${BUILD_DIR}/CMakeCache.txt" 2>/dev/null; then
     echo "[WASM] Configuring CMake (${BUILD_TYPE}, target=${TARGET_NAME}) ..."
     emcmake cmake -S "$REPO_ROOT" -B "$BUILD_DIR" \
         -UGUIKIT_BUNDLE_BUILD_DEMO \
         -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
         -DGUIKIT_BUNDLE_BUILD_SDL="$SDL_OPT" \
+        -DGUIKIT_INSPECTOR_WITH_AUDIODEVICE=OFF \
         -DGUIKIT_BUNDLE_BUILD_SHOWROOM=ON \
         -DGUIKIT_BUNDLE_BUILD_TESTS=OFF
 fi
@@ -117,5 +118,22 @@ if [[ "$SERVE" -eq 1 ]]; then
     if [[ "$OPEN_BROWSER" -eq 1 ]] && command -v xdg-open >/dev/null 2>&1; then
         xdg-open "$URL" >/dev/null 2>&1 || true
     fi
-    python3 -m http.server 8080 --directory "$OUT_DIR"
+    python3 -c '
+import contextlib, http.server, socket, sys
+port, root = int(sys.argv[1]), sys.argv[2]
+class Handler(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".wasm": "application/wasm"}
+class Server(http.server.ThreadingHTTPServer):
+    def server_bind(self):
+        with contextlib.suppress(Exception):
+            self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+        return super().server_bind()
+    def finish_request(self, request, client_address):
+        self.RequestHandlerClass(request, client_address, self, directory=root)
+    def handle_error(self, request, client_address):
+        if isinstance(sys.exc_info()[1], (ConnectionAbortedError, ConnectionResetError, BrokenPipeError)):
+            return
+        super().handle_error(request, client_address)
+http.server.test(HandlerClass=Handler, ServerClass=Server, port=port)
+' 8080 "$OUT_DIR"
 fi

@@ -45,15 +45,17 @@ if (-not $SkipBuild) {
         }
     }
 
-    # Configure build dir if Ninja build file does not exist
+    # Configure build dir if Ninja build file does not exist or stale cache has audiodevice enabled
     $NinjaFile = Join-Path $BuildDir "build.ninja"
-    if (-not (Test-Path $NinjaFile)) {
+    $CacheFile = Join-Path $BuildDir "CMakeCache.txt"
+    $NeedConfigure = (-not (Test-Path $NinjaFile)) -or ((Test-Path $CacheFile) -and (Select-String -Path $CacheFile -Pattern '^GUIKIT_INSPECTOR_WITH_AUDIODEVICE:BOOL=ON' -Quiet))
+    if ($NeedConfigure) {
         Write-Host "    Configuring CMake in $BuildDir..." -ForegroundColor Gray
         $EmcmakeBat = Join-Path $EmsdkDir "upstream\emscripten\emcmake.bat"
         if (Test-Path $EmcmakeBat) {
-            & $EmcmakeBat cmake -S $RepoRoot -B $BuildDir -G Ninja -DCMAKE_BUILD_TYPE=Release "-DGUIKIT_BUNDLE_BUILD_SDL=$BuildSdl" -DGUIKIT_BUNDLE_BUILD_TESTS=OFF
+            & $EmcmakeBat cmake -S $RepoRoot -B $BuildDir -G Ninja -DCMAKE_BUILD_TYPE=Release "-DGUIKIT_BUNDLE_BUILD_SDL=$BuildSdl" -DGUIKIT_INSPECTOR_WITH_AUDIODEVICE=OFF -DGUIKIT_BUNDLE_BUILD_TESTS=OFF
         } else {
-            emcmake cmake -S $RepoRoot -B $BuildDir -G Ninja -DCMAKE_BUILD_TYPE=Release "-DGUIKIT_BUNDLE_BUILD_SDL=$BuildSdl" -DGUIKIT_BUNDLE_BUILD_TESTS=OFF
+            emcmake cmake -S $RepoRoot -B $BuildDir -G Ninja -DCMAKE_BUILD_TYPE=Release "-DGUIKIT_BUNDLE_BUILD_SDL=$BuildSdl" -DGUIKIT_INSPECTOR_WITH_AUDIODEVICE=OFF -DGUIKIT_BUNDLE_BUILD_TESTS=OFF
         }
         if ($LASTEXITCODE -ne 0) { throw "CMake configuration failed with exit code $LASTEXITCODE" }
     }

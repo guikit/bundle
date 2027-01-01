@@ -17,6 +17,16 @@ taskkill /F /IM guikit_showroom.exe >nul 2>&1
 set NEEDS_CONFIGURE=0
 if not exist "%BUILD_DIR%\guikit_bundle.sln" if not exist "%BUILD_DIR%\build.ninja" if not exist "%BUILD_DIR%\Makefile" set NEEDS_CONFIGURE=1
 if not exist "%BUILD_DIR%\showroom" set NEEDS_CONFIGURE=1
+if exist "%BUILD_DIR%\CMakeCache.txt" (
+    for /f "tokens=2 delims==" %%R in ('findstr /B /C:"CMAKE_ROOT:INTERNAL=" "%BUILD_DIR%\CMakeCache.txt" 2^>nul') do (
+        if not exist "%%~R" (
+            echo [INFO] Installed CMake version changed ^(stale CMAKE_ROOT: %%~R^). Resetting CMake cache...
+            del /F /Q "%BUILD_DIR%\CMakeCache.txt" >nul 2>&1
+            if exist "%BUILD_DIR%\CMakeFiles" rmdir /S /Q "%BUILD_DIR%\CMakeFiles"
+            set NEEDS_CONFIGURE=1
+        )
+    )
+)
 
 if "%NEEDS_CONFIGURE%"=="1" (
     echo [INFO] Configuring CMake native-only build directory ^(%BUILD_DIR%^)...
